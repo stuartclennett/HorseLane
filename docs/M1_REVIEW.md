@@ -1,7 +1,7 @@
 # HorseLane — M1 implementation and acceptance review
 
 **Date:** 15 December 2026.  
-**Status:** M1 is **not formally accepted**. Subsequent approved Apache redaction and browser-policy defect correction are recorded in §11, with native-browser owner confirmation and updated automated evidence. Manual accessibility coverage remains qualified. The reviewed baseline proposal is in §12; commit/push approval and actual remote CI execution remain outstanding. M2 is not authorised. M0-B remains open and mandatory before any hosted deployment, including staging. Sections 1–10 retain the original implementation-review evidence; §11 supersedes the original unresolved browser/logging items.
+**Status:** M1 is **not formally accepted**. The owner authorised the baseline commit/push and resulting corrections. Baseline `7339487` is on `codex/m1-baseline`; actual GitHub Actions passed both MariaDB patches (§13). Manual accessibility coverage remains qualified. M2 is not authorised. M0-B remains open and mandatory before any hosted deployment, including staging. Earlier sections retain their original checkpoint evidence; §§11–13 supersede the earlier browser/logging/commit/remote-CI outstanding items.
 
 ## 1. Authority, scope and evidence vocabulary
 
@@ -277,3 +277,42 @@ The 24 binary files are fonts/icon fonts and their matching public copies; hashe
 **M1-055 — Remote readiness, without execution.** Read-only `git ls-remote --heads origin main` matched local base HEAD `28fb894af8ebad472c42ba83ab5a7fb986564a7d`. Origin is `https://github.com/stuartclennett/HorseLane.git`; GitHub CLI/keyring authentication is available for the owner account (no credential value recorded). Workflow review confirms PHP 8.5, real MariaDB 11.8.9/11.8.10, commit-pinned actions, contents-read permission, no persisted checkout credential, disposable scoped test account and no deployment job. Linux/service image/provisioning behaviour still requires an actual run; no local Docker installation is required or performed.
 
 **M1-056 — Proposed approved action.** After explicit owner approval, recheck the candidate inventory/secret scan and remote state; create `codex/m1-baseline`, stage only the reviewed paths, commit as **“Establish M1 foundation and verification baseline”**, and push that branch to origin. Its push triggers the existing Foundation checks workflow. Observe/report the actual run, including any failure; do not silently call it passing or merge/deploy. This baseline commit records work under review and does **not** assert formal M1 acceptance, authorise M2 or satisfy M0-B. Approval has not yet been supplied for commit/push.
+
+## 13. Approved baseline publication and actual GitHub Actions — 15 December 2026
+
+**M1-057 — Explicit owner authorisation and published baseline.** After §12 review, the owner approved creating codex/m1-baseline, committing the reviewed 153 files, pushing to origin, resolving failures and committing/pushing resulting corrections on the same branch. The instruction explicitly prohibits merge/deployment/M2 and retains formal M1 acceptance. Branch created in the existing checkout; no worktree/repository relocation. Published baseline commit:
+
+```text
+733948706eea70642e4b85c5993948dcc1d39f87
+Establish M1 foundation and verification baseline
+```
+
+It contains the approved 153 paths plus one necessary source-control portability correction, `.gitattributes`: **154 changed paths, nine modified and 145 added**. No specification deletion/rename, private configuration, credentials or runtime data. The recheck matched all original reviewed working-file hashes and paths; secret-pattern/actual-private-password scans remained clear, including the added attributes file. Original M0_REVIEW remained unchanged. Main was not merged or pushed; branch target is origin/codex/m1-baseline only.
+
+**M1-058 — Pre-commit safety findings corrected.** The initial staged whitespace check stopped before commit because upstream OFL licences retain trailing spaces and Markdown uses intentional two-space breaks. Git's Windows line-ending conversion also required explicit treatment for byte-pinned snapshots and immutable migration checksums. Added repository-local attributes: owned PHP/JS/CSS/JSON/YAML/XML/config files use LF; upstream vendor/font snapshots and migrations retain exact bytes; approved upstream whitespace and Markdown breaks are recognised. No upstream licence text, applied migration, stored migration checksum, global Git setting or application security rule was changed. Binary-safe Git object comparisons plus SHA-256 manifest checks verified all 11 staged upstream snapshots. An attempted binary stdout comparison failed in the local command pipeline; it was replaced by object-hash comparison, not by accepting a mismatch. These were pre-commit verification issues; no failed CI run was concealed or bypassed.
+
+**M1-059 — Actual remote run, not inferred configuration.** [Foundation checks run 49645363930](https://github.com/stuartclennett/HorseLane/actions/runs/49645363930) ran on push for the exact baseline SHA above. GitHub API status: completed/success. Both jobs and every step succeeded; no check annotations or failure repair was required after this push.
+
+| Job | Actual runtime/test evidence | Other executed checks | Outcome |
+|---|---|---|---|
+| [MariaDB 11.8.9](https://github.com/stuartclennett/HorseLane/actions/runs/49645363930/job/152903195038) | Image pulled; real isolated MariaDB service/account provisioned; PHP 8.5.13; PHPUnit 13.5.2; **34 tests/138 assertions** | Locked install, strict Composer validation, platform requirements, **49-file lint**, five-root asset-copy check, dependency advisory audit, test-credential removal and container shutdown | **Success**, completed 20:56:43 UTC |
+| [MariaDB 11.8.10](https://github.com/stuartclennett/HorseLane/actions/runs/49645363930/job/152903195658) | Image pulled; real isolated MariaDB service/account provisioned; PHP 8.5.13; PHPUnit 13.5.2; **34 tests/138 assertions** | Same checks; no Composer security advisories reported; test-credential removal and container shutdown | **Success**, completed 20:56:37 UTC |
+
+Commands used: `gh run list --repo stuartclennett/HorseLane --branch codex/m1-baseline`, `gh run view 49645363930 --json status,conclusion,headSha,event,url,jobs`, filtered actual run logs, and commit check-run API inspection. Remote CI now provides a real clean Linux checkout/Composer install and database integration result on both approved patch targets. It does not test the actual Freethought account, browser UI, Wamp Apache, hosted scheduler/isolation or hosted recovery. Local HTTPS/access-log evidence remains §11; CI does not claim those checks ran on its runner.
+
+**M1-060 — Current acceptance disposition.**
+
+| Criterion | Current state |
+|---|---|
+| M1-AC-01 | Verified locally and through clean GitHub runner checkout/install on both database patches. |
+| M1-AC-02 | Local unit/HTTPS negative boundaries and generic errors pass; unit coverage also passes in CI. Full product permissions remain M2 scope. |
+| M1-AC-03 | Strict CSRF/Origin/escaping/validation regressions pass locally and in CI; owner confirms corrected native form/error focus. Fresh post-fix in-app-browser retest remains unexecuted. |
+| M1-AC-04 | Local private-file/root denial passes; no claim of hosted filesystem/process isolation. |
+| M1-AC-05 | **Qualified/open for remaining manual coverage:** screen-reader announcements, broader native overlay/control traversal, wider portal/engine/device/text-enlargement coverage and post-fix in-app retest. Prior measured responsiveness/contrast and owner-confirmed 200% zoom/keyboard/form focus are preserved as distinct evidence. |
+| M1-AC-06 | Real MariaDB migration, checksum/failure recovery guard, two-connection lock, rollback and deliberately mismatched tenant-FK tests pass locally and in **both CI patches**. |
+| M1-AC-07 | Safe target/account boundary and no-provider-side-effect foundation passes locally and in CI; no local private secret is supplied to CI. |
+| M1-AC-08 | Independent static marketing/local assets verified locally; consistent assets verified in both CI checkouts. No hosted deployment. |
+
+**M1-061 — Evidence update and final-run boundary.** This documentation update records the completed, code-tested baseline run. Its authorised follow-up commit/push on the same branch also triggers Foundation checks and is monitored separately; the final chat report links the observed final-head run. No application or workflow code was changed after the successful baseline run. GitHub's branch check history remains the live status source; no attempt is made to manufacture a self-referential commit containing its own future run result.
+
+**M1-062 — Outstanding owner acceptance and operational gates.** M1 remains unaccepted. Obtain the remaining M1-AC-05 manual evidence or an explicit owner disposition; do not label screen-reader/device coverage passing without execution. Remaining HTTP/error/proxy logging review from §11.1 precedes secret-bearing workflows. M0-B remains mandatory before hosted deployment, and production security/privacy/recovery gates remain intact. No merge, deployment, real mail/payment/customer data or M2 work occurred.
