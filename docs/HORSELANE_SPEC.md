@@ -1,8 +1,8 @@
 # HorseLane — Product and Functional Specification
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 15 December 2026  
-**Status:** Initial agreed product baseline; detailed module design remains in progress.  
+**Status:** Agreed product baseline, including confirmed platform and hosting direction; detailed module design remains in progress.  
 **Audience:** Product owner, developers and Codex.  
 **Primary domain:** `horselane.co.uk`
 
@@ -435,9 +435,27 @@ This is an entity/relationship inventory, not a physical database schema. Do not
 
 Relationships and history must not depend solely on an active subscription. A conceptual shared horse/person identity is not permission to expose all related data to every organisation. The safe authority and record-linking design is a prerequisite for implementation.
 
-## 16. Proposed technical and security requirements
+## 16. Technical platform and security requirements
 
-The technology stack, hosting provider for operational services, deployment environments, database architecture, authentication implementation and application topology are **not yet selected**. Do not infer that HorseLane must use a particular language, framework, cloud or database from other projects.
+### 16.0 Confirmed technology and deployment direction
+
+- **PHP** is the required server-side application language.
+- **MySQL** is the required relational database engine.
+- **Initial deployment:** the application must run on a shared web server/shared hosting environment. Do not require a dedicated server, container orchestration or AWS infrastructure for the initial deployment.
+- **Future deployment:** retain a viable migration path to AWS application hosting and Amazon RDS for MySQL if demand warrants it. AWS is not an initial deployment dependency; the application compute service and migration timing remain open.
+- Retain the existing requirement to isolate the corporate marketing website from the operational applications and their private data.
+
+The specific PHP and MySQL versions, framework (if any), hosting provider and package, deployment environments, database tenancy design, authentication implementation and application topology remain open. Confirm the actual shared-host capabilities and supported, maintained PHP/MySQL versions before selecting implementation dependencies.
+
+**Proposed implementation constraints for portability (review in the architecture phase):**
+
+- Prefer a modular PHP application with shared services and distinct public, personal, organisation and internal administration entry points, rather than independently deployed microservices at launch.
+- Use InnoDB, transactions, foreign keys, utf8mb4 and parameterised database access. Keep schema changes in version-controlled migrations and use MySQL-compatible SQL that can migrate to RDS for MySQL.
+- Keep connection settings, credentials, URLs and environment-specific configuration outside the public document root and out of source control. Use distinct environments and least-privilege database credentials as supported by the host.
+- Isolate file storage, email delivery, scheduled jobs and payment-provider integrations behind application interfaces. Initial local private storage may later move to S3 or equivalent without changing business records; do not persist absolute server paths or public storage URLs as the sole attachment identifiers.
+- Design recurring billing, reminders and other background work to run through scheduled PHP jobs (for example cron, if supported). Jobs should be bounded, retryable and idempotent; do not assume persistent workers, Redis, root access or Docker are available on shared hosting.
+- Confirm host support for HTTPS and subdomain document roots, PHP CLI/cron, Composer or prebuilt dependency deployment, required PHP extensions, database backups/restores, private file storage, resource limits and outbound connections before committing to the deployment plan. Shared hosting must still satisfy tenant isolation and security requirements; if it cannot, choose a suitable alternative before handling live data.
+- Plan migration of database, attachments, configuration, scheduled jobs and DNS together, with tested backups, rollback and validation of data integrity. Specific AWS compute, storage and networking choices remain deferred.
 
 ### 16.1 Architecture constraints
 
@@ -493,7 +511,7 @@ The following scenarios express observable product behaviour. They are starting 
 
 This is a proposed roadmap, not an agreed MVP or instruction to build the entire platform in a single run.
 
-1. **Architecture and identity design:** choose stack, tenancy model, authentication, record authority, environments and access model. Produce reviewed architecture and schema decisions before coding.
+1. **Architecture and identity design:** validate shared-host capabilities, choose PHP/MySQL versions and framework if any within the confirmed stack, and design tenancy, authentication, record authority, environments and access model. Produce reviewed architecture and schema decisions before coding.
 2. **Platform foundation:** organisation onboarding, business activity entitlements, locations, facilities, contacts, roles and portal shells.
 3. **Personal identity and livery foundation:** customer activation, horse relationships/residency, livery packages and capacity, location-scoped operations and historical access.
 4. **Operational bookkeeping:** catalogue, recurring/ad hoc charges, invoices, manual cash/bank payments, expenses and exports.
@@ -508,7 +526,7 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 
 | ID | Decision | Notes |
 |---|---|---|
-| D01 | Technology stack and application deployment architecture | No framework, database or hosting provider selected |
+| D01 | PHP/MySQL implementation and application deployment architecture | PHP/MySQL, shared hosting initially, AWS/RDS migration path confirmed; versions, framework, host/package, topology and migration details open |
 | D02 | Transactional public website hostname and publishing URL | `book.` proposed; public feature confirmed |
 | D03 | Identity, tenant contact records, horse authority and secure claim/merge | Include shared ownership, carers, children, representatives, former organisations |
 | D04 | Subscription pricing, activity granularity and location tiers | Each business type chargeable; same-type multiple units and thresholds open |
@@ -542,14 +560,15 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 ## 19. Instructions for Codex / development handover
 
 - Treat this file as the product baseline. Do not silently turn proposed or open items into confirmed business rules.
+- Treat PHP/MySQL and shared-host deployment as fixed platform constraints. Do not introduce AWS-only dependencies or services that require persistent workers or server privileges without product owner approval.
 - Before implementation, propose a technical architecture, a dependency-aware delivery plan and an explicit decision log. Identify gaps, conflicts, assumptions and acceptance criteria.
-- Do not generate a complete application in one pass. Work on a reviewed milestone at a time, with migrations, tests, documentation and clear validation steps appropriate to the chosen stack.
+- Do not generate a complete application in one pass. Work on a reviewed milestone at a time, with migrations, tests, documentation and clear validation steps appropriate to the confirmed PHP/MySQL stack.
 - Do not hardcode illustrative prices, package inclusions, organisation names, facility lists, subscription thresholds or example user data as fixed business rules.
 - Keep access control, historical continuity, guest participation and record ownership central to design, rather than adding them retrospectively.
 - Maintain a versioned specification and decision log. Update this file or linked module specifications when the product owner approves a new decision. Superseded ideas (separate yard/club portals, location-specific visitor bans and individual shared capacity slots) must not reappear as requirements.
 
 ---
 
-**End of HorseLane Specification v1.0.**
+**End of HorseLane Specification v1.1.**
 
-This baseline captures the agreed product direction as of 15 December 2026. Detailed module specifications, technical architecture and MVP scope are the next design activities.
+This baseline captures the agreed product direction as of 15 December 2026. Detailed module specifications, technical architecture within the confirmed PHP/MySQL and shared-hosting constraints, and MVP scope are the next design activities.

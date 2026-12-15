@@ -1,0 +1,329 @@
+# HorseLane — UI Design System
+
+**Date:** 15 December 2026  
+**Companion to:** `HORSELANE_SPEC_v1.md`  
+**Audience:** Product owner, developers and Codex  
+**Status:** Brand direction agreed; implementation design baseline proposed for review.
+
+This document defines the visual language and reusable interface conventions for HorseLane. It complements the master functional specification; it does not supersede business rules, permissions, security requirements or subscription decisions. Keep this filename unchanged and track revisions in GitHub.
+
+## 1. Design intent and decision status
+
+**Confirmed decisions**
+
+- Use Bootstrap initially, within the PHP/MySQL application and shared-hosting constraints.
+- Adopt the **Country Estate** visual identity: forest green, sage, muted gold, ivory and charcoal.
+- Maintain a coherent visual identity across the HorseLane portals and public-facing pages.
+- Offer limited organisation branding for public organisation pages, rather than a general-purpose website builder.
+
+**Recommended design baseline (proposed unless already confirmed in the master specification):** the detailed tokens, fonts, component layouts, breakpoints, accessibility targets and interaction conventions below. Codex should use these as consistent initial defaults, not treat them as new commercial or functional commitments. Resolve material deviations with the product owner.
+
+HorseLane should feel like modern British countryside meets professional business software: calm, understated, warm and trustworthy. Avoid rustic ornament, novelty equestrian icons, busy backgrounds, excessive gradients, gratuitous animation and generic dashboard-template styling. The software is for real work, often outdoors on a phone or tablet. Clarity and speed outrank decoration.
+
+## 2. Frontend implementation
+
+| Item | Initial direction |
+|---|---|
+| UI framework | Bootstrap 5.3.x, pinned to an approved maintained patch release |
+| Icons | Bootstrap Icons, one consistent icon family |
+| Rendering | Server-rendered PHP templates and reusable partials |
+| Interactivity | Vanilla JavaScript and Bootstrap's official JS bundle; progressive enhancement where practical |
+| Styling | Shared HorseLane theme CSS, semantic CSS custom properties and Bootstrap component overrides |
+| Fonts | Locally hosted Lora and Inter, with system fallbacks |
+| Build | No mandatory Node.js, Sass compilation or frontend framework on the production server |
+| Browser targets | Current mainstream desktop and mobile browsers; verify Android Chrome and iOS Safari as well as desktop browsers |
+
+Use Bootstrap grid, utilities, forms, cards, tables, alerts, navbar, dropdowns, offcanvas and accessible modal patterns before introducing custom components. Build special controls (e.g. facility calendars) only where ordinary Bootstrap components cannot meet the need. Keep third-party dependencies minimal, pinned and documented. Do not add React, Vue, Angular, jQuery or an admin template by default.
+
+Host production assets locally where practical. Use asset versioning/cache busting. Keep layout, theme and components shared in source control, without requiring private application credentials or a private database connection on the isolated corporate marketing host.
+
+Suggested asset organisation (not a committed directory structure):
+
+```text
+assets/
+  vendor/bootstrap/
+  vendor/bootstrap-icons/
+  fonts/
+  css/horselane-tokens.css
+  css/horselane-theme.css
+  css/horselane-components.css
+  js/horselane.js
+```
+
+The theme must load after Bootstrap. Use CSS variables for shared tokens and explicit component-level Bootstrap variable overrides where necessary (buttons, links, forms, pagination, focus rings, etc.). Changing `--bs-primary` alone does not recolour every compiled Bootstrap component. Avoid patching vendor files and avoid page-specific copies of common CSS.
+
+## 3. Country Estate colour system
+
+### 3.1 Brand palette (agreed)
+
+| Colour | Hex | Role |
+|---|---|---|
+| Forest | `#244C3C` | Primary brand, main navigation, primary buttons, key headings |
+| Sage | `#829580` | Secondary decorative accent, illustrations, subtle visual elements |
+| Muted gold | `#C3A36B` | Restrained premium accent, decorative highlights |
+| Ivory | `#F5F3ED` | Default page background |
+| Charcoal | `#292E2B` | Primary text |
+
+### 3.2 Supporting UI tokens (proposed)
+
+| Token | Hex | Purpose |
+|---|---|---|
+| `--hl-primary` | `#244C3C` | Forest |
+| `--hl-primary-hover` | `#1B3B2E` | Hover/pressed primary controls |
+| `--hl-sage` | `#829580` | Decorative sage |
+| `--hl-gold` | `#C3A36B` | Decorative gold |
+| `--hl-bg` | `#F5F3ED` | Page background |
+| `--hl-surface` | `#FFFFFF` | Cards, form fields and tables |
+| `--hl-surface-alt` | `#E8EBE3` | Sidebar, quiet panel backgrounds |
+| `--hl-image-placeholder` | `#DCE4D8` | Horse/facility photo placeholder |
+| `--hl-text` | `#292E2B` | Main text |
+| `--hl-text-muted` | `#55645B` | Secondary text |
+| `--hl-divider` | `#D8DDD5` | Decorative separators |
+| `--hl-control-border` | `#6A796D` | Input and other meaningful control boundaries |
+| `--hl-focus` | `#244C3C` | Visible keyboard focus on light surfaces |
+| `--hl-success` | `#166534` | Success, paid, approved |
+| `--hl-warning` | `#8B541C` | Warning, review required |
+| `--hl-danger` | `#9F2727` | Errors, declined, destructive actions |
+| `--hl-info` | `#255C85` | Informational status |
+
+Use semantic tokens, not hardcoded colours scattered across templates. Brand colours are distinct from status colours. Forest is the default primary action; use muted gold sparingly, not as a substitute for warning. Sage and gold are not suitable for small white-on-colour text.
+
+### 3.3 Contrast and accessibility
+
+Aim for WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for qualifying large text and relevant non-text UI boundaries/states. Never communicate status by colour alone. Combine readable labels with optional icons and colour. Focus indicators must remain visible on both light and dark backgrounds (use a contrasting light or dual outline on forest navigation). Do not remove Bootstrap focus styling without an equivalent.
+
+Calculated contrast examples for the proposed light theme (rounded, sRGB relative luminance):
+
+| Foreground / background | Ratio | Normal text |
+|---|---:|---|
+| White / Forest | 9.66:1 | Pass |
+| Charcoal / Ivory | 12.45:1 | Pass |
+| Muted text / Ivory | 5.63:1 | Pass |
+| Forest / Alternate surface | 8.01:1 | Pass |
+| Charcoal / Gold | 5.77:1 | Pass |
+| White / Sage | 3.20:1 | Fail |
+| White / Gold | 2.39:1 | Fail |
+
+These checks cover specific colour pairs only; they do not certify the completed interface. Verify all actual text, controls, status states, focus indicators and organisation branding combinations, including hover and disabled behaviour. Decorative dividers are not control boundaries.
+
+### 3.4 Example theme foundation
+
+Illustrative CSS, not production code or a complete theme:
+
+```css
+:root {
+  --hl-primary: #244c3c;
+  --hl-primary-hover: #1b3b2e;
+  --hl-sage: #829580;
+  --hl-gold: #c3a36b;
+  --hl-bg: #f5f3ed;
+  --hl-surface: #fff;
+  --hl-surface-alt: #e8ebe3;
+  --hl-text: #292e2b;
+  --hl-text-muted: #55645b;
+  --hl-control-border: #6a796d;
+  --bs-body-bg: var(--hl-bg);
+  --bs-body-color: var(--hl-text);
+  --bs-primary: var(--hl-primary);
+  --bs-primary-rgb: 36, 76, 60;
+  --bs-link-color: var(--hl-primary);
+  --bs-link-hover-color: var(--hl-primary-hover);
+  --bs-body-font-family: Inter, system-ui, sans-serif;
+}
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--hl-primary);
+  --bs-btn-border-color: var(--hl-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--hl-primary-hover);
+  --bs-btn-hover-border-color: var(--hl-primary-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--hl-primary-hover);
+  --bs-btn-active-border-color: var(--hl-primary-hover);
+  --bs-btn-focus-shadow-rgb: 36, 76, 60;
+}
+```
+
+Complete the outline, disabled, validation, focus, link, form and other component states before use. Do not infer support for dark mode from this light-only sample.
+
+## 4. Typography, spacing and surfaces
+
+| Use | Recommended treatment |
+|---|---|
+| Brand wordmark and editorial/marketing headings | Lora, serif fallback Georgia |
+| Application headings | Inter semibold |
+| Body, forms, labels, tables | Inter, system sans-serif fallback |
+| Money and numeric columns | Inter with `font-variant-numeric: tabular-nums` |
+| Base text | 16px / 1.5 line height (respect browser zoom) |
+| Page heading | 24–32px depending on viewport |
+| Section heading | 18–22px |
+| Secondary metadata | 14px normally; avoid tiny text for operational information |
+
+Use actual heading hierarchy and form labels, not just visual bold text. Use normal sentence case. Avoid all-caps except short optional section labels. The final HorseLane logo/wordmark is not yet designed; use a text wordmark initially without pretending it is a finished logo. Confirm redistribution licences for font files and vendor assets.
+
+Prefer Bootstrap's existing spacing scale (4, 8, 16, 24, 48px at the default root size). Use 12px where compact grouping calls for it. Use restrained 6–8px corners, fine borders and little or no shadow; reserve stronger elevation for overlays. White cards on ivory backgrounds; pale sage sidebar; forest top bar. Maintain clear whitespace between sections. Avoid nesting cards unnecessarily.
+
+## 5. Responsive layout and navigation
+
+Use Bootstrap's standard mobile-first breakpoints: xs <576px, sm ≥576px, md ≥768px, lg ≥992px, xl ≥1200px, xxl ≥1400px (CSS viewport widths). Use fluid application layouts; constrain reading/form widths where helpful. Test both portrait and landscape tablets, rather than relying on device detection. At narrower widths, reflow content without hiding essential information.
+
+### 5.1 Common application shell
+
+A consistent top bar contains HorseLane branding, context where appropriate, notifications and a user/profile menu. Provide a skip-to-content link, semantic navigation landmarks and a visible current page indication. Breadcrumbs are useful for deeper administration pages. Provide access to the personal or organisation portal through the account menu when the user has appropriate access; platform administration is not promoted to ordinary customers.
+
+### 5.2 Organisation portal — `app.horselane.co.uk`
+
+- At `lg` and above: persistent left sidebar (suggested 240–260px), top bar and main workspace.
+- Below `lg`: offcanvas sidebar with a labelled menu trigger; keep current organisation/location visible in the header or content.
+- Provide organisation and location selectors, including an organisation-wide view where authorised. Distinguish all-locations from a particular location and never silently switch scope on a financial or destructive action.
+- Show only navigation permitted by the user's roles and active business entitlements. Server-side authorization is still mandatory.
+- Suggested common navigation: Overview, Locations, People & customers, Horses (where relevant), Bookings, Tasks, Events, Finance, Communications and Settings. Add activity-specific items as required; do not hardcode a livery-only menu.
+- Dashboard: actionable items (visitor approvals, booking requests, overdue payments, outstanding tasks), today's calendar, concise metrics and relevant shortcuts. Adapt widgets for clubs without premises, venue operators and yards. Avoid fake data and irrelevant widgets in production.
+- Staff operational screens favour a simple task list, location/horse context, large completion controls and minimal scrolling.
+
+### 5.3 Personal portal — `my.horselane.co.uk`
+
+- One interface for standard customer access and activated full My Horse functionality. No second login or separate portal for upgraded functionality.
+- Emphasise horse photographs, upcoming commitments, organisations, messages and financial history. Horse cards indicate relevant location or residency without implying a commercial livery agreement.
+- Suggested mobile bottom navigation: Home, Horses, Diary, Finance, More. Adapt to available features; keep navigation labels stable where possible. On desktop/tablet landscape, use the shared sidebar or suitable desktop navigation. Reserve space for bottom navigation and device safe areas so it does not cover content or form actions.
+- Standard users can see their authorised records, bookings, competition entries, payments and history. Do not put these behind an upgrade prompt. Full My Horse activation is an explicit opt-in; additional features appear in the same interface. Detailed entitlement matrix remains part of product design.
+- Provide clear current/historical relationships, account settings and Takeout access without a subscription requirement. Use a generic horse/photo placeholder when no image is supplied.
+
+### 5.4 Platform administration — `admin.horselane.co.uk`
+
+Use the same visual system with a clearly identified platform-administration header and compact operational tables. This is the HorseLane operator's interface, not an organisation's accounts or settings portal. Avoid tenant brand overrides here. Privileged actions must clearly state the affected organisation and consequence; enforce separate authorization and applicable security controls from the master specification.
+
+### 5.5 Corporate marketing website — `horselane.co.uk`
+
+Use Lora editorial headings, forest and ivory surfaces, restrained photography and plain calls to action. Describe the platform's value to individuals, yards, clubs and venues. Provide sign-in/registration entry points. It remains independently hosted and must not directly access the private application database. Share the theme as static/versioned assets if deployed separately.
+
+### 5.6 Public organisation pages and booking journey
+
+Public transactional hostname `book.horselane.co.uk` remains proposed, not settled here. Reuse the public theme and allow shareable direct links to organisations, facilities and events. Public visitors must not need a HorseLane account to book or enter where the organisation permits guest participation.
+
+Suggested order: organisation identity and introduction, location/contact details, livery packages and availability, facilities, events and competitions, membership enquiries where relevant, terms and booking/entry actions. Show only published content, enabled services and public facilities. Do not expose private staff, customer, horse or internal calendar details. Do not display private reservation details to public visitors; show availability only.
+
+## 6. Limited organisation branding
+
+Allow organisations to personalise their public pages with a display name, logo, cover/facility photographs, introductory text, contact details, selected visible sections and a primary accent colour. These are proposed initial controls within the agreed limited-branding approach.
+
+- Keep the page structure, form layout, accessibility behaviour, status colours and booking/entry flows consistent.
+- Permit a validated colour value or accessible preset; calculate contrast for the intended text and control states. If a colour cannot be used safely, choose a suitable foreground or restrict it to decorative accents and retain accessible HorseLane controls.
+- Keep HorseLane identity visible (suggested unobtrusive “Powered by HorseLane” footer); exact co-branding policy to be agreed.
+- No custom HTML, scripts, arbitrary CSS, custom font uploads or freeform layout builder initially. Escape/sanitise text; validate upload content, dimensions and size on the server. Apply permissions and distinguish draft from published content.
+- Branding is scoped to the relevant public organisation pages. Personal, operational and platform admin interfaces retain HorseLane branding. Organisation-level branding is the initial default; location-specific variants and custom domains are not agreed requirements.
+
+## 7. Reusable UI components
+
+| Component | Convention |
+|---|---|
+| Primary button | Solid forest, white text; one dominant action per task/form |
+| Secondary button | Forest outline or neutral treatment; e.g. Cancel, Back |
+| Destructive button | Explicit action label and danger styling; confirm material consequences |
+| Links | Forest, visibly distinguishable from text; underline inline links |
+| Card | White surface, subtle border, clear heading; use for genuine grouping |
+| Status label | Short readable text, optional icon, semantic colour; never colour alone |
+| Form field | Visible label above input, optional help text, inline error and clear required status |
+| Data table | Semantic headers, sortable columns, relevant filters, pagination; numbers right-aligned |
+| Record list | Compact rows or cards on mobile; preserve essential fields and actions |
+| Search/filter toolbar | Search, common filters and clear/reset; keep current scope visible |
+| Date/time picker | Labelled, keyboard accessible; support direct entry or native controls where suitable |
+| Calendar | Day/week/month or agenda as appropriate; provide non-drag alternatives and text status |
+| Modal | Small, bounded tasks or confirmations; no stacked modal workflows |
+| Wizard | Numbered steps, Back/Continue, current step, validation, save/resume where supported |
+| Alert | Persistent inline alert for consequential errors; transient toast for minor successes only |
+| Empty state | Explain absence of records and offer a relevant next action if permitted |
+| Loading state | Visible progress for slow operations; avoid repeated submissions |
+| File attachment | File name/type/size, clear upload status, preview/download and authorised removal |
+| Photo card | Consistent aspect ratio, descriptive alt where informative, fallback placeholder |
+
+Use labelled buttons for consequential actions (Approve booking, Record payment, Cancel entry). Icons supplement text. Icon-only utility controls need accessible names and sufficiently large touch targets; tooltips cannot substitute for labels on important actions. Use actions consistently: New [entity], Edit, Save changes, Cancel, Archive, Delete. The selected action and entity must be obvious. Avoid presenting a destructive action as the default.
+
+## 8. Data entry and operational workflows
+
+### 8.1 Forms and lists
+
+- Use one-column forms on narrow screens and grouped two-column fields on wider screens only when relationships are clear. Keep labels visible; placeholders are examples, not labels.
+- Use appropriate input types, autocomplete attributes and mobile keyboards. Do not disable paste in credential or verification fields.
+- Indicate required fields in text or with a clearly explained marker. Validate on the server and optionally provide immediate client feedback. Associate errors with fields; provide a summary and focus the first invalid field on failed submission.
+- Preserve entered non-sensitive values after a validation failure. Warn before discarding meaningful unsaved changes. Provide a distinct successful save state; do not imply a write succeeded before server confirmation.
+- Keep common record screens consistent: list/search → detail → edit. Preserve search, filter and pagination state when returning from a record. Use pagination/server-side search for large datasets.
+- Use full pages for long editing and multi-step workflows. Use modals for short actions, not entire nested records. Primary and secondary form actions should be in consistent order and remain accessible on small screens.
+- Avoid wide fixed tables on mobile; prioritise fields, provide expandable details or deliberate horizontal scrolling for genuinely tabular data. Never silently omit totals or essential controls.
+
+### 8.2 Organisation and location onboarding
+
+Use a guided wizard: identity → organisation → first business activity → optional initial location → facilities for that location → staff/officials as appropriate → subscription → dashboard. Respect the master specification's requirement that a riding club need not have premises. Use a single facilities selection page per location, with labelled quantity controls. Create individual facility records, allowing subsequent naming/configuration. Reuse the same page when adding locations later. Keep facility and livery customer management accessible through the selected location; a horse, not its owner, is assigned to a livery location.
+
+### 8.3 Personal onboarding and activation
+
+New horse workflow includes a location step: select an available livery location linked to an existing organisation relationship, request to join a new organisation before choosing its location, or record a private/non-HorseLane location where applicable. Distinguish requested, approved and active relationships. Do not treat a location selection as a commercial agreement. Activation of full My Horse adds capabilities within the personal portal, with existing authorised data and history intact.
+
+### 8.4 Bookings and visitor approval
+
+Public facility booking should show the location, facility, hire period, total charge, maximum capacity as an informational rule, terms and availability. Use one responsible booker per reservation, not individual shared-capacity slots. Show the price before confirmation. A guest can enter contact details without registering. Offer optional sign-in without disrupting guest flow.
+
+Clearly distinguish requested, awaiting approval, awaiting payment, confirmed, declined, cancelled and expired bookings as applicable. Do not label a provisional request as confirmed. First-time visitor approval and bans are organisation-wide; facility access rules remain facility-specific. Present approval actions in the organisation dashboard and show scope explicitly. Exact provisional hold duration/payment sequencing remains to be specified.
+
+### 8.5 Events and competitions
+
+Public event pages present organiser, venue, dates, classes, entry fees, eligibility, deadlines and rules. An event may use several facilities; each class may identify its ring/arena. External venue facility descriptions can be free text. Entry forms support multiple horse/rider or handler combinations and classes in one workflow, including guest entries. Summarise itemised charges and total before submission. Make clear which organisation is receiving payment. Public results and individual records must follow publication and privacy rules.
+
+### 8.6 Livery availability and public enquiries
+
+Display capacities and availability by location and livery package, not only total vacant stables. Clearly distinguish not offered, full, available and (if published) future availability. Livery enquiries do not create an active livery agreement automatically. Exact waiting list and enquiry lifecycle UI depends on agreed business rules.
+
+### 8.7 Finance and daily operational use
+
+Use consistent financial tables and totals, explicit date ranges, customer/horse/location/event context and status labels. Distinguish invoices, recorded payments and expenses; avoid double-counting or presenting outstanding amounts as received income. Payment methods are Cash, Bank transfer and Online payment only. Display verified payment status; do not ask for card details in HorseLane. Include a fast mobile expense-entry workflow with optional receipt attachment. Provide a clear success/error indication and protect against repeated submission. Daily staff tasks should prioritise horse, location, instruction, due time and completion action; chargeable service details appear only where permitted. Do not show financial or private information solely because it is present in a shared database.
+
+## 9. Accessibility and real-world usability
+
+- Target WCAG 2.2 AA, with a practical 44 × 44 CSS pixel target for common touch controls wherever feasible. Allow comfortable spacing to reduce accidental touches. The 44px goal is a HorseLane usability preference, not a claim that every WCAG AA target requires that size.
+- Support full keyboard navigation, logical focus order, visible focus, screen reader labels, form error announcements, semantic headings and landmarks. Offcanvas/modal focus must be managed and returned on close.
+- Support browser zoom and text enlargement. Test at 320 CSS pixels and at 200% zoom; allow necessary two-dimensional content such as calendars/tables to scroll within its container, not force the whole page to scroll sideways.
+- Avoid hover-only interactions, colour-only distinctions, small tap targets, mandatory gestures and motion-dependent features. Respect reduced-motion preferences.
+- Use meaningful text and short, direct instructions. Prioritise legibility in bright sunlight. No essential text over busy photographs without an accessible solid or sufficiently opaque backing.
+- Use UK English (`organisation`, `authorised`, `licence` as noun), GBP currency initially, 24-hour time and unambiguous British display dates (e.g. `15 Dec 2026`, `15/12/2026` where compact). Use the configured business/location time zone, initially Europe/London, and account for daylight saving. Do not assume the browser clock is authoritative for bookings. Backend storage and date calculations follow the technical architecture.
+- Keep mobile pages lightweight: responsive thumbnails, image compression, lazy loading where appropriate, pagination, minimal JavaScript and no autoplay. Show clear network errors and allow safe retries; do not silently lose entered information. Offline operation/synchronisation is not an agreed initial requirement. Never persist sensitive data in browser storage merely to simulate offline support.
+
+## 10. States, feedback and privacy
+
+Design representative screens for normal, empty, loading, error, access denied, expired session, read-only/historical and restricted entitlement states. Use straightforward language: “No bookings today”, “Awaiting approval”, “Payment received”, “This membership ended on …”. Never substitute an upgrade prompt for a permission or error state.
+
+A status change with material consequences should explain those consequences before confirmation. Account closure, bans, refunds and cancellations require particularly explicit scope and effects. Historical records remain readable where authorised; do not offer edit/delete actions that violate record retention or audit rules. Avoid exposing private names or details in publicly visible calendars, notification previews or shared URLs. UI visibility is not a security boundary; all requests and mutations require server-side checks.
+
+## 11. Dark mode, branding assets and deferred design
+
+The initial theme is light. Keep colour tokens semantic so a separately tested dark theme can be added later. Do not simply enable Bootstrap dark mode without defining and testing HorseLane-specific values for every surface and state. No obligation to ship dark mode in the initial release.
+
+Open design details: final logo/wordmark; final font selection; exact responsive navigation and calendar implementation; organisation colour customisation and co-branding controls; public transactional hostname; dark mode rollout. Advanced themes, custom domains, custom page builders and native/offline apps are not part of this UI baseline unless later agreed.
+
+## 12. Design acceptance checklist
+
+Before implementing multiple modules, create a reusable design-system reference page or equivalent in the development environment, showing typography, palette, navigation, forms, controls, tables, statuses and common states. Use fictional test data only. It must not be a publicly deployed production admin/debug endpoint. Have the product owner review representative views before rolling out further screens.
+
+| Check | Expected outcome |
+|---|---|
+| Brand | Country Estate palette is recognisable across portals; no unthemed Bootstrap primary blue controls |
+| Responsive | Layout usable at 320/390/768/1024/1440 CSS px, portrait and landscape as relevant; no page-level unintended overflow |
+| Keyboard | Navigation, modal/offcanvas, forms and booking controls usable without a mouse |
+| Contrast | All real foreground/background pairs, focus and control boundaries tested; status readable without colour |
+| Organisation context | Location/organisation clearly visible; access-dependent menus and actions match server authorization |
+| Club with no location | Onboarding and dashboard work without fictional premises or irrelevant yard widgets |
+| Standard personal portal | Multiple yards, clubs and historical records accessible without My Horse activation |
+| Guest booking and entry | Can complete allowed public actions without an account; pending approval distinct from confirmation |
+| Facility booking | Capacity presented as rules, not independently sold rider slots; no conflicting facility reservations |
+| Custom branding | Logo and accessible accent work without changing shared controls or exposing private content |
+| Finance | Numeric columns, statuses, payment methods and confirmation states clear on mobile and desktop |
+| Resilience | Empty, loading, failure, retry, permission and session-expiry states present; writes not duplicated |
+
+## 13. Instructions for Codex
+
+1. Read `HORSELANE_SPEC_v1.md` alongside this document. The master specification governs product functionality and technical constraints. Do not implement deferred features or infer commercial entitlements from a UI example.
+2. Establish a shared Bootstrap theme, layouts, accessible components and representative reference screens before mass-producing module pages. Use reusable PHP partials and semantic tokens, not duplicated HTML/CSS per module.
+3. Treat proposed values as initial design defaults for review; keep unresolved product decisions explicit. Never introduce arbitrary dependencies or infrastructure incompatible with shared PHP/MySQL hosting.
+4. Verify the design against the checklist, including actual browsers and assistive-technology checks where practical. Automated checks are useful but do not establish complete accessibility compliance.
+5. Keep `UI_Design.md` and the master specification filenames stable. Track changes in GitHub with descriptive commits. Record significant changes to agreed design in the project decision log when used.
+
+No application implementation or production assets are supplied by this specification. The CSS excerpt and layout conventions are illustrative design guidance.

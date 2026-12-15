@@ -1,0 +1,187 @@
+# HorseLane — Core Data Model
+
+**Date:** 15 December 2026  
+**Status:** Proposed logical model; not approved physical DDL.  
+**Companions:** `HORSELANE_SPEC_v1.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`.
+
+## 1. Scope
+
+This document gives Codex an initial relational vocabulary and invariants, not instructions to create every table now. Confirm the identity/authority model before creating schemas that depend on it. Detailed module fields, state machines, legal retention, entitlements, pricing, billing and competition scoring remain subject to module specifications. Create migrations for approved milestones only. Examples use singular conceptual entity names; physical table and column naming below are proposed conventions.
+
+## 2. Database conventions
+
+- MySQL, InnoDB, `utf8mb4`; select a supported version and collation available on the target host and compatible with RDS. Strict modes; explicit foreign keys and transactions. No reliance on SQLite semantics or a MariaDB-only feature.
+- Proposed table names plural `snake_case`; primary key `id` as `BIGINT UNSIGNED AUTO_INCREMENT` for internal use. Use unguessable public identifiers (random UUID/token where suitable), independent of internal keys, without treating them as authorisation. Unique indexes on public identifiers. All FK types match. Prefer meaningful relational columns over JSON for business rules; JSON for provider payload subsets, audit metadata and versioned optional settings only where justified. Avoid an EAV schema.
+- Organisation-owned rows carry `organisation_id` explicitly (including key child tables). Add unique `(organisation_id,id)` on referenced tenant tables and composite foreign keys on same-tenant links where appropriate. Personal-owned rows carry explicit owning person/authority. Do not force an artificial organisation onto private owner data. Index by tenant, common status/date filters and foreign keys. Carefully review every exception linking across tenants; use explicitly authorised associations.
+- Store UTC instants in `DATETIME(6)` (proposed); local dates in `DATE` and recurring local wall-clock schedules with IANA zone (default Europe/London). Convert at boundary, handle DST ambiguity explicitly. Represent periods as `[starts_at, ends_at)`; null end is open where valid. Preserve date-only meaning for renewals/financial reporting. Avoid storing derived age or current balance as sole truth.
+- Money uses integer minor units (`BIGINT` signed where adjustments/refunds permitted) plus ISO currency code, initially GBP. Decimal quantities/rates use fixed precision `DECIMAL` (precision and rounding to be settled in finance spec); never binary float. Currency, tax and rounding snapshots belong to issued lines. Reject mixed currency allocations unless an approved FX feature exists.
+- Creation/update timestamps and actor/provenance where meaningful. Version or optimistic-lock field for concurrent edits. Separate effective time from recorded time. Archive reference data; use explicit historical periods; avoid universal soft delete as a substitute for lifecycle. `ON DELETE RESTRICT` for historical and financial relationships; cascades only for genuinely dependent ephemeral records. Do not cascade account closure to business history. Define approved erasure/anonymisation policy separately.
+- Unique constraints and transaction checks enforce invariants. MySQL cannot express every time interval exclusion with a unique index; use the lock protocol below. All schema changes versioned, reviewed and tested on MySQL. Seed only non-sensitive lookups and synthetic dev fixtures.
+
+## 3. Ownership and access domains
+
+| Domain | Record owner/authority | Notes |
+|---|---|---|
+| Platform identity | Identity service | Private canonical persons/accounts, verified identifiers and links |
+| Tenant operational | Organisation | Contacts, staff, local horses, activities, locations, bookings, events, finance |
+| Personal | Person / explicit horse authority | Private diary, healthcare, personal expense and external relationships |
+| Published | Originating organisation | Explicit public projection; no private data by default |
+| Cross-party | Authoritative source + explicit counterpart link | Customer-facing invoice/receipt/history; not broad cross-tenant read |
+| Platform commercial | HorseLane operator | Subscriptions, plan entitlements, platform invoices; separate from tenant customer money |
+
+Do not infer ownership from `created_by`, email or name. Organisation contact IDs and horse IDs are local operational identities; linking canonical person/horse is deliberate and audited. Do not implement a global shared contact directory. Personal portal aggregates authorised projections across organisations. Source records stay authoritative, while personal annotations remain private. Access to historic business records is a policy, not inferred solely from current staff or membership.
+
+## 4. Core relationship diagram
+
+```mermaid
+erDiagram
+    PERSON ||--o| ACCOUNT : authenticates
+    ORGANISATION ||--o{ CONTACT : maintains
+    CONTACT ||--o{ CONTACT_LINK : verified_link_history
+    PERSON ||--o{ CONTACT_LINK : linked_identity
+    ORGANISATION ||--o{ ACTIVITY : operates
+    ORGANISATION ||--o{ LOCATION : manages
+    ACTIVITY ||--o{ ACTIVITY_LOCATION : uses
+    LOCATION ||--o{ ACTIVITY_LOCATION : supports
+    LOCATION ||--o{ FACILITY : contains
+    ORGANISATION ||--o{ LOCAL_HORSE : manages
+    HORSE_PROFILE ||--o{ HORSE_AUTHORITY : grants
+    PERSON ||--o{ HORSE_AUTHORITY : holds
+    LOCAL_HORSE ||--o{ HORSE_LINK : linked_history
+    HORSE_PROFILE ||--o{ HORSE_LINK : canonical_reference
+    LOCAL_HORSE ||--o{ RESIDENCY : occupies
+    LOCATION ||--o{ RESIDENCY : hosts
+    CONTACT ||--o{ LIVERY_CUSTOMER : participates
+    RESIDENCY ||--o{ LIVERY_AGREEMENT : may_have
+    LIVERY_CUSTOMER ||--o{ LIVERY_AGREEMENT : contracts
+    FACILITY ||--o{ RESERVATION : reserved_by
+    ORGANISATION ||--o{ EVENT : organises
+    EVENT ||--o{ COMPETITION_CLASS : contains
+    COMPETITION_CLASS ||--o{ ENTRY : receives
+```
+
+Diagram deliberately omits some joins (staff grants, membership, personal location history, finance, hire groups) for readability. `CONTACT_LINK` and `HORSE_LINK` can record history, but proposed rules allow at most one active canonical target per local record. Zero active links is valid. A personal horse can exist without any local yard record. This is a proposal for review, not a commitment that every horse must have a canonical record at creation.
+
+## 5. Entity catalogue — identity and organisation foundations
+
+Fields listed are minimum conceptual attributes in addition to identifiers and appropriate audit/provenance fields. FK names indicate logical relationships; final schema depends on approved workflows.
+
+| Entity | Key attributes / references | Invariants |
+|---|---|---|
+| `persons` | Display name, contact preferences; minimal profile | Private canonical identity; no global public lookup |
+| `accounts` | person_id, login identifier, verified_at, password hash, status | One ordinary login per person proposed; separate credential/session tables if needed |
+| `sessions`, `verification_tokens` | account/subject, surface, token hash, expiry, revoked/used_at | Short-lived scoped secrets; no raw token logging |
+| `organisations` | Name, administrative/contact details, status, timezone | Tenant root; may be informal club |
+| `organisation_activities` | organisation_id, type, display name, status | Initial types livery, club, venue; same-type cardinality/licensing open |
+| `locations` | organisation_id, name, structured address, timezone, status | Zero allowed for premises-free club; one maximum at initial onboarding |
+| `activity_locations` | organisation_id, activity_id, location_id | Many-to-many; no cross-tenant pair |
+| `facility_types` | Stable code, label, default capabilities | Reference list; extendable, not a fixed business package |
+| `facilities` | organisation_id, location_id, type_id, name, capacity notice, access/booking rules, status | Individual resource; per-location setup; no individual rider slot inventory |
+| `contacts` | organisation_id, name, email/phone, address as needed, status | No account required; no globally unique email/name |
+| `contact_links` | organisation_id, contact_id, person_id, effective period, verification/provenance | Explicit link, at most one active canonical target per contact proposed |
+| `invitations` | issuer, tenant, intended contact/scope, hashed token, expiry, status | Single-use; verify scope and recipient |
+| `staff_assignments` | organisation_id, contact_id, title/duty, period, optional activity/location | Employment and volunteer status not permissions |
+| `roles`, `permissions`, `role_permissions` | tenant or platform template, stable key, description | Configurable roles; privilege ceiling and change audit |
+| `role_grants` | account/person, organisation, role, scope, period, grantor | Explicit valid scope; no cross-tenant grants; platform privileges separate |
+| `visitor_status` / `visitor_status_history` | organisation_id, contact_id, approval/ban state, reason, actor, dates | Organisation-wide; enforce linked identity and reviewed duplicate matches; private reason |
+| `plans`, `subscriptions`, `entitlements` | subscriber kind and ID via validated typed relation, feature/activity, validity, limit configuration | Platform billing separate; no destructive cascade on expiry; same-type/location pricing open |
+
+Use explicit typed scope associations (or separate grant tables) rather than unverifiable arbitrary `scope_type/scope_id` where possible. Ensure a location grant points to a location of that same organisation. Scope derivation and delegation rules are in identity spec. No unregistered contact can perform authenticated actions until linked to an account.
+
+## 6. Horses, livery and personal history
+
+| Entity | Key attributes / references | Invariants |
+|---|---|---|
+| `horse_profiles` | Name and agreed identity attributes; optional identifiers, provenance | Private profile; no unique name or assumed globally trustworthy passport number |
+| `horse_authorities` | horse_profile_id, person_id, authority kind, period, rights | Owner/care permissions explicit; shared ownership and transfers open |
+| `organisation_horses` | organisation_id, local horse details, status | Can exist before person activation |
+| `horse_links` | organisation_id, local horse_id, horse_profile_id, period, verification | Controlled association, not global edit permission |
+| `external_locations` | personal owner or organisation context, name/address, optional contact | Separate from owned locations; no subscription location count |
+| `personal_horse_locations` | horse_profile_id, location reference or external/private designation, period, provenance | History; linked yard placement read from authorised residency, not independently contradictory state |
+| `livery_customers` | organisation_id, contact_id, activity, relationship dates/status | Customer relationship, not a fixed location |
+| `horse_residencies` | organisation_id, horse_id, location_id, period, state, reason | Physical presence independent of rental agreement; owner-owned horses valid |
+| `stable_allocations` / `grazing_allocations` | residency_id, facility_id, dates/state | Same location/tenant; occupancy constraints; grass livery supported |
+| `livery_packages` / `package_versions` | organisation, name, effective dates, included services, terms | DIY/Part/Full are editable templates, not fixed rules |
+| `location_packages` | organisation_id, location_id, package_id, max capacity, availability | Per-location operational limit independent of stable count |
+| `livery_agreements` | organisation_id, customer_id, residency_id, package/version, dates, agreed rate/frequency, status | May be absent for owner horses; weekly/monthly; historic terms preserved |
+| `package_components`, `agreement_overrides` | version/agreement, catalogue item, allowance, inclusion, supply policy, rate | Effective dates and price snapshot; detailed rules open |
+| `livery_enquiries` / `space_reservations` | contact, horse/request, location/package, requested dates, status | Proposed waiting list/approval lifecycle; no admission merely by online enquiry |
+| `care_records`, `personal_diary` | subject horse, owner/tenant authority, type, time, notes, attachment refs | Private by default; shared care record fields require approved policy |
+
+For a horse kept at a HorseLane yard, its confirmed local residency is operationally authoritative. A linked personal view derives location/history from that record, preserving authorised historical information. Personal non-HorseLane locations are entered independently. Resolve overlapping/temporary stays and transfer cases explicitly in livery spec; do not assume every competition overnight stay changes permanent home. No duplicate residency merely because a customer links an account. Proposed validation: location package capacity and physical allocation must both permit acceptance; include reserved arrivals and owner horses appropriately. Lock capacity/resource rows before checking overlapping periods. Exact grass/seasonal grazing and allocation algorithm open.
+
+## 7. Facilities, reservations and events
+
+| Entity | Key attributes / references | Invariants |
+|---|---|---|
+| `facility_rules`, `facility_rates` | facility, effective dates, access/approval policy, interval, rate | 30/60 minute private hire, internal-only possible, maximum capacity informational |
+| `facility_bookings` | organisation, booker contact, requested dates, status, commercial reference | One responsible payer/booker; guest permitted |
+| `facility_reservations` | organisation_id, facility_id, starts_at, ends_at, state, booking/hire/event/block source | One authoritative calendar; no overlapping blocking intervals |
+| `hire_agreements` | operator organisation, hirer contact/external or verified organisation reference, dates, agreed total/currency | One negotiated charge can cover multiple facilities |
+| `hire_reservations` | hire agreement and reservation references | Reserve selected facilities only; no duplicate event block for same hire |
+| `external_venues` | organisation_id, name, address, optional contact details | Simple directory; not owned location, no calendar sharing initially |
+| `events` | organiser organisation/activity, title, date/time, venue reference, visibility, state | Organiser distinct from venue; guest entries supported |
+| `event_facilities` | event_id, internal facility reference or external free-text description, optional reservation link | Multiple rings allowed; external text such as Main Arena |
+| `competition_classes` | event_id, number, name, discipline, schedule, event facility, fee, eligibility, entry limit | Class belongs to one event; detailed scoring open |
+| `entries` | organiser, class, entrant/payer contact, rider/handler contact, local horse or captured entry details, price snapshot, status | Payer/rider/owner may differ; multiple classes per combination |
+| `entry_orders` / `entry_order_lines` | organiser, payer, entries, pricing/payment reference | Proposed checkout grouping; do not count fee twice |
+| `competition_results` | entry, status, placing, score/discipline fields, publication state, revision | Historical outcomes retained; scoring rules open |
+| `club_memberships`, `teams`, `team_members` | activity, contact, period/status, team and event relationships | Premises not required; annual/monthly fee; team communications |
+
+Internal facility reservations must reference the operator's tenant and facility. For a different HorseLane organiser, do not allow them to directly create another organisation's reservation by submitting its facility ID; the operator owns the hire/reservation. Initially external venue costs and free-text venue/ring are recorded manually; integrated cross-organisation calendar sharing is deferred. Events at own facilities can link existing reservation records. Where venue and organiser are same organisation, no fictitious self-invoice. Competition entries go to organiser, not venue by default. Public results need explicit publication and privacy rules (especially children), not auto-publication of contact data.
+
+### 7.1 Reservation concurrency protocol (proposed)
+
+In one InnoDB transaction: resolve authorisation; lock all requested facility rows in stable ID order (`SELECT ... FOR UPDATE`); recheck current rules, holds, maintenance and all active blocking reservations with `existing.start < requested.end AND existing.end > requested.start`; reject conflicts; create all reservation rows and group/booking references; commit. Every writer (guest, admin, event hire, maintenance, reschedule, cancellation and expiry) follows the same locking protocol. Use half-open intervals so adjacent bookings are allowed. Exclude expired holds consistently under the lock. No partial multi-facility reservation. Never hold DB locks while waiting on payment provider. Handle deadlocks with bounded safe retries. Confirm booking/payment only via approved state transition; payment arriving after hold expiry must not silently double-book. Detailed hold/approval/payment deadlines open. Index `(organisation_id, facility_id, starts_at, ends_at, state)` or equivalent after query analysis. Test actual concurrency, not just sequential availability.
+
+## 8. Financial model — Level 2 operational bookkeeping
+
+The proposed model distinguishes obligation, issued charge, settlement and reporting; no full accounting ledger. Use distinct tenant and personal authority, and separate platform subscription billing. Exact tax, numbering, reporting basis and reconciliation rules require finance specification.
+
+| Entity | Key attributes / references | Invariants |
+|---|---|---|
+| `catalogue_items` | organisation, type product/service, name, unit, category, status | Configurable, no hardcoded hay/exercising inclusion |
+| `catalogue_prices` | item, optional location/package/customer scope, effective period, rate/currency | Future change not retroactive |
+| `supply_policies` | location, product/package, inclusion/allowance, compulsory/optional/external supply | Supply rule independent of charging rule |
+| `recurring_charge_rules` | agreement/membership, interval, anchor, amount, advance/arrears, period | Weekly/monthly livery; annual/monthly club; exact pro-rata/run policy open |
+| `charges` | tenant, customer, source kind/id via validated relation, service period, quantity/rate/total, status, idempotency key | Ad hoc or recurring; one charge for a given source/period; historical snapshot |
+| `invoices`, `invoice_lines` | tenant, customer, numbering/snapshot, date/due, currency, line source, amounts, status | Draft editable; issued amounts/terms immutable, corrections via approved credits/adjustments |
+| `payments` | tenant, payer/payee, method, amount/currency, paid_at, provider reference, state | Only cash, bank transfer, online; manual cash/bank; no card data |
+| `payment_allocations` | payment, invoice/credit reference, amount | Partial/multiple payments; same currency/tenant; no over-allocation |
+| `expenses`, `other_income` | tenant or personal authority, category, supplier, description, dates, amount, settlement reference | Miscellaneous expenses supported; receipt optional; independent of provider use |
+| `financial_categories`, `financial_accounts` | owner scope, name/type/status | Proposed categories and petty cash/bank accounts; archived not destructive delete |
+| `financial_allocations` | source line/expense, activity/location/event/facility/horse, allocation amount | Optional attribution/splits; totals reconcile; avoid multiplying transaction across reports |
+| `provider_events` | provider, account/environment, event ID, verification/processing state | Unique per provider account/event; replay-safe; minimal payload retention |
+| `personal_transaction_links` | person, authorised source payment/invoice, optional private category/allocation | Reference authoritative payment instead of double-entering; private notes stay private |
+
+A payment settles a charge, not another independent income record. Use one reporting basis per report (cash received versus invoices issued, clearly labelled); do not sum both. Example £350 livery paid appears as yard receipt and authorised personal expenditure, not two receipts or two personal expenses. Preserve source identity and idempotency; personal user can record unrelated external expenses manually. Historic invoices retain supplier/customer details and amounts as issued. Refunds/credits are explicit reversals with provenance; do not delete or silently mutate settled payment. Lock payment and relevant invoice rows in deterministic order when allocating; check sums and currency before commit. Unique provider settlement reference prevents duplicate payments on multiple webhook event types. Amount/fee/net settlement distinction requires approved finance rules. Do not generate live billing or provider calls until payment and tax decisions are approved.
+
+## 9. Shared services and privacy
+
+| Entity | Key attributes / references | Invariants |
+|---|---|---|
+| `tasks`, `task_series`, `task_assignments`, `task_completions` | tenant, scope, horse/facility optional, schedule, assignee, completion | Proposed shared service; charge generated once for applicable completion |
+| `calendar_items` or calendar projection | source reference, owner scope, time, visibility | Prefer projection of bookings/events/tasks; don't maintain duplicate authoritative times |
+| `communication_groups`, `group_members`, `messages`, `deliveries` | tenant, recipient scope, channel, template, delivery state | No cross-tenant leak; unregistered email recipients supported; preferences/privacy rules open |
+| `attachments` plus typed resource links | owner scope, storage key, MIME, checksum, size, publication/scan state | Authorise via linked resource; no raw public paths |
+| `public_profiles`, `published_content` | tenant, stable slug, allowed fields, publish state | Only deliberately published content; unique slugs; no private join payload |
+| `jobs`, `outbox_events` | scope, type, dedupe key, due/lease, attempts, status | Bounded idempotent CLI work; recover leases |
+| `audit_events` | actor/surface, tenant/subject, action, target, time, request ID, safe change details | Restricted access; append-only operationally; no passwords/tokens/card data |
+| `takeout_requests`, `closure_requests` | person/account, state, verification, archive reference, expiry | Available regardless subscription; authorised scope; no cascade delete |
+
+Use typed FKs or narrow association tables for attachments, financial sources and event references; avoid unrestricted polymorphic references where they defeat referential integrity. Some conceptual entities may be views or consolidated tables rather than separate physical tables. Decide in module review. Audit entries are not a replacement for source record history. Define retention for audit logs, export archives, delivery records, tokens and backups before production.
+
+## 10. Proposed implementation sequence and invariants
+
+1. Approve architecture, identity/authority and hosting readiness. Migrations for accounts, organisations, contacts, locations, facilities, scoped grants and synthetic fixtures only.
+2. Add onboarding and activity entitlements, contact invitations, link controls and personal view; prove role/tenant tests before data sharing.
+3. Add horse profiles/local horses, authorities, residency, livery package/capacity and customer history.
+4. Add catalogue/finance with exact amounts, immutable issued records and idempotency; manual methods first subject to finance spec.
+5. Add facility calendars, visitor approval, guest bookings, events and entries with real concurrency tests; provider integration only after approval.
+6. Extend club, care, tasks, communications, privacy and operator capabilities as detailed specs are approved. Privacy safeguards/Takeout must precede live data, not wait for step 6.
+
+Mandatory invariant tests: no cross-tenant FK associations; no unscoped read/write/export; no duplicate claim or automatic merge; no active horse location change without approved transition; no over-capacity package allocation; owner-owned horse without rent; no overlapping blocking facility bookings; atomic multi-ring reservation; no double settlement or recurring charge; no float money; old invoice unchanged after rate edits; historical access after relationship ends; ban across locations; public guest entry without account; account closure without loss of lawful business records. Refer to master A01–A22 and identity ID-01–ID-16 for behavioural acceptance.
+
+## 11. Decisions still open before DDL freeze
+
+D03: identity/horse authority and claim/merge, shared ownership and minors. D04: activity instance cardinality, subscription scope and configurable tiers. D06/D07: residency/capacity, agreement and package version/allowance rules. D08/D09/D10: billing, VAT, rounding, invoice numbering, financial accounts/allocations, provider/funds flow. D11/D12: booking hold and cancellation state, access and price rules. D13: event/competition entry and scoring. D16/D20: retention, closure, continuity if organisation ceases service. Physical naming, ID strategy, collation, version selection, schema indexes, state constraint mechanisms and migrations require technical review. No SQL has been generated or executed.
