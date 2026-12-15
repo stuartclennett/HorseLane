@@ -19,7 +19,7 @@ This specification is the starting point for design and incremental development,
 - **Open:** A decision that needs further product or technical design.
 - **Deferred:** Intentionally outside the initial scope, but potentially relevant to future development.
 
-Unless otherwise marked, the numbered product requirements in sections 2–13 are the confirmed functional baseline. The confirmed M0 foundation direction and policies in M0_RESPONSE.md supersede earlier proposal status where explicitly identified below and in DECISIONS.md. Remaining conceptual fields, detailed mechanisms and future milestones are proposed unless confirmed. M1 scope acceptance is not implementation authorisation. Examples are illustrative and do not prescribe prices, UI layouts or real business policies.
+Unless otherwise marked, the numbered product requirements in sections 2–13 are the confirmed functional baseline. The confirmed M0 foundation direction and policies in M0_RESPONSE.md supersede earlier proposal status where explicitly identified below and in DECISIONS.md. Remaining conceptual fields, detailed mechanisms and future milestones are proposed unless confirmed. The owner subsequently accepted M0-A and explicitly authorised local M1; M2 and hosted deployment are not authorised. Examples are illustrative and do not prescribe prices, UI layouts or real business policies.
 
 ### 1.2 Product objectives
 
@@ -461,12 +461,12 @@ Relationships and history must not depend solely on an active subscription. A co
 - **Future deployment:** retain a viable migration path to AWS application hosting and Amazon RDS for MariaDB if demand warrants it. AWS is not an initial deployment dependency; the application compute service and migration timing remain open.
 - Retain the existing requirement to isolate the corporate marketing website from the operational applications and their private data.
 
-Confirmed: modular monolith, Composer/PDO, server-rendered templates/vanilla JavaScript, no mandatory full framework initially, shared relational schema with explicit tenancy and separate personal authority. Target MariaDB 11.8 (11.8.9 reported), with future RDS for MariaDB; Oracle MySQL compatibility is not required. Freethought/Plesk and PHP 8.5.13 availability are reported. The supplied PHP 8.3.37 export describes a different domain, not the selected HorseLane runtime. Verify selected web/CLI runtimes, extensions, privileges and host capabilities before final dependency selection.
+Confirmed: modular monolith, Composer/PDO, server-rendered templates/vanilla JavaScript, no mandatory full framework initially, shared relational schema with explicit tenancy and separate personal authority. Target MariaDB 11.8 (local 11.8.10 verified, hosted 11.8.9 reported), with future RDS for MariaDB; Oracle MySQL compatibility is not required. Freethought/Plesk and PHP 8.5.13 availability are reported. The supplied PHP 8.3.37 export describes a different domain, not the selected HorseLane runtime. Verify selected web/CLI runtimes, extensions, privileges and host capabilities before final dependency selection.
 
 **Confirmed foundation direction (M0_RESPONSE.md §4; detailed mechanisms remain qualified):**
 
 - Prefer a modular PHP application with shared services and distinct public, personal, organisation and internal administration entry points, rather than independently deployed microservices at launch.
-- Use InnoDB, transactions, foreign keys, utf8mb4 and parameterised database access. Keep schema changes in version-controlled migrations and use MariaDB-compatible SQL that can migrate to RDS for MariaDB.
+- Use InnoDB, transactions, foreign keys, utf8mb4 and parameterised database access. Every HorseLane table migration, including infrastructure tables, must explicitly specify ENGINE=InnoDB regardless of server defaults. Keep schema changes in version-controlled migrations and use MariaDB-compatible SQL that can migrate to RDS for MariaDB.
 - Keep connection settings, credentials, URLs and environment-specific configuration outside the public document root and out of source control. Use distinct environments and least-privilege database credentials as supported by the host.
 - Isolate file storage, email delivery, scheduled jobs and payment-provider integrations behind application interfaces. Initial local private storage may later move to S3 or equivalent without changing business records; do not persist absolute server paths or public storage URLs as the sole attachment identifiers.
 - Design recurring billing, reminders and other background work to run through scheduled PHP jobs (for example cron, if supported). Jobs should be bounded, retryable and idempotent; do not assume persistent workers, Redis, root access or Docker are available on shared hosting.
@@ -528,7 +528,7 @@ The following scenarios express observable product behaviour. They are starting 
 This is a proposed roadmap, not an agreed MVP or instruction to build the entire platform in a single run.
 
 1. **Architecture and identity design:** validate shared-host capabilities, verify selected PHP/MariaDB runtimes within the confirmed no-mandatory-full-framework foundation, and design tenancy, authentication, record authority, environments and access model. Produce reviewed architecture and schema decisions before coding.
-2. **Platform foundation:** follow DEVELOPMENT_ROADMAP.md: M1 is the accepted local/test shell, reference page, migration infrastructure and isolated fixtures only; M2 adds approved identity/organisation schema, onboarding, entitlements, locations, facilities, contacts and roles. M1 implementation requires separate explicit authorisation after M0 readiness review.
+2. **Platform foundation:** follow DEVELOPMENT_ROADMAP.md: M1 is the explicitly authorised local/test shell, reference page, migration infrastructure and isolated fixtures only; see M1_REVIEW.md for actual results. M2 adds approved identity/organisation schema, onboarding, entitlements, locations, facilities, contacts and roles only after separate explicit authorisation. M0-B hosted readiness remains mandatory before any hosted deployment.
 3. **Personal identity and livery foundation:** customer activation, horse relationships/residency, livery packages and capacity, location-scoped operations and historical access.
 4. **Operational bookkeeping:** catalogue, recurring/ad hoc charges, invoices, manual cash/bank payments, expenses and exports.
 5. **Public organisation pages and facility bookings:** guest flow, organisation-wide visitor approval/ban, reservation conflict handling and public publishing.
@@ -559,7 +559,7 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 | D15 | Staff and yard operations | Rotas, tasks, care instructions, services, maintenance and grazing |
 | D16 | Takeout, closure, retention and privacy | Export format, verification, closure timing, lawful retention, controller duties |
 | D17 | UI, accessibility and branding | Country Estate M1 defaults approved subject to verification; final product workflows/customisation details remain open |
-| D18 | MVP/release plan and test strategy | M1 shell scope, compatible PHPUnit/GitHub Actions accepted; pilot unselected; M0 readiness and separate M1 implementation authorisation outstanding |
+| D18 | MVP/release plan and test strategy | M0-A accepted; local M1 explicitly authorised/implemented with evidence and gaps in M1_REVIEW.md; reference direction accepted for four fictional shells; pilot unselected; M2 requires explicit authorisation and M0-B remains mandatory before hosted deployment |
 | D19 | Public directory, membership applications and guest management details | Public bookings and entries confirmed; broader features provisional |
 | D20 | Historical access when an organisation ceases trading or leaves HorseLane | Preserve authorised personal history subject to retention; exact operational/commercial process open |
 
@@ -587,4 +587,4 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 
 **End of HorseLane Specification v1.1.**
 
-This baseline captures the agreed product direction as of 15 December 2026. Module drafts exist; M0_RESPONSE.md confirms foundation direction and specified policies. Remaining module decisions, verified M0 readiness and pilot scope remain outstanding. M1 implementation has not been authorised.
+This baseline captures the agreed product direction as of 15 December 2026. Module drafts exist; M0_RESPONSE.md confirms foundation direction and specified policies. M0-A was verified and owner-accepted; local M1 was explicitly authorised, with results in M1_REVIEW.md. M0-B, remaining module decisions and pilot scope stay open. M2 and hosted deployment require further authorisation.

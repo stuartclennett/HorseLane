@@ -1,0 +1,21 @@
+# Keep owned executable/configuration sources consistent across Windows and CI.
+*.php text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+composer.lock text eol=lf
+.env.example text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Applied migrations and upstream snapshots must retain their exact byte hashes.
+database/migrations/** -text
+assets/vendor/** -text -whitespace
+assets/fonts/** -text -whitespace
+public/*/assets/vendor/** -text -whitespace
+public/*/assets/fonts/** -text -whitespace
+
+# Two trailing spaces are intentional Markdown line breaks.
+*.md whitespace=-blank-at-eol

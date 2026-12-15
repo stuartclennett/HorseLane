@@ -327,3 +327,9 @@ Before implementing multiple modules, create a reusable design-system reference 
 5. Keep `UI_Design.md` and the master specification filenames stable. Track changes in GitHub with descriptive commits. Record significant changes to agreed design in the project decision log when used.
 
 No application implementation or production assets are supplied by this specification. The CSS excerpt and layout conventions are illustrative design guidance.
+
+## 14. M1 implementation and owner review
+
+Following explicit local M1 authorisation, the Country Estate reference is available at `https://app.horselane.test/index.php/design-system`. The owner reviewed the direction and explicitly approved continuing it for four fictional portal shells. Each application host has one `/index.php/preview` layout using shared components; no further application screens or business workflows are approved by these examples. Marketing remains a separately deployable static site.
+
+Implemented theme snapshots use Bootstrap 5.3.9, Bootstrap Icons 1.13.1, Inter and Lora with local font/icon files and licences, semantic theme tokens, shared PHP components and vanilla JavaScript. No runtime CDN/font-provider request or frontend build dependency is required. Synthetic data and illustrative prices are not policy decisions. Reference/preview routes are disabled in production and require explicitly enabled local/test configuration and a loopback peer. Actual responsive, keyboard, contrast and browser evidence plus outstanding accessibility checks are recorded in M1_REVIEW.md; owner direction approval is not a WCAG compliance claim or approval of M2 workflows.

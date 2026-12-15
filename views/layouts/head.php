@@ -1,0 +1,10 @@
+<?php use HorseLane\Support\Html as H; ?>
+<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title><?= H::escape($title) ?> · HorseLane</title>
+<link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css">
+<link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/assets/css/horselane.css">
+<script defer src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script defer src="/assets/js/horselane.js"></script>
+</head><body><a class="hl-skip" href="#main">Skip to content</a>

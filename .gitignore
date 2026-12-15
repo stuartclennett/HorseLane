@@ -1,0 +1,16 @@
+/vendor/
+/.phpunit.cache/
+/config/local.php
+/config/test.local.php
+/.env
+/.env.*
+!/.env.example
+*.log
+*.pem
+*.key
+*.pfx
+*.sql.gz
+/storage/
+/var/
+/.idea/
+/.vscode/
