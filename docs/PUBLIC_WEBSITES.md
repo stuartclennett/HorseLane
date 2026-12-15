@@ -1,0 +1,36 @@
+# HorseLane — Public organisation websites and guest services
+
+**Status:** Detailed planning draft | **Date:** 15 December 2026
+
+**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+
+**Decision references:** D02, D03, D10, D11, D13, D16, D17, D19 (master decision register).
+
+## 1. Confirmed scope
+Each subscribing organisation can publish a public website presence to advertise services, livery packages/vacancies and events; receive bookings and entries without required account, including non-livery visitors. Limited organisation branding agreed. Can coexist with existing website. Corporate marketing site independently hostable; transactional public surfaces must not grant marketing server access to operational database. `book.horselane.co.uk` proposed only, final hostname/path D02. Guest participation first, optional secure account linking later.
+
+## 2. Proposed publishing model
+Organisation profile: unique stable slug, public name, description, logo, cover/facility images, contact/directions, selected sections, accent colour validated for contrast, publication state. Location/facility/offer/event published through allowlisted fields only. Public page template responsive Bootstrap Country Estate base; organisation custom logo/images/accent, no custom HTML/JS/CSS or arbitrary themes. Draft/preview/publish/unpublish controlled by authorised staff. Slug changes require redirect policy; never recycle old slug to unrelated tenant without review. Public projection must exclude private contacts, internal notes, unpublished facilities, pricing for restricted groups, staff-only details and private addresses. Do not expose raw storage paths; approved public derivatives and documents only.
+
+## 3. Page inventory
+Proposed organisation home, locations/directions, livery offers/enquiry, facilities/hire, event list/detail/classes/entry, published results, contact/rules. Public link shareable on social media or existing website. Livery vacancies only from authorised availability calculation and publication settings; enquiries do not reserve automatically. Facility page shows capacity rule, hours/price/availability and booking terms without identities of other bookers. Event page shows organiser, venue, area descriptions, eligibility/fees/window and explicit publication state. Public visibility separate from eligibility; unlisted/restricted modes proposed. Membership applications and wider public directory proposed, not required initial launch. Public pages may be indexed only according to policy; secure management links never indexed.
+
+## 4. Guest flows
+Guest facility booking: choose public facility and slot, supply minimum verified contact data, accept terms, first-time approval, applicable payment/confirmation. Guest competition entry: select classes and horse/rider/handler/payer details, eligibility/ban check, terms, payment, confirmation. Guest livery enquiry: requested package/location and contact, submit for admin review. No forced registration, password or paid plan. Optional sign-in prepopulates authorised data; do not expose another contact on typed email. Confirmation email/secure link scoped to own booking/order; reissue via verified channel. Cancellation or changes only per approved terms. No raw card details; provider hosted flow. For cash/bank, show accurate pending/manual settlement and confirmation conditions. Account activation links authorised records only through approved proof.
+
+## 5. Security and reliability
+Public endpoints deny private access by default and rate-limit requests, search, uploads and email triggers. CSRF/origin checks for state changes, server-side revalidation of tenant, eligibility, ban, availability and price. Anti-abuse controls must preserve accessibility. Transactional hold/entry state consistent with finance and facility engine; do not rely on cached price/availability. Cache only explicitly public content; never shared-cache private tokens/status. Secure links high entropy, expiring, stored safely and scoped; redact from logs/referrer. Avoid exposing contact existence or internal ban reason. Public image validation and document permissions; no arbitrary embeds/scripts. Separate staff admin session from public operations. Privacy notices and terms version evidence; consent/retention policies open. Do not assume guest identity matching solves deliberate evasion.
+
+## 6. Screens and acceptance
+Organisation public profile editor, preview/publish controls, public offers/events/facilities settings; guest responsive forms, confirmation/pending/error and management views. Use approved UI components; guest terms/price/approval clear before submission.
+- PW-01: unregistered outsider books public livery school after required approval, no customer membership created.
+- PW-02: internal-only facility inaccessible by public URL/API and not listed.
+- PW-03: guest enters open competition without subscription; fees routed to organiser.
+- PW-04: public profile with custom logo/accent meets contrast and cannot inject script.
+- PW-05: publishing exposes only allowlisted fields; unpublished event/notes/contacts absent from public payload.
+- PW-06: secure management link does not allow enumeration, access to other orders or expired token reuse.
+- PW-07: stale displayed slot/price revalidated; conflict explained without double booking.
+- PW-08: public livery enquiry does not create agreement or take rent; approved guest can later link authorised records.
+
+## 7. Gates and deferred
+Choose hostname/slug policy, required content and accessibility constraints, guest proof, cancellation and approval/hold rules, terms and privacy, publication of minors/results, directory discovery and organisation cessation. No full website builder, custom scripts, arbitrary domain mapping, public reviews or cross-organisation live venue calendar initially.

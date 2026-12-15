@@ -1,0 +1,44 @@
+# HorseLane — Platform administration
+
+**Status:** Detailed planning draft | **Date:** 15 December 2026
+
+**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+
+**Decision references:** D01, D03, D04, D10, D16, D20 (master decision register).
+
+## 1. Confirmed boundary
+`admin.horselane.co.uk` is exclusively for HorseLane operator/business administration, not customer account settings or organisation bookkeeping. Personal account settings in my.; organisation finance/staff/subscription settings in app. Admin interface independently protected; no ordinary tenant admin access. Platform revenue separate from customer funds.
+
+## 2. Proposed modules
+| Module | Purpose |
+|---|---|
+| Organisation directory | Status, activities/entitlements, billing contact, support references; minimal data |
+| Account support | Lookup verified account status, invitation/recovery state, closure request; no password viewing |
+| Subscription operations | Plan versions, entitlement state, billing references, exceptions |
+| Support cases | Requester, tenant/subject, scope, assigned agent, action audit |
+| Job health | Failed/leased jobs, queues, retries, last successful run, alerting |
+| Payment exceptions | Platform billing and scoped customer integration metadata, not unrestricted funds control |
+| Privacy operations | Takeout/closure requests, legal retention holds and reviewed actions |
+| System configuration | Safe feature flags, templates, provider config references; secrets not exposed |
+| Audit and health | Privileged activity, service status, backup/restore evidence, deployment version |
+
+## 3. Privilege and support controls
+Mandatory MFA for production privileged administration per foundation baseline; separate session context, host-only cookies, short privileged sessions and reauthentication for high-risk actions. Default deny; roles platform operator/support/finance/security proposed, no shared operator account. Support should start with metadata and tenant-provided context; access to customer content only through approved, scoped, time-limited and audited workflow with reason. No unrestricted impersonation, password reset bypass or silent tenant-wide access. Audit actor, target, reason, scope, timestamp, outcome; protect logs and avoid tokens/payment card or sensitive medical info. Export and destructive actions require stronger review; retention and legal holds policy approved before automation.
+
+## 4. Operational workflows
+Organisation onboarding support: inspect draft status, resolve entitlements without changing unrelated data. Subscription issue: verify provider state, reconcile exception, record approved adjustment with reason, no manual marking paid without evidence. Account recovery: use approved verification and standard recovery, not setting known password. Jobs: retry only idempotent jobs with safe dedupe; expose error summary and correlation ID, not raw secrets. Privacy: review verified request and applicable authority, generate export through scoped service; account closure not deletion of lawful organisation records. Organisation cessation: D20 policy must maintain authorised historical personal access; export/notice/offboarding and data retention needs explicit agreement. No unilateral cancellation of real-world agreements.
+
+## 5. Monitoring and operations
+Proposed health checks for DB, storage, cron, email queues, payments and application errors; redact personal data. Document backup schedule, restore verification, recovery objectives, incident contacts, rollback and deployment procedures. Shared-host readiness gate before real data. Separate dev/test/prod and provider credentials; no production data in support screenshots/test fixtures. Independent corporate site must not gain database access. Status page optional later, independently hosted if implemented.
+
+## 6. Acceptance criteria
+- PA-01: ordinary organisation owner cannot access admin even by direct URL or API.
+- PA-02: operator session requires MFA; app session alone insufficient.
+- PA-03: support metadata view exposes no arbitrary horse notes/financial data; privileged access audited and expires.
+- PA-04: retrying failed job is safe, no duplicate invoice/email/payment.
+- PA-05: platform subscription receipt does not appear in organisation customer revenue.
+- PA-06: privacy request and organisation cessation preserve authorised history and lawful retention under approved policy.
+- PA-07: restore test demonstrates data and file recovery without leaking customer data; secrets absent logs.
+
+## 7. Gates and exclusions
+Approve admin role/MFA/recovery, support access process, billing provider, operational alerting, backup recovery targets, retention and controller responsibilities, suspension/cessation policy. No unrestricted impersonation, global data export, production SQL console, or destructive retention job without explicit approved design.

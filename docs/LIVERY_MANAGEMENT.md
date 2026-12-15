@@ -1,0 +1,52 @@
+# HorseLane — Livery management
+
+**Status:** Detailed planning draft | **Date:** 15 December 2026
+
+**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+
+**Decision references:** D03, D06, D07, D08, D15, D19 (master decision register).
+
+## 1. Confirmed scope
+A yard manages resident horses, their owners/customers, location-specific packages, commercial arrangements and capacity. A horse has its own location independent of its owner; an owner may use multiple locations and organisations. Owner-owned horses can reside without commercial livery. Customers may never register; approved linking makes subsequent personal activation straightforward. Packages are customisable: DIY, Part and Full are suggested names only, with no fixed inclusions. Weekly/monthly billing. Public advertising and guest enquiries; some facilities internal only.
+
+## 2. Proposed records
+| Record | Purpose |
+|---|---|
+| Resident horse | Tenant horse reference, location, residency start/end, responsible contact, status |
+| Stable / grazing allocation | Resource, horse, time period, occupancy; separate from commercial package |
+| Package | Name, description, active status, location-specific availability and max spaces |
+| Package version | Price/frequency, inclusions, allowances, facility access and supply policies, effective date |
+| Livery agreement | Customer/payer, horse, location, package version, agreed terms/dates, optional overrides |
+| Enquiry / reservation | Prospective contact, horse, requested location/package and start date, lifecycle |
+| Care instruction / service record | Scoped instructions, requested/delivered service, actor, time, charge reference |
+
+Do not make owner location the source of horse placement. Use tenant records linked to verified personal horse authority via IDENTITY_AND_PERMISSIONS. Preserve historical residency, stable allocation and commercial periods separately. One contact can have multiple horse agreements; a location transfer changes the horse placement, not the owner identity. No assumed commercial agreement merely from residency.
+
+## 3. Capacity and resources
+Confirmed maximum package capacity per location independent of physical stable count. Example: 10 stables, 8 DIY spaces and 2 Full; if 6 DIY and 2 Full occupied, 2 DIY spaces available, no Full spaces. Proposed calculation considers occupied and reserved package places and relevant physical resources (stable, grazing), owner-owned horses, out-of-service stables and future arrivals/departures. Grass livery may not require stable. Do not require total configured package maxima to equal stable count without policy review: some packages share resources or don't need stables. Actual placement must satisfy all applicable constraints. Proposed transactional locking of location/package and resource records in consistent order; recheck effective period occupancy and constraints at reservation and acceptance. For example, a private horse occupying a vacant stable may reduce physical availability even if package quota remains. Exact resource/capacity policy and reservation horizon are D06. Display distinct counts and explain which constraint prevents placement.
+
+## 4. Admission and departure
+Proposed lifecycle: enquiry → under review → waitlisted or accepted → reserved → active → notice given → ended. Rejection/cancellation allowed before active; retain audit and appropriate history. Public enquiry is not a purchase or binding allocation. Admin selects/creates customer and horse or links verified existing records, confirms suitability, location, package, intended start, agreement terms and price, checks capacity, reserves/activates. Owner joining a new HorseLane organisation must use invitation/approval before choosing its available location. A requested placement must not create charges or confirm residence without yard approval. For non-HorseLane yard/private keeping, record personal location separately.
+
+Moving horse within tenant: close old placement and open new placement transactionally after capacity/terms check; preserve past records; do not duplicate horse/contact. Moving to another organisation: separate new approved relationship, no shared admin access to old tenant. End agreement/residency at actual effective date; future tasks/rent stop per approved billing terms, final charges remain payable. Owner can still see authorised historic invoices and records without full My Horse. Returning later creates a fresh period.
+
+## 5. Packages, supplies and services
+Catalogue is shared, package defines included products/services; per-location capacity and price; individual agreement overrides proposed. Support included hay, separate charges, compulsory yard supply or customer-sourced independently. Example Full includes feeding and turnout but not exercising at site A, exercising included at B. Quantity allowances, excess charge, period reset, unused allowance and price changes need review. Use package/version applicable to service date and agreed overrides, not latest catalogue. Do not retroactively reprice issued invoices. Staff completion may generate pending charge once if not included. Customer service request is proposed and needs approval/price confirmation before fulfilment.
+
+## 6. Proposed daily operations
+Yard overview shows resident horses, occupancy, package availability, arrivals/departures, tasks, booking/approval exceptions and charges (permission-dependent). Location horse list, individual horse card, stable and grazing map/list, package editor, livery agreement editor, enquiries, notices and service log. Staff mobile Today view for feed, turnout, bring-in, muck out, rugs, exercising and holding for farrier. Care instructions and medication entries require appropriate authority, version history and audit; no veterinary guidance generated by app. Seasonal grazing, rota, holiday cover, stock control and maintenance are not confirmed detailed scope. Define with yard operators before implementation; stock control not required just to record hay sold.
+
+## 7. Acceptance criteria
+- LV-01: ten stable example enforces Full quota despite vacant physical stables; DIY availability correct.
+- LV-02: owner-owned horse occupies resource but no rent/self-invoice.
+- LV-03: owner with horses at sites A/B and unrelated organisation views all authorised records; yard sees only its own.
+- LV-04: package inclusions and compulsory hay rules differ at locations; prices historical.
+- LV-05: competing placement requests cannot overbook approved quota/physical resource once rules settled.
+- LV-06: owner selects new yard only after approved relationship; private location supported.
+- LV-07: move/leave/rejoin retains historic agreements, payments and locations; no new horse duplicate.
+- LV-08: unregistered customer admitted and billed; later claims records without re-entry or automatic merge.
+- LV-09: public listing does not guarantee acceptance; internal-only facilities remain restricted.
+- LV-10: completed included service creates no fee; chargeable service creates one pending fee (proposed).
+
+## 8. Gates
+Approve agreement/notice/acceptance and waitlist workflow, physical/grazing resource constraints, package version/allowance and override semantics, billing dates/pro-rata, stable allocation policy, daily care/task scope and permissions. Do not implement veterinary prescribing, payroll or stock inventory as implied requirements.

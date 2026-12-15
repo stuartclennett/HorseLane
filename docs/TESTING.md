@@ -1,0 +1,57 @@
+# HorseLane — Testing and release assurance
+
+**Status:** Detailed planning draft | **Date:** 15 December 2026
+
+**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+
+**Decision references:** D01, D03, D08–D20 (master decision register).
+
+## 1. Purpose and status
+Proposed test strategy supporting confirmed product invariants. Tests are acceptance targets, not claims that implementation exists or has passed. Read root AGENTS.md and module acceptance IDs; test changes against actual approved decisions. Production readiness requires evidence of security and data isolation, operational recovery and appropriate privacy/payment policy, not merely attractive screens.
+
+## 2. Test layers
+| Layer | Coverage |
+|---|---|
+| Unit | Date period calculations, money arithmetic, pricing selection, state transitions, permission evaluation |
+| Integration | Real MySQL constraints, migration, transaction rollback, tenancy, jobs, financial allocation |
+| Concurrency | Separate DB sessions/processes for booking/class/package capacity, duplicate webhooks and charge generation |
+| HTTP/end-to-end | Portal contexts, guest forms, invitations, account linking, approval/bans, history, export |
+| UI/manual | Responsive Bootstrap reference page, keyboard/focus, contrast, errors, slow connection, accessible forms |
+| Operational | Cron failure/retry, provider sandbox, backup restore, deployment rollback, privacy request |
+
+Framework/test runners and CI commands remain D01. Proposed PHPUnit or compatible runner; browser testing selection after host/development review. Do not use SQLite as proxy for InnoDB concurrency/constraints. Test only against explicitly configured isolated database/provider sandboxes; block test run against production, use synthetic fixtures, fake mail transport. No live charging, real personal data or real customer email by default.
+
+## 3. Synthetic fixture baseline
+Tenant A: two locations, livery and venue, 10 stables at first site (8 DIY, 2 Full), ring 1/2 and indoor arena, private school. Tenant B: unrelated yard with same display names for some facilities/contacts. Tenant C: premises-free club, external venue records, two teams. Person P owns horses at A and B, member C and former member of another fixture club; separate owner/operator identity as appropriate. Guest G unregistered, approval at A and ban at B; guest H first-time. Include staff scoped to one location, finance-only treasurer, team manager, operator admin, unregistered livery contact, distinct persons with similar names/email candidate. Historical invoice, £100 partial payments, private £85 cash vet expense, external venue hire and multi-class show. No real person names/contact details. Seed deterministic data and clock; isolate tests and clean only test-owned records.
+
+## 4. Cross-module release scenarios
+| ID | Scenario and expected outcome | Related specs |
+|---|---|---|
+| T01 | Guest outsider books public school, first-time approval across sites, confirmed after approved payment policy; no login required | BK-01/02, PW-01 |
+| T02 | Ban at tenant A denies new bookings and entries all locations; B unaffected; old history remains | BK-03, EV-07 |
+| T03 | Parallel private/event/maintenance reservation conflicts; multi-facility operation all-or-none | BK-04/06/07 |
+| T04 | Public non-member enters several classes with horse/rider/payer distinct; fees organiser not venue | EV-02/03/06/08 |
+| T05 | Tenant A and B use same-looking resource IDs/names; every read/write/export/attachment/async action scoped | OM-06/08, MH-04 |
+| T06 | Unregistered livery claims after verification, activates full without duplication; existing customer history visible | LV-08, MH-02/06 |
+| T07 | Horse moves between sites and organisations; capacity enforced, no duplicate horse or old-yard access to new notes | LV-01/05/07 |
+| T08 | Owner horse housed without rent; compulsory hay charged, included service not charged again | LV-02/04, FB-02 |
+| T09 | Weekly/monthly and annual/monthly rules, rerun billing, rate changes, partial payment and refund | FB-01/03/05 |
+| T10 | Provider replay, out-of-order event, invalid signature, wrong account and late settlement; exception without double allocation | FB-06, BK-08 |
+| T11 | Cash expense without receipt, split locations, event margin and personal linked payment not doubled | FB-04/07/08/09 |
+| T12 | Premises-free club team communication to unregistered contacts, no leaking addresses/other teams | RC-01/04, CM-01/02/06 |
+| T13 | Free historical access after leaving, full deactivation and organisation cancellation; Takeout and closure per policy | MH-07/08, SU-05/07 |
+| T14 | Public publishing and user-supplied branding can't leak private fields or execute script | PW-04/05 |
+| T15 | Platform admin separate MFA and session, scoped audited support, no tenant admin access | PA-01/02/03 |
+| T16 | Retry job after crash and restore database/files in isolated environment; no duplicate charge or external send | PA-04/07, TC-02/07 |
+
+## 5. Security negative cases
+Test unauthenticated, logged-in wrong tenant, wrong role, ended relationship, expired entitlement, banned guest, guessed IDs, stale session, invalid token, CSRF, injection, stored XSS, unsafe file upload/download, public/cache leakage, duplicate claim, identity enumeration, provider replay and mass assignment. Verify both rejection and absence of side effects. Exercise background jobs and exports separately from UI. Test role and permission revocation with existing browser tabs; never rely on hidden menu. Admin actions require privileged session. Verify audit without secrets or unnecessary personal content. Use approved secure code review and dependency scanning before live release.
+
+## 6. UI and resilience
+Test narrow mobile (including 320 CSS px where practical), tablet and desktop, keyboard only, visible focus, labels and error summaries, status not colour alone, contrast target WCAG 2.2 AA, large touch targets. Confirm Country Estate palette and accessible organisation accent; no horizontal clipping of forms. Test slow request, double-tap, reload after submission, expired auth and provider return. Show accurate pending/confirmed status, no false success, safe retry. Test British date/currency formatting and DST boundaries including repeated local hour. Verify public pages without login and no account creation coercion.
+
+## 7. Release checklist and evidence
+For each milestone record commit, environment, migrations, exact commands, outcomes, skipped tests/blockers, manual screenshots if useful and acceptance IDs covered. CI proposed lint, tests, dependency audit and migration checks; no automatic live deployment without permission. Before real customers: shared host readiness, verified auth/tenant controls, backup/restore, payment sandbox and approved policy, privacy/retention/Takeout, monitoring and admin MFA, mail delivery/suppression, accessibility and incident procedure. A failed critical test blocks affected release; do not waive silently. Codex reports gaps rather than claiming test success without running them.
+
+## 8. Open
+Select runners and CI, exact recovery objectives, browser matrix, load/concurrency thresholds, data retention test scenarios and launch sign-off. Performance targets should be measurable after host verification; no invented traffic SLA. Keep acceptance IDs stable; add tests as decisions are approved.

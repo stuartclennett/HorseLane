@@ -1,0 +1,37 @@
+# HorseLane — Communications and notifications
+
+**Status:** Detailed planning draft | **Date:** 15 December 2026
+
+**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+
+**Decision references:** D03, D14, D16, D19 (master decision register).
+
+## 1. Scope
+Rider/team communication is essential for premises-free riding clubs as well as clubs with premises. All organisations need to contact people including those who never register. Shared communications service is proposed: email to contacts and portal inbox for registered users; transactional messages for guest bookings and entries. Exact channel, preference and legal/privacy policies remain open. No assumption that WhatsApp/SMS integration is required.
+
+## 2. Proposed model
+Groups are tenant-scoped: all members, committee, team, event participants, active liveries at location, staff, volunteers and manually selected contacts. Dynamic groups use current eligibility at send time; manual groups explicit memberships. A message records tenant, sender, audience definition, content/template, category, state, and time. Delivery rows snapshot intended recipient and channel; minimal contact/address snapshot, dedupe key and attempts. Portal notifications reference authorised source record; revoking access prevents opening private resource. Historical notification policy subject to retention. Do not use email distribution lists that reveal other recipients.
+
+## 3. Workflows
+1. Authorised sender chooses group/individual and message type (operational announcement, transactional, marketing, urgent operational).
+2. Preview audience count and exclusions, subject and body; require appropriate scope. For sensitive recipients or minors, apply approved contact/guardian policy.
+3. Send or schedule only after explicit confirmation. Snapshot resolved recipients and deduplicate within channel. Do not accidentally send to former members or former liveries unless explicitly selected and permitted.
+4. Outbox records queued deliveries transactionally with business event or send request. Scheduled PHP job leases bounded batches, retries transient failures, stops on permanent failure, audits outcomes. Sending is not proof of reading.
+5. Inbox lists notifications; unread state is per account. Guest messages contain minimum information and secure scoped links. Revalidate permissions at link open; email cannot be recalled.
+
+Proposed templates: booking request/approval/confirmation/cancellation, competition entry confirmation/times/change, invoice issued, payment receipt, membership renewal, livery notices, team briefing. No financial or medical details in subject lines; avoid attachment leakage. Marketing preferences separate from operational messages; do not claim a single consent checkbox covers all processing. Manage bounce/suppression, unsubscribe where applicable, sender identity and abuse limits. Exact policies approved before live email.
+
+## 4. Screens and permissions
+Organisation inbox/send history, composer with audience filters, group management, delivery exceptions and templates. Personal inbox and preferences. Staff can send only to granted audience; team manager restricted to own team. Platform support communications separate from customer organisation messaging. Proposed urgent messages use clearly marked importance, but not a guaranteed emergency communication service. Replies/conversations are a separate proposed capability; initial announcements may be one-way with reply-to configured.
+
+## 5. Acceptance criteria
+- CM-01: team manager sends to own team including unregistered email contacts; unrelated team excluded.
+- CM-02: person in two selected groups receives one email for same message.
+- CM-03: former member excluded from current announcements; retains permitted historical messages.
+- CM-04: repeated job/webhook does not generate duplicate transactional notification; retries auditable.
+- CM-05: public guest gets confirmation without account; link reveals only their booking.
+- CM-06: recipient names/emails not visible to other recipients; cross-tenant group ID rejected.
+- CM-07: failed email visible to authorised operator; no claim of receipt when queued.
+
+## 6. Gates and deferred
+Choose mail provider, sender/domain configuration, channel preferences, transactional/marketing classification and suppression policy, minor contacts, retention, reply handling, delivery metrics and urgent communication wording. SMS, WhatsApp, push, chat and read receipts deferred unless approved. No real email in development by default.
