@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D02, D04, D10, D11, D12, D19 (master decision register).
 
@@ -49,3 +49,11 @@ Organisation: location/facility detail, calendar day/week, booking detail, multi
 
 ## 8. Gates and deferred
 Approve exact visitor verification, hold/expiry, payment timing, cancellation/refund, pricing precedence, hours/time zone rules, public publication and capacity wording. No rider capacity slots, automatic cost splitting, cross-organisation calendars or third-party live venue availability initially.
+
+## 9. Confirmed cancellation/refund policy and payment direction
+
+**Confirmed policy capability/template (D11/F22):** The organisation service provider defines its cancellation/refund policy. Offer an editable starting template: more than 48 hours' notice = 100% refund; 24–48 hours inclusive = 50%; less than 24 hours = 0%. This is not a compulsory platform-wide rule. Preserve the version disclosed and accepted at booking/entry; later edits must not reprice historical commitments. Organisation defaults with optional facility/event overrides are a recommended structure, not an approved precedence algorithm. Exact cutoff/time-zone implementation, payment timing, exceptions and administrator overrides remain open before implementation. Respect applicable consumer rights; audit cancellations/refunds without erasing history.
+
+**Owner preference (D10/F23):** Stripe is preferred; PayPal is not required initially. Retain only Cash, Bank transfer (manual) and Online payment (verified provider confirmation) as method categories. Use hosted provider payment and development sandboxes; HorseLane collects/stores no card details. Validate signed webhooks, ownership, amount/currency, references and idempotency, and reconcile fees/refunds. Stripe Connect is a candidate only: account type, liability model, onboarding, fee flow and payouts require review. Keep HorseLane subscription revenue separate from organisation customer receipts. No live provider calls in M1.
+
+Informational maximum rider capacity remains distinct from proposed competition class inventory. Guest proof, approval/hold expiry, pricing precedence and payment/confirmation mechanics remain open.

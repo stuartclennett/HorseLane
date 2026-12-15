@@ -19,7 +19,7 @@ This specification is the starting point for design and incremental development,
 - **Open:** A decision that needs further product or technical design.
 - **Deferred:** Intentionally outside the initial scope, but potentially relevant to future development.
 
-Unless otherwise marked, the numbered product requirements in sections 2–13 are the confirmed functional baseline. The technical recommendations, conceptual entities and implementation milestones in sections 14–18 are proposed, except where they restate confirmed product constraints. Examples are illustrative and do not prescribe prices, UI layouts or real business policies.
+Unless otherwise marked, the numbered product requirements in sections 2–13 are the confirmed functional baseline. The confirmed M0 foundation direction and policies in M0_RESPONSE.md supersede earlier proposal status where explicitly identified below and in DECISIONS.md. Remaining conceptual fields, detailed mechanisms and future milestones are proposed unless confirmed. M1 scope acceptance is not implementation authorisation. Examples are illustrative and do not prescribe prices, UI layouts or real business policies.
 
 ### 1.2 Product objectives
 
@@ -125,7 +125,7 @@ A person record and an authentication account are distinct concepts. An organisa
 
 A registered customer receives standard personal portal access without purchasing full horse-owner functionality. Account activation must securely associate appropriate existing records with the verified individual. A previously registered person should be able to join further organisations without creating another account.
 
-Proposed implementation: maintain organisation-scoped contact records with controlled links to verified platform identities. Do not expose a global directory of private people or automatically merge records solely because names or email addresses match. Invitations, identity verification, conflict resolution and audited reconciliation of duplicates require detailed design.
+Confirmed foundation model: maintain organisation-scoped contact records with controlled links to verified platform identities. Do not expose a global directory of private people or automatically merge records solely because names or email addresses match. Invitations, identity verification, conflict resolution and audited reconciliation of duplicates require detailed design.
 
 ### 5.2 Relationships
 
@@ -155,6 +155,12 @@ All organisation activities have people fulfilling operational roles. Examples i
 The concept of staff must not assume paid employment. Roles and duties may be fulfilled by volunteers, contractors, officials or employees.
 
 Proposed permission model: configurable role templates with grants at organisation, business activity, location and operational group (such as team) scope. Job titles must not be used as the sole determinant of access rights. Detailed permissions, invitations and staff lifecycle remain open.
+
+### 5.4 Confirmed shared/loan arrangements and represented juniors
+
+**Confirmed (15 December 2026, owner response §5):** Support multiple owners and loan arrangements without duplicating a horse solely because it has multiple owners/keepers. Record effective dates, historical arrangements, agreement documents and descriptive work/cost responsibilities. No mandatory chore rotation, automated daily allocation calendar or automatic cost split is implied. Explicit access grants are required; sharing or loan status does not expose private financial/personal records. Authority to amend, transfer or terminate arrangements, joint approval and disputes remain open (D03/F19).
+
+**Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
 
 ## 6. Personal portal and horse management
 
@@ -350,7 +356,7 @@ Only the following payment methods are in scope:
 | Bank transfer | Manual entry |
 | Online payment | Can be automatically recorded from verified provider confirmation |
 
-No separate direct card processing or storage of card details by HorseLane. PayPal and Stripe are candidate external providers, not a final provider selection. Cash must support outgoing expenses as well as incoming payments. Manual payments must be available regardless of whether online payments are enabled.
+No separate direct card processing or storage of card details by HorseLane. Stripe is the owner-preferred online provider; PayPal is not required initially. Connect is a candidate only; account type, liability, onboarding, fees and payouts need review. Cash must support outgoing expenses as well as incoming payments. Manual payments must be available regardless of whether online payments are enabled.
 
 Proposed payment design: allocate receipts to invoices, support partial payments and refunds, use verified and idempotent provider notifications, record processing fees/references separately, and prevent duplicate payment records. Direct receipt of customer funds into the organisation's own provider account is proposed; payment architecture and onboarding require a separate decision. HorseLane subscription revenue must be separated from customer business finances.
 
@@ -360,11 +366,21 @@ Export financial data for an accountant or Sage. CSV is proposed as the initial 
 
 Proposed reports include income/expenditure, customer statements, outstanding invoices, category totals, cash/bank activity, event profitability, horse expenditure and location profitability. Proposed: multiple financial accounts including petty cash, and split allocation of expenses between horses or locations.
 
-An invoice and its settlement must not be double-counted as income. Reporting basis, VAT, financial-year configuration, reconciliation, invoice numbering and credit/refund rules are open.
+An invoice and its settlement must not be double-counted as income. VAT support and configurable cancellation/refund policies are confirmed (see §12.5); actual tax treatment, reporting basis, financial-year configuration, reconciliation, numbering and correction/refund mechanics remain open.
 
 ### 12.4 Integrated financial views
 
 Proposed: show an organisation's authorised recorded payment in the individual's financial history and, where applicable, personal horse expenditure, without asking the user to manually enter the same payment again. Maintain the organisation's authoritative financial record and independent private personal records. Do not expose the individual's unrelated spending to any yard or club. Avoid treating a shared source reference as permission to edit the other party's accounting records.
+
+### 12.5 Confirmed M0 finance and service-policy decisions
+
+**Confirmed scope; delegated implementation default (D09/F21):** Support VAT within Level 2 bookkeeping for registered and non-registered organisations. Use configurable effective-dated tax codes/rates, inclusive/exclusive prices and distinct zero-rated/exempt/outside-scope treatment where needed. Do not charge VAT merely because the software supports it; preserve historical tax values. No tax-return/general-ledger feature is implied. Verify actual tax treatment, rates and legal invoice details before releasing billing.
+
+The owner delegates reasonable rounding. The working proposal is decimal arithmetic, integer pence for posted totals, fixed-precision quantities/unit prices/rates/intermediates, and nearest-penny half-away-from-zero at defined line/tax boundaries. Sum recorded line totals consistently; do not round every intermediate step or alter issued documents. Exact boundaries and examples for VAT-inclusive prices, discounts, split allocations and credits must be documented/tested before billing. A compliant alternative remains possible after checking applicable rules. This delegation does not finalise a universal tax calculation algorithm. Numbering, billing anchors, pro-rata, automated runs and report basis remain open.
+
+**Confirmed policy capability/template (D11/F22):** The organisation service provider defines its cancellation/refund policy. Offer an editable starting template: more than 48 hours' notice = 100% refund; 24–48 hours inclusive = 50%; less than 24 hours = 0%. This is not a compulsory platform-wide rule. Preserve the version disclosed and accepted at booking/entry; later edits must not reprice historical commitments. Organisation defaults with optional facility/event overrides are a recommended structure, not an approved precedence algorithm. Exact cutoff/time-zone implementation, payment timing, exceptions and administrator overrides remain open before implementation. Respect applicable consumer rights; audit cancellations/refunds without erasing history.
+
+**Owner preference (D10/F23):** Stripe is preferred; PayPal is not required initially. Retain only Cash, Bank transfer (manual) and Online payment (verified provider confirmation) as method categories. Use hosted provider payment and development sandboxes; HorseLane collects/stores no card details. Validate signed webhooks, ownership, amount/currency, references and idempotency, and reconcile fees/refunds. Stripe Connect is a candidate only: account type, liability model, onboarding, fee flow and payouts require review. Keep HorseLane subscription revenue separate from organisation customer receipts. No live provider calls in M1.
 
 ## 13. History, data access and takeout
 
@@ -440,17 +456,17 @@ Relationships and history must not depend solely on an active subscription. A co
 ### 16.0 Confirmed technology and deployment direction
 
 - **PHP** is the required server-side application language.
-- **MySQL** is the required relational database engine.
+- **MariaDB** is the required relational database engine.
 - **Initial deployment:** the application must run on a shared web server/shared hosting environment. Do not require a dedicated server, container orchestration or AWS infrastructure for the initial deployment.
-- **Future deployment:** retain a viable migration path to AWS application hosting and Amazon RDS for MySQL if demand warrants it. AWS is not an initial deployment dependency; the application compute service and migration timing remain open.
+- **Future deployment:** retain a viable migration path to AWS application hosting and Amazon RDS for MariaDB if demand warrants it. AWS is not an initial deployment dependency; the application compute service and migration timing remain open.
 - Retain the existing requirement to isolate the corporate marketing website from the operational applications and their private data.
 
-The specific PHP and MySQL versions, framework (if any), hosting provider and package, deployment environments, database tenancy design, authentication implementation and application topology remain open. Confirm the actual shared-host capabilities and supported, maintained PHP/MySQL versions before selecting implementation dependencies.
+Confirmed: modular monolith, Composer/PDO, server-rendered templates/vanilla JavaScript, no mandatory full framework initially, shared relational schema with explicit tenancy and separate personal authority. Target MariaDB 11.8 (11.8.9 reported), with future RDS for MariaDB; Oracle MySQL compatibility is not required. Freethought/Plesk and PHP 8.5.13 availability are reported. The supplied PHP 8.3.37 export describes a different domain, not the selected HorseLane runtime. Verify selected web/CLI runtimes, extensions, privileges and host capabilities before final dependency selection.
 
-**Proposed implementation constraints for portability (review in the architecture phase):**
+**Confirmed foundation direction (M0_RESPONSE.md §4; detailed mechanisms remain qualified):**
 
 - Prefer a modular PHP application with shared services and distinct public, personal, organisation and internal administration entry points, rather than independently deployed microservices at launch.
-- Use InnoDB, transactions, foreign keys, utf8mb4 and parameterised database access. Keep schema changes in version-controlled migrations and use MySQL-compatible SQL that can migrate to RDS for MySQL.
+- Use InnoDB, transactions, foreign keys, utf8mb4 and parameterised database access. Keep schema changes in version-controlled migrations and use MariaDB-compatible SQL that can migrate to RDS for MariaDB.
 - Keep connection settings, credentials, URLs and environment-specific configuration outside the public document root and out of source control. Use distinct environments and least-privilege database credentials as supported by the host.
 - Isolate file storage, email delivery, scheduled jobs and payment-provider integrations behind application interfaces. Initial local private storage may later move to S3 or equivalent without changing business records; do not persist absolute server paths or public storage URLs as the sole attachment identifiers.
 - Design recurring billing, reminders and other background work to run through scheduled PHP jobs (for example cron, if supported). Jobs should be bounded, retryable and idempotent; do not assume persistent workers, Redis, root access or Docker are available on shared hosting.
@@ -461,13 +477,13 @@ The specific PHP and MySQL versions, framework (if any), hosting provider and pa
 
 - Public corporate hosting is isolated from application hosting and credentials. The marketing website should have no direct private application database access.
 - Personal, organisation and internal administration surfaces have distinct authorisation boundaries, even where shared services are used.
-- Shared identity and common services should avoid needless data duplication. The physical monolith/modular architecture decision is open.
+- Shared identity and common services should avoid needless data duplication. The modular monolith is confirmed; detailed deployment mechanics await host verification.
 - Use responsive, mobile-friendly interfaces; mobile-first usability is a proposed design priority for yard and event use.
 
-### 16.2 Security design baseline (proposed)
+### 16.2 Security design baseline (required; detailed mechanisms pending)
 
 - Enforce access and tenant isolation on the server for every relevant record and operation. Never trust a client-supplied organisation/location identifier by itself.
-- Use least-privilege roles and scoped access. Internal platform administration requires stronger controls, including proposed mandatory MFA.
+- Use least-privilege roles and scoped access. Internal platform administration requires stronger controls, including mandatory MFA before production; mechanism, enrolment and recovery remain open.
 - Use HTTPS, secure host-specific sessions, explicit cross-origin rules and CSRF protection. Separate subdomains are separate origins but are not necessarily separate browser sites; do not rely solely on SameSite cookies.
 - Use secure, scoped, expiring invitation, verification, guest management and takeout links; protect against enumeration, replay and unauthorised claim/merge of records.
 - Public endpoints must expose only published information and authorised transactional data. Design abuse prevention and rate limiting for guest/public workflows.
@@ -499,11 +515,11 @@ The following scenarios express observable product behaviour. They are starting 
 | A15 | Guest enters two jumping classes and one showing class | Entries recorded by class and horse/rider combination; fees payable to organiser, not automatically venue |
 | A16 | Club selects an external venue and enters a free-text ring description | Event can be recorded without any integration with that venue |
 | A17 | Yard records a cash hay expense and bank transfer for fencing supplies | Both recorded manually using correct methods/categories |
-| A18 | Online provider confirms a payment | Payment may be auto-recorded without direct card handling; duplicate notifications must not create duplicate settlements (proposed technical control) |
+| A18 | Online provider confirms a payment | Payment may be auto-recorded without direct card handling; duplicate notifications must not create duplicate settlements (required security control) |
 | A19 | Individual purchases tack from an external supplier | Personal expense can be recorded without supplier using HorseLane |
 | A20 | Yard publishes public service and event pages | Guest can access public offerings; internal-only facilities cannot be booked by the public |
 | A21 | User requests takeout and later account closure | Authorised records can be exported; final closure process includes takeout and respects lawful retention |
-| A22 | Staff from one organisation attempt to access another's private records | Access denied; shared person/horse identity confers no automatic cross-tenant authority (proposed technical control) |
+| A22 | Staff from one organisation attempt to access another's private records | Access denied; shared person/horse identity confers no automatic cross-tenant authority (required security control) |
 
 ## 18. Implementation roadmap and open decisions
 
@@ -511,8 +527,8 @@ The following scenarios express observable product behaviour. They are starting 
 
 This is a proposed roadmap, not an agreed MVP or instruction to build the entire platform in a single run.
 
-1. **Architecture and identity design:** validate shared-host capabilities, choose PHP/MySQL versions and framework if any within the confirmed stack, and design tenancy, authentication, record authority, environments and access model. Produce reviewed architecture and schema decisions before coding.
-2. **Platform foundation:** organisation onboarding, business activity entitlements, locations, facilities, contacts, roles and portal shells.
+1. **Architecture and identity design:** validate shared-host capabilities, verify selected PHP/MariaDB runtimes within the confirmed no-mandatory-full-framework foundation, and design tenancy, authentication, record authority, environments and access model. Produce reviewed architecture and schema decisions before coding.
+2. **Platform foundation:** follow DEVELOPMENT_ROADMAP.md: M1 is the accepted local/test shell, reference page, migration infrastructure and isolated fixtures only; M2 adds approved identity/organisation schema, onboarding, entitlements, locations, facilities, contacts and roles. M1 implementation requires separate explicit authorisation after M0 readiness review.
 3. **Personal identity and livery foundation:** customer activation, horse relationships/residency, livery packages and capacity, location-scoped operations and historical access.
 4. **Operational bookkeeping:** catalogue, recurring/ad hoc charges, invoices, manual cash/bank payments, expenses and exports.
 5. **Public organisation pages and facility bookings:** guest flow, organisation-wide visitor approval/ban, reservation conflict handling and public publishing.
@@ -526,24 +542,24 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 
 | ID | Decision | Notes |
 |---|---|---|
-| D01 | PHP/MySQL implementation and application deployment architecture | PHP/MySQL, shared hosting initially, AWS/RDS migration path confirmed; versions, framework, host/package, topology and migration details open |
+| D01 | PHP/MariaDB implementation and deployment | MariaDB 11.8, modular monolith, Composer/PDO, no mandatory full framework initially confirmed; Freethought/Plesk and PHP 8.5.13 availability reported; runtime/deployment/recovery verification outstanding |
 | D02 | Transactional public website hostname and publishing URL | `book.` proposed; public feature confirmed |
-| D03 | Identity, tenant contact records, horse authority and secure claim/merge | Include shared ownership, carers, children, representatives, former organisations |
+| D03 | Identity, contacts, horse authority and claim/merge | Tenant-local links, multiple owners/loans and independent account age 16 confirmed; under-16 guardian participation supported; verification, transfers/disputes and transition workflows open |
 | D04 | Subscription pricing, activity granularity and location tiers | Each business type chargeable; same-type multiple units and thresholds open |
 | D05 | Detailed standard vs full personal portal functionality | Activation confirmed; feature and pricing boundaries open |
 | D06 | Livery agreement, residency and capacity workflows | Grass livery, stable/grazing constraints, approval, waitlists, notices |
 | D07 | Package allowances and pricing history | Effective dates, overrides, supply policy, service fulfilment |
 | D08 | Billing run and invoicing rules | Manual/automatic, dates, pro-rata, arrears/advance, discounts |
-| D09 | Bookkeeping design | VAT, invoice numbering, reporting basis, refunds, reconciliation, exports |
-| D10 | Online payment provider and funds flow | Stripe/PayPal candidates; organisation accounts vs other flow |
-| D11 | Booking approval mechanics | First-time approval and organisation-wide scope confirmed; holds, expiry, payment timing, cancellations open |
+| D09 | Bookkeeping design | VAT support and reasonable rounding delegation confirmed; exact tax/rounding examples, numbering, report basis, reconciliation/correction details open |
+| D10 | Online payment provider and funds flow | Stripe preferred; Connect candidate only; account type, liability, onboarding, fees/payouts open; PayPal not required initially |
+| D11 | Booking approval mechanics | Organisation-wide approval and editable service-provider refund template confirmed; holds, expiry, payment timing and cutoff/exception mechanics open |
 | D12 | Facility policies and pricing | Internal/public eligibility, rates, hours, booking rules and exceptions |
-| D13 | Event and competition detail | Scoring, eligibility, schedules, entries, results, teams, officials, refunds |
+| D13 | Event and competition detail | Discipline scoring/ranking and manual-result workflow deferred pending competition review; eligibility, schedules, entry capacity, teams, officials and exact refund mechanics open |
 | D14 | Communications | Email, portal inbox, group membership, urgent notifications, privacy and preferences |
 | D15 | Staff and yard operations | Rotas, tasks, care instructions, services, maintenance and grazing |
 | D16 | Takeout, closure, retention and privacy | Export format, verification, closure timing, lawful retention, controller duties |
-| D17 | UI, accessibility and branding | Responsive navigation, mobile workflows and public page customisation |
-| D18 | MVP/release plan and test strategy | Prioritise independently useful milestones, security and operational readiness |
+| D17 | UI, accessibility and branding | Country Estate M1 defaults approved subject to verification; final product workflows/customisation details remain open |
+| D18 | MVP/release plan and test strategy | M1 shell scope, compatible PHPUnit/GitHub Actions accepted; pilot unselected; M0 readiness and separate M1 implementation authorisation outstanding |
 | D19 | Public directory, membership applications and guest management details | Public bookings and entries confirmed; broader features provisional |
 | D20 | Historical access when an organisation ceases trading or leaves HorseLane | Preserve authorised personal history subject to retention; exact operational/commercial process open |
 
@@ -560,9 +576,9 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 ## 19. Instructions for Codex / development handover
 
 - Treat this file as the product baseline. Do not silently turn proposed or open items into confirmed business rules.
-- Treat PHP/MySQL and shared-host deployment as fixed platform constraints. Do not introduce AWS-only dependencies or services that require persistent workers or server privileges without product owner approval.
+- Treat PHP/MariaDB and shared-host deployment as fixed platform constraints. Do not introduce AWS-only dependencies or services that require persistent workers or server privileges without product owner approval.
 - Before implementation, propose a technical architecture, a dependency-aware delivery plan and an explicit decision log. Identify gaps, conflicts, assumptions and acceptance criteria.
-- Do not generate a complete application in one pass. Work on a reviewed milestone at a time, with migrations, tests, documentation and clear validation steps appropriate to the confirmed PHP/MySQL stack.
+- Do not generate a complete application in one pass. Work on a reviewed milestone at a time, with migrations, tests, documentation and clear validation steps appropriate to the confirmed PHP/MariaDB stack.
 - Do not hardcode illustrative prices, package inclusions, organisation names, facility lists, subscription thresholds or example user data as fixed business rules.
 - Keep access control, historical continuity, guest participation and record ownership central to design, rather than adding them retrospectively.
 - Maintain a versioned specification and decision log. Update this file or linked module specifications when the product owner approves a new decision. Superseded ideas (separate yard/club portals, location-specific visitor bans and individual shared capacity slots) must not reappear as requirements.
@@ -571,4 +587,4 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 
 **End of HorseLane Specification v1.1.**
 
-This baseline captures the agreed product direction as of 15 December 2026. Detailed module specifications, technical architecture within the confirmed PHP/MySQL and shared-hosting constraints, and MVP scope are the next design activities.
+This baseline captures the agreed product direction as of 15 December 2026. Module drafts exist; M0_RESPONSE.md confirms foundation direction and specified policies. Remaining module decisions, verified M0 readiness and pilot scope remain outstanding. M1 implementation has not been authorised.

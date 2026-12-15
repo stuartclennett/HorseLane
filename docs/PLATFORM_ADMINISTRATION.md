@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D01, D03, D04, D10, D16, D20 (master decision register).
 
@@ -35,10 +35,16 @@ Proposed health checks for DB, storage, cron, email queues, payments and applica
 - PA-01: ordinary organisation owner cannot access admin even by direct URL or API.
 - PA-02: operator session requires MFA; app session alone insufficient.
 - PA-03: support metadata view exposes no arbitrary horse notes/financial data; privileged access audited and expires.
-- PA-04: retrying failed job is safe, no duplicate invoice/email/payment.
+- PA-04: retrying failed jobs is idempotent for local invoice/payment/notification records; ambiguous external email acceptance follows the documented exception/deduplication limits (§8).
 - PA-05: platform subscription receipt does not appear in organisation customer revenue.
 - PA-06: privacy request and organisation cessation preserve authorised history and lawful retention under approved policy.
 - PA-07: restore test demonstrates data and file recovery without leaking customer data; secrets absent logs.
 
 ## 7. Gates and exclusions
 Approve admin role/MFA/recovery, support access process, billing provider, operational alerting, backup recovery targets, retention and controller responsibilities, suspension/cessation policy. No unrestricted impersonation, global data export, production SQL console, or destructive retention job without explicit approved design.
+
+## 8. M0 operational evidence boundary
+
+Admin MFA before production and separate privileged host-only sessions are confirmed; exact MFA mechanism, enrolment and recovery remain open. Freethought/Plesk, PHP 8.5.13 availability and MariaDB 11.8.9 are reported; selected web/CLI runtimes, account/filesystem isolation, permissions and backup/restore are not verified. The 8.3.37 export is from another configured domain. WampServer/Composer belong on the physical Windows host, not the VM; installation and Codex access remain pending.
+
+M0 establishes recovery feasibility; production readiness needs an isolated database/attachment restore and agreed recovery targets. Suppress restored jobs/external effects until reconciliation. PA-04 cannot promise exactly-once email after ambiguous provider acceptance. Support access, retention and organisation cessation remain open. No M1 implementation or deployment is authorised by this update.

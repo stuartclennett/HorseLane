@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D03, D10, D11, D12, D13, D14, D19 (master decision register).
 
@@ -40,7 +40,7 @@ Organisation event dashboard, draft editor, venue/area selector, class list/edit
 - EV-02: 90cm and 120cm jumping in ring 1, in-hand class ring 2; multiple classes per horse/rider supported.
 - EV-03: non-member guest enters and pays organiser without account; no membership or livery relationship created.
 - EV-04: external venue free-text ring stored, no cross-tenant booking created.
-- EV-05: two concurrent entrants for final class place cannot both confirm (proposed capacity).
+- EV-05 (conditional on approval of class-capacity policy): two concurrent entrants for final class place cannot both confirm (proposed capacity).
 - EV-06: payer/handler/horse owner differ; access scopes maintained.
 - EV-07: banned visitor cannot enter public classes in same organisation; unrelated organisation unaffected.
 - EV-08: event fees belong to organiser, hire income to operator; own venue no self-invoice.
@@ -49,3 +49,11 @@ Organisation event dashboard, draft editor, venue/area selector, class list/edit
 
 ## 8. Gates and exclusions
 Approve event/class states, capacity/holds, eligibility, guest verification, membership rules, substitutions, fee/refund handling, results privacy, scoring formats per discipline, officials and team logic. No automatic cross-organisation venue calendars, national governing body integrations or universal competition scoring initially. Event directory and advanced budgeting separate proposed milestones.
+
+## 9. Confirmed representation, refund policy and deferred scoring
+
+**Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
+
+**Confirmed policy capability/template (D11/F22):** The organisation service provider defines its cancellation/refund policy. Offer an editable starting template: more than 48 hours' notice = 100% refund; 24–48 hours inclusive = 50%; less than 24 hours = 0%. This is not a compulsory platform-wide rule. Preserve the version disclosed and accepted at booking/entry; later edits must not reprice historical commitments. Organisation defaults with optional facility/event overrides are a recommended structure, not an approved precedence algorithm. Exact cutoff/time-zone implementation, payment timing, exceptions and administrator overrides remain open before implementation. Respect applicable consumer rights; audit cancellations/refunds without erasing history.
+
+Stripe is preferred; Connect/funds flow remains subject to D10 review. Discipline-specific scoring/ranking is deferred to the competition milestone with relevant expertise. Do not invent a generic points engine or premature scoring schema; manual results workflow also needs approval. EV-05 is conditional on approved class-capacity/hold policy, which is distinct from informational facility rider capacity. Eligibility, publication privacy, substitutions, officials and exact refund mechanics remain open.

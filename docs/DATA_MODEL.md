@@ -2,7 +2,7 @@
 
 **Date:** 15 December 2026  
 **Status:** Proposed logical model; not approved physical DDL.  
-**Companions:** `HORSELANE_SPEC_v1.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`.
+**Companions:** `HORSELANE_SPEC.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`.
 
 ## 1. Scope
 
@@ -10,13 +10,13 @@ This document gives Codex an initial relational vocabulary and invariants, not i
 
 ## 2. Database conventions
 
-- MySQL, InnoDB, `utf8mb4`; select a supported version and collation available on the target host and compatible with RDS. Strict modes; explicit foreign keys and transactions. No reliance on SQLite semantics or a MariaDB-only feature.
+- MariaDB, InnoDB, `utf8mb4`; select a supported version and collation available on the target host and compatible with RDS. Strict modes; explicit foreign keys and transactions. Use PDO `pdo_mysql` against MariaDB 11.8. No SQLite substitute or untested Oracle MySQL compatibility requirement; avoid gratuitous engine-specific dependencies.
 - Proposed table names plural `snake_case`; primary key `id` as `BIGINT UNSIGNED AUTO_INCREMENT` for internal use. Use unguessable public identifiers (random UUID/token where suitable), independent of internal keys, without treating them as authorisation. Unique indexes on public identifiers. All FK types match. Prefer meaningful relational columns over JSON for business rules; JSON for provider payload subsets, audit metadata and versioned optional settings only where justified. Avoid an EAV schema.
 - Organisation-owned rows carry `organisation_id` explicitly (including key child tables). Add unique `(organisation_id,id)` on referenced tenant tables and composite foreign keys on same-tenant links where appropriate. Personal-owned rows carry explicit owning person/authority. Do not force an artificial organisation onto private owner data. Index by tenant, common status/date filters and foreign keys. Carefully review every exception linking across tenants; use explicitly authorised associations.
 - Store UTC instants in `DATETIME(6)` (proposed); local dates in `DATE` and recurring local wall-clock schedules with IANA zone (default Europe/London). Convert at boundary, handle DST ambiguity explicitly. Represent periods as `[starts_at, ends_at)`; null end is open where valid. Preserve date-only meaning for renewals/financial reporting. Avoid storing derived age or current balance as sole truth.
 - Money uses integer minor units (`BIGINT` signed where adjustments/refunds permitted) plus ISO currency code, initially GBP. Decimal quantities/rates use fixed precision `DECIMAL` (precision and rounding to be settled in finance spec); never binary float. Currency, tax and rounding snapshots belong to issued lines. Reject mixed currency allocations unless an approved FX feature exists.
 - Creation/update timestamps and actor/provenance where meaningful. Version or optimistic-lock field for concurrent edits. Separate effective time from recorded time. Archive reference data; use explicit historical periods; avoid universal soft delete as a substitute for lifecycle. `ON DELETE RESTRICT` for historical and financial relationships; cascades only for genuinely dependent ephemeral records. Do not cascade account closure to business history. Define approved erasure/anonymisation policy separately.
-- Unique constraints and transaction checks enforce invariants. MySQL cannot express every time interval exclusion with a unique index; use the lock protocol below. All schema changes versioned, reviewed and tested on MySQL. Seed only non-sensitive lookups and synthetic dev fixtures.
+- Unique constraints and transaction checks enforce invariants. MariaDB cannot express every time interval exclusion with a unique index; use the lock protocol below. All schema changes versioned, reviewed and tested on MariaDB. Seed only non-sensitive lookups and synthetic dev fixtures.
 
 ## 3. Ownership and access domains
 
@@ -93,7 +93,7 @@ Use explicit typed scope associations (or separate grant tables) rather than unv
 | Entity | Key attributes / references | Invariants |
 |---|---|---|
 | `horse_profiles` | Name and agreed identity attributes; optional identifiers, provenance | Private profile; no unique name or assumed globally trustworthy passport number |
-| `horse_authorities` | horse_profile_id, person_id, authority kind, period, rights | Owner/care permissions explicit; shared ownership and transfers open |
+| `horse_authorities` | horse_profile_id, person_id, authority kind, period, rights | Owner/care permissions explicit; multiple owners/loans confirmed; amendment/transfer/dispute authority open |
 | `organisation_horses` | organisation_id, local horse details, status | Can exist before person activation |
 | `horse_links` | organisation_id, local horse_id, horse_profile_id, period, verification | Controlled association, not global edit permission |
 | `external_locations` | personal owner or organisation context, name/address, optional contact | Separate from owned locations; no subscription location count |
@@ -130,7 +130,7 @@ For a horse kept at a HorseLane yard, its confirmed local residency is operation
 
 Internal facility reservations must reference the operator's tenant and facility. For a different HorseLane organiser, do not allow them to directly create another organisation's reservation by submitting its facility ID; the operator owns the hire/reservation. Initially external venue costs and free-text venue/ring are recorded manually; integrated cross-organisation calendar sharing is deferred. Events at own facilities can link existing reservation records. Where venue and organiser are same organisation, no fictitious self-invoice. Competition entries go to organiser, not venue by default. Public results need explicit publication and privacy rules (especially children), not auto-publication of contact data.
 
-### 7.1 Reservation concurrency protocol (proposed)
+### 7.1 Reservation concurrency protocol (confirmed direction; detailed states pending)
 
 In one InnoDB transaction: resolve authorisation; lock all requested facility rows in stable ID order (`SELECT ... FOR UPDATE`); recheck current rules, holds, maintenance and all active blocking reservations with `existing.start < requested.end AND existing.end > requested.start`; reject conflicts; create all reservation rows and group/booking references; commit. Every writer (guest, admin, event hire, maintenance, reschedule, cancellation and expiry) follows the same locking protocol. Use half-open intervals so adjacent bookings are allowed. Exclude expired holds consistently under the lock. No partial multi-facility reservation. Never hold DB locks while waiting on payment provider. Handle deadlocks with bounded safe retries. Confirm booking/payment only via approved state transition; payment arriving after hold expiry must not silently double-book. Detailed hold/approval/payment deadlines open. Index `(organisation_id, facility_id, starts_at, ends_at, state)` or equivalent after query analysis. Test actual concurrency, not just sequential availability.
 
@@ -173,7 +173,7 @@ Use typed FKs or narrow association tables for attachments, financial sources an
 
 ## 10. Proposed implementation sequence and invariants
 
-1. Approve architecture, identity/authority and hosting readiness. Migrations for accounts, organisations, contacts, locations, facilities, scoped grants and synthetic fixtures only.
+1. M0 verifies readiness and records approved direction. M1 creates migration infrastructure and isolated test fixtures only; no business schema freeze. M2 introduces approved accounts, organisations, contacts, locations, facilities and scoped-grant schema after dependent authority decisions.
 2. Add onboarding and activity entitlements, contact invitations, link controls and personal view; prove role/tenant tests before data sharing.
 3. Add horse profiles/local horses, authorities, residency, livery package/capacity and customer history.
 4. Add catalogue/finance with exact amounts, immutable issued records and idempotency; manual methods first subject to finance spec.
@@ -184,4 +184,22 @@ Mandatory invariant tests: no cross-tenant FK associations; no unscoped read/wri
 
 ## 11. Decisions still open before DDL freeze
 
-D03: identity/horse authority and claim/merge, shared ownership and minors. D04: activity instance cardinality, subscription scope and configurable tiers. D06/D07: residency/capacity, agreement and package version/allowance rules. D08/D09/D10: billing, VAT, rounding, invoice numbering, financial accounts/allocations, provider/funds flow. D11/D12: booking hold and cancellation state, access and price rules. D13: event/competition entry and scoring. D16/D20: retention, closure, continuity if organisation ceases service. Physical naming, ID strategy, collation, version selection, schema indexes, state constraint mechanisms and migrations require technical review. No SQL has been generated or executed.
+D03: claim/merge, shared/loan amendment and transfer authority, disputes, guardian verification and transition at 16. Multiple owners/loans and independent account age 16 are confirmed; under-16 guardian participation is supported. D04: activity instance cardinality, subscription scope and configurable tiers. D06/D07: residency/capacity, agreement and package version/allowance rules. D08/D09/D10: billing, actual VAT treatment/examples, exact delegated rounding boundaries, numbering, financial accounts/allocations and Stripe funds flow. VAT support is confirmed; Stripe is preferred. D11/D12: booking hold and cancellation state, access and price rules. D13: event/competition entry detail; discipline scoring and manual-results workflows deferred pending specialist review. D16/D20: retention, closure, continuity if organisation ceases service. Physical naming, ID strategy, collation, version selection, schema indexes, state constraint mechanisms and migrations require technical review. No SQL has been generated or executed.
+
+## 12. Confirmed M0 scope and remaining physical-model choices
+
+MariaDB 11.8 is the official engine (11.8.9 reported); use `pdo_mysql` and InnoDB in development, integration, staging and production. Future migration targets RDS for MariaDB. Oracle MySQL compatibility is not a release requirement; select collation and exact patch from verified environments. Explicit tenancy, appropriate composite tenant foreign keys, tenant-local canonical linking, exact money, UTC/local dates and half-open intervals are confirmed. Specific ID types, DATETIME precision, link cardinality constraints and conceptual entity fields remain physical-model proposals.
+
+**Confirmed (15 December 2026, owner response §5):** Support multiple owners and loan arrangements without duplicating a horse solely because it has multiple owners/keepers. Record effective dates, historical arrangements, agreement documents and descriptive work/cost responsibilities. No mandatory chore rotation, automated daily allocation calendar or automatic cost split is implied. Explicit access grants are required; sharing or loan status does not expose private financial/personal records. Authority to amend, transfer or terminate arrangements, joint approval and disputes remain open (D03/F19).
+
+**Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
+
+**Confirmed scope; delegated implementation default (D09/F21):** Support VAT within Level 2 bookkeeping for registered and non-registered organisations. Use configurable effective-dated tax codes/rates, inclusive/exclusive prices and distinct zero-rated/exempt/outside-scope treatment where needed. Do not charge VAT merely because the software supports it; preserve historical tax values. No tax-return/general-ledger feature is implied. Verify actual tax treatment, rates and legal invoice details before releasing billing.
+
+The owner delegates reasonable rounding. The working proposal is decimal arithmetic, integer pence for posted totals, fixed-precision quantities/unit prices/rates/intermediates, and nearest-penny half-away-from-zero at defined line/tax boundaries. Sum recorded line totals consistently; do not round every intermediate step or alter issued documents. Exact boundaries and examples for VAT-inclusive prices, discounts, split allocations and credits must be documented/tested before billing. A compliant alternative remains possible after checking applicable rules. This delegation does not finalise a universal tax calculation algorithm. Numbering, billing anchors, pro-rata, automated runs and report basis remain open.
+
+**Confirmed policy capability/template (D11/F22):** The organisation service provider defines its cancellation/refund policy. Offer an editable starting template: more than 48 hours' notice = 100% refund; 24–48 hours inclusive = 50%; less than 24 hours = 0%. This is not a compulsory platform-wide rule. Preserve the version disclosed and accepted at booking/entry; later edits must not reprice historical commitments. Organisation defaults with optional facility/event overrides are a recommended structure, not an approved precedence algorithm. Exact cutoff/time-zone implementation, payment timing, exceptions and administrator overrides remain open before implementation. Respect applicable consumer rights; audit cancellations/refunds without erasing history.
+
+Competition scoring is deferred: no generic points engine, discipline algorithm or premature scoring schema. Classes/entries/results remain concepts; manual results workflow also needs review. Class entry capacity is a separate proposed policy from informational facility rider capacity.
+
+M1 creates migration infrastructure and isolated fixtures only. M2 introduces relevant approved identity/organisation schema after dependent decisions; this catalogue is not permission to generate every table.

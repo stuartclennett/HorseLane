@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D03, D06, D07, D08, D15, D19 (master decision register).
 
@@ -50,3 +50,9 @@ Yard overview shows resident horses, occupancy, package availability, arrivals/d
 
 ## 8. Gates
 Approve agreement/notice/acceptance and waitlist workflow, physical/grazing resource constraints, package version/allowance and override semantics, billing dates/pro-rata, stable allocation policy, daily care/task scope and permissions. Do not implement veterinary prescribing, payroll or stock inventory as implied requirements.
+
+## 9. Confirmed shared ownership and loans
+
+**Confirmed (15 December 2026, owner response §5):** Support multiple owners and loan arrangements without duplicating a horse solely because it has multiple owners/keepers. Record effective dates, historical arrangements, agreement documents and descriptive work/cost responsibilities. No mandatory chore rotation, automated daily allocation calendar or automatic cost split is implied. Explicit access grants are required; sharing or loan status does not expose private financial/personal records. Authority to amend, transfer or terminate arrangements, joint approval and disputes remain open (D03/F19).
+
+Responsible payer, operational keeper, horse ownership and residency remain distinct. No loan/co-ownership daily rota or automatic cost allocation is required. Admission/capacity and package terms remain D06/D07 decisions; LV-10 depends on approval of completed-service charging.

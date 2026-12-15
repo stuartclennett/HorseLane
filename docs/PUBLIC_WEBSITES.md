@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D02, D03, D10, D11, D13, D16, D17, D19 (master decision register).
 
@@ -34,3 +34,11 @@ Organisation public profile editor, preview/publish controls, public offers/even
 
 ## 7. Gates and deferred
 Choose hostname/slug policy, required content and accessibility constraints, guest proof, cancellation and approval/hold rules, terms and privacy, publication of minors/results, directory discovery and organisation cessation. No full website builder, custom scripts, arbitrary domain mapping, public reviews or cross-organisation live venue calendar initially.
+
+## 8. Confirmed policy presentation and represented participants
+
+**Confirmed policy capability/template (D11/F22):** The organisation service provider defines its cancellation/refund policy. Offer an editable starting template: more than 48 hours' notice = 100% refund; 24–48 hours inclusive = 50%; less than 24 hours = 0%. This is not a compulsory platform-wide rule. Preserve the version disclosed and accepted at booking/entry; later edits must not reprice historical commitments. Organisation defaults with optional facility/event overrides are a recommended structure, not an approved precedence algorithm. Exact cutoff/time-zone implementation, payment timing, exceptions and administrator overrides remain open before implementation. Respect applicable consumer rights; audit cancellations/refunds without erasing history.
+
+**Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
+
+Stripe is preferred; public checkout integration/funds flow and the proposed `book.` hostname remain gated. Capture and retain the disclosed policy/terms version; do not expose private guardian, participant or ban information. Recommended organisation-default/facility-event override structure does not establish pricing or policy precedence.

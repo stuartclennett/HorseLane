@@ -1,9 +1,9 @@
 # HorseLane — UI Design System
 
 **Date:** 15 December 2026  
-**Companion to:** `HORSELANE_SPEC_v1.md`  
+**Companion to:** `HORSELANE_SPEC.md`
 **Audience:** Product owner, developers and Codex  
-**Status:** Brand direction agreed; implementation design baseline proposed for review.
+**Status:** Country Estate implementation defaults approved for the M1 reference page, subject to accessibility and responsive verification; later product details remain qualified below.
 
 This document defines the visual language and reusable interface conventions for HorseLane. It complements the master functional specification; it does not supersede business rules, permissions, security requirements or subscription decisions. Keep this filename unchanged and track revisions in GitHub.
 
@@ -11,12 +11,12 @@ This document defines the visual language and reusable interface conventions for
 
 **Confirmed decisions**
 
-- Use Bootstrap initially, within the PHP/MySQL application and shared-hosting constraints.
+- Use Bootstrap initially, within the PHP/MariaDB application and shared-hosting constraints.
 - Adopt the **Country Estate** visual identity: forest green, sage, muted gold, ivory and charcoal.
 - Maintain a coherent visual identity across the HorseLane portals and public-facing pages.
 - Offer limited organisation branding for public organisation pages, rather than a general-purpose website builder.
 
-**Recommended design baseline (proposed unless already confirmed in the master specification):** the detailed tokens, fonts, component layouts, breakpoints, accessibility targets and interaction conventions below. Codex should use these as consistent initial defaults, not treat them as new commercial or functional commitments. Resolve material deviations with the product owner.
+**Approved M1 design defaults (M0_RESPONSE.md §4):** the detailed tokens, fonts, component layouts, breakpoints, accessibility targets and interaction conventions below. Use these as approved reference-page defaults without treating them as new commercial or functional commitments. Resolve material deviations with the product owner.
 
 HorseLane should feel like modern British countryside meets professional business software: calm, understated, warm and trustworthy. Avoid rustic ornament, novelty equestrian icons, busy backgrounds, excessive gradients, gratuitous animation and generic dashboard-template styling. The software is for real work, often outdoors on a phone or tablet. Clarity and speed outrank decoration.
 
@@ -64,7 +64,7 @@ The theme must load after Bootstrap. Use CSS variables for shared tokens and exp
 | Ivory | `#F5F3ED` | Default page background |
 | Charcoal | `#292E2B` | Primary text |
 
-### 3.2 Supporting UI tokens (proposed)
+### 3.2 Supporting UI tokens (approved M1 defaults)
 
 | Token | Hex | Purpose |
 |---|---|---|
@@ -92,7 +92,7 @@ Use semantic tokens, not hardcoded colours scattered across templates. Brand col
 
 Aim for WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for qualifying large text and relevant non-text UI boundaries/states. Never communicate status by colour alone. Combine readable labels with optional icons and colour. Focus indicators must remain visible on both light and dark backgrounds (use a contrasting light or dual outline on forest navigation). Do not remove Bootstrap focus styling without an equivalent.
 
-Calculated contrast examples for the proposed light theme (rounded, sRGB relative luminance):
+Calculated contrast examples for the approved M1 light-theme defaults (rounded, sRGB relative luminance):
 
 | Foreground / background | Ratio | Normal text |
 |---|---:|---|
@@ -297,7 +297,7 @@ A status change with material consequences should explain those consequences bef
 
 The initial theme is light. Keep colour tokens semantic so a separately tested dark theme can be added later. Do not simply enable Bootstrap dark mode without defining and testing HorseLane-specific values for every surface and state. No obligation to ship dark mode in the initial release.
 
-Open design details: final logo/wordmark; final font selection; exact responsive navigation and calendar implementation; organisation colour customisation and co-branding controls; public transactional hostname; dark mode rollout. Advanced themes, custom domains, custom page builders and native/offline apps are not part of this UI baseline unless later agreed.
+Open design details: final logo/wordmark; any later change to approved M1 font defaults; final product navigation and calendar implementation; organisation colour customisation and co-branding controls; public transactional hostname; dark mode rollout. Advanced themes, custom domains, custom page builders and native/offline apps are not part of this UI baseline unless later agreed.
 
 ## 12. Design acceptance checklist
 
@@ -320,9 +320,9 @@ Before implementing multiple modules, create a reusable design-system reference 
 
 ## 13. Instructions for Codex
 
-1. Read `HORSELANE_SPEC_v1.md` alongside this document. The master specification governs product functionality and technical constraints. Do not implement deferred features or infer commercial entitlements from a UI example.
+1. Read `HORSELANE_SPEC.md` alongside this document. The master specification governs product functionality and technical constraints. Do not implement deferred features or infer commercial entitlements from a UI example.
 2. Establish a shared Bootstrap theme, layouts, accessible components and representative reference screens before mass-producing module pages. Use reusable PHP partials and semantic tokens, not duplicated HTML/CSS per module.
-3. Treat proposed values as initial design defaults for review; keep unresolved product decisions explicit. Never introduce arbitrary dependencies or infrastructure incompatible with shared PHP/MySQL hosting.
+3. Use approved M1 design defaults for the reference page; keep unresolved product decisions explicit. Never introduce arbitrary dependencies or infrastructure incompatible with shared PHP/MariaDB hosting.
 4. Verify the design against the checklist, including actual browsers and assistive-technology checks where practical. Automated checks are useful but do not establish complete accessibility compliance.
 5. Keep `UI_Design.md` and the master specification filenames stable. Track changes in GitHub with descriptive commits. Record significant changes to agreed design in the project decision log when used.
 

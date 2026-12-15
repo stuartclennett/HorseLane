@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D01, D03, D08–D20 (master decision register).
 
@@ -13,13 +13,13 @@ Proposed test strategy supporting confirmed product invariants. Tests are accept
 | Layer | Coverage |
 |---|---|
 | Unit | Date period calculations, money arithmetic, pricing selection, state transitions, permission evaluation |
-| Integration | Real MySQL constraints, migration, transaction rollback, tenancy, jobs, financial allocation |
+| Integration | Real MariaDB constraints, migration, transaction rollback, tenancy, jobs, financial allocation |
 | Concurrency | Separate DB sessions/processes for booking/class/package capacity, duplicate webhooks and charge generation |
 | HTTP/end-to-end | Portal contexts, guest forms, invitations, account linking, approval/bans, history, export |
 | UI/manual | Responsive Bootstrap reference page, keyboard/focus, contrast, errors, slow connection, accessible forms |
 | Operational | Cron failure/retry, provider sandbox, backup restore, deployment rollback, privacy request |
 
-Framework/test runners and CI commands remain D01. Proposed PHPUnit or compatible runner; browser testing selection after host/development review. Do not use SQLite as proxy for InnoDB concurrency/constraints. Test only against explicitly configured isolated database/provider sandboxes; block test run against production, use synthetic fixtures, fake mail transport. No live charging, real personal data or real customer email by default.
+Compatible PHPUnit and GitHub Actions CI are confirmed; exact versions/commands and browser tools await runtime verification. Development, integration, staging and production use MariaDB 11.8 through `pdo_mysql`; client version is not server-version evidence. Do not use SQLite as proxy for InnoDB concurrency/constraints. Test only against explicitly configured isolated database/provider sandboxes; block test run against production, use synthetic fixtures, fake mail transport. No live charging, real personal data or real customer email by default.
 
 ## 3. Synthetic fixture baseline
 Tenant A: two locations, livery and venue, 10 stables at first site (8 DIY, 2 Full), ring 1/2 and indoor arena, private school. Tenant B: unrelated yard with same display names for some facilities/contacts. Tenant C: premises-free club, external venue records, two teams. Person P owns horses at A and B, member C and former member of another fixture club; separate owner/operator identity as appropriate. Guest G unregistered, approval at A and ban at B; guest H first-time. Include staff scoped to one location, finance-only treasurer, team manager, operator admin, unregistered livery contact, distinct persons with similar names/email candidate. Historical invoice, £100 partial payments, private £85 cash vet expense, external venue hire and multi-class show. No real person names/contact details. Seed deterministic data and clock; isolate tests and clean only test-owned records.
@@ -51,7 +51,21 @@ Test unauthenticated, logged-in wrong tenant, wrong role, ended relationship, ex
 Test narrow mobile (including 320 CSS px where practical), tablet and desktop, keyboard only, visible focus, labels and error summaries, status not colour alone, contrast target WCAG 2.2 AA, large touch targets. Confirm Country Estate palette and accessible organisation accent; no horizontal clipping of forms. Test slow request, double-tap, reload after submission, expired auth and provider return. Show accurate pending/confirmed status, no false success, safe retry. Test British date/currency formatting and DST boundaries including repeated local hour. Verify public pages without login and no account creation coercion.
 
 ## 7. Release checklist and evidence
-For each milestone record commit, environment, migrations, exact commands, outcomes, skipped tests/blockers, manual screenshots if useful and acceptance IDs covered. CI proposed lint, tests, dependency audit and migration checks; no automatic live deployment without permission. Before real customers: shared host readiness, verified auth/tenant controls, backup/restore, payment sandbox and approved policy, privacy/retention/Takeout, monitoring and admin MFA, mail delivery/suppression, accessibility and incident procedure. A failed critical test blocks affected release; do not waive silently. Codex reports gaps rather than claiming test success without running them.
+For each milestone record commit, environment, migrations, exact commands, outcomes, skipped tests/blockers, manual screenshots if useful and acceptance IDs covered. CI confirmed for lint, compatible PHPUnit, real MariaDB tests, dependency and migration checks; no automatic live deployment without permission. Before real customers: shared host readiness, verified auth/tenant controls, backup/restore, payment sandbox and approved policy, privacy/retention/Takeout, monitoring and admin MFA, mail delivery/suppression, accessibility and incident procedure. A failed critical test blocks affected release; do not waive silently. Codex reports gaps rather than claiming test success without running them.
 
 ## 8. Open
-Select runners and CI, exact recovery objectives, browser matrix, load/concurrency thresholds, data retention test scenarios and launch sign-off. Performance targets should be measurable after host verification; no invented traffic SLA. Keep acceptance IDs stable; add tests as decisions are approved.
+Select compatible package versions and exact CI commands, recovery objectives, browser matrix, load/concurrency thresholds, retention scenarios and launch sign-off. Performance targets should be measurable after host verification; no invented traffic SLA. Keep acceptance IDs stable; add tests as decisions are approved.
+
+## 9. M0-approved M1 evidence and conditional policy tests
+
+M1 scope and M1-AC-01–08 in historical M0_REVIEW.md are accepted, explicitly substituting real MariaDB for MySQL. Preserve the review unchanged. Acceptance evidence covers reproducible setup; host/protected-route rejection; validation/escaping/CSRF; private file boundaries; responsive/keyboard/contrast reference UI; migration repeatability and deliberately mismatched tenant test fixtures; target-allowlisted tests without real mail/payments; and marketing assets without operational credentials. These are future tests, not passing results.
+
+M1 includes migration infrastructure and isolated fixtures only; M2 adds approved business schema. No real customer data, real mail, live provider calls or production deployment in M1. PHPUnit must match the verified PHP runtime; pin dependencies and commit Composer lock. GitHub Actions uses MariaDB, not SQLite or an untested Oracle MySQL substitute.
+
+EV-05 depends on approval of class-capacity/holds; FB-04 depends on receipt-optional expense approval; TC-03 and linked LV-10/T08/T09 cases depend on completed-service/inclusion/billing policies. Cross-module scenarios inherit their source policy gates. No acceptance wording independently approves proposed behaviour.
+
+Future approved-feature tests must cover multiple owners/loans without duplicate horses or private-data leakage; under-16 guardian participation without child login and independent access from 16 under approved transition rules; VAT registered/non-registered and effective-dated codes; delegated rounding examples for inclusive prices/discounts/splits/credits; and accepted refund-policy snapshots at 24/48-hour boundaries after cutoff semantics are defined. Scoring tests await discipline/workflow review.
+
+CM-04/PA-04/T16 distinguish local idempotency from ambiguous email-provider acceptance. Restore tests suppress external sends/jobs until reconciliation; do not promise exactly-once email.
+
+Physical Windows WampServer/Composer installation and Codex reachability are pending; the VM is not their installation target. Host PHP 8.5.13 availability is separate from the other-domain PHP 8.3.37 export. Verify web/CLI extensions and MariaDB server version before claiming readiness; no tests have been executed by this documentation update.

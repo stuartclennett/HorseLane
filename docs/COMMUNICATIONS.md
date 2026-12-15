@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D03, D14, D16, D19 (master decision register).
 
@@ -28,10 +28,14 @@ Organisation inbox/send history, composer with audience filters, group managemen
 - CM-01: team manager sends to own team including unregistered email contacts; unrelated team excluded.
 - CM-02: person in two selected groups receives one email for same message.
 - CM-03: former member excluded from current announcements; retains permitted historical messages.
-- CM-04: repeated job/webhook does not generate duplicate transactional notification; retries auditable.
+- CM-04: repeated job/webhook does not double-enqueue the same local notification; retries auditable, with provider acceptance ambiguity and deduplication limits recorded (§7).
 - CM-05: public guest gets confirmation without account; link reveals only their booking.
 - CM-06: recipient names/emails not visible to other recipients; cross-tenant group ID rejected.
 - CM-07: failed email visible to authorised operator; no claim of receipt when queued.
 
 ## 6. Gates and deferred
 Choose mail provider, sender/domain configuration, channel preferences, transactional/marketing classification and suppression policy, minor contacts, retention, reply handling, delivery metrics and urgent communication wording. SMS, WhatsApp, push, chat and read receipts deferred unless approved. No real email in development by default.
+
+## 7. M0 security and representation clarifications
+
+Independent account access starts at 16; under-16 participation uses approved parent/guardian representation. Recipient selection, consent, visibility and transition rules still require D03/D14/D16 review. No email retry system can promise exactly-once delivery when provider acceptance is ambiguous. CM-04 tests local deduplication and applicable provider support; CM-07 distinguishes queued/sent/delivered. Suppress restored sends until reconciliation. Mail transport is not selected; reported SMTP availability is not delivery verification.

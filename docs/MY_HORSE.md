@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D03, D05, D06, D09, D14, D15, D16, D20 (master decision register).
 
@@ -45,4 +45,12 @@ Leaving yard/club does not close account or remove access to authorised historic
 - MH-08: close account generates secure final archive under approved policy, does not erase lawful yard invoices or terminate contracts.
 
 ## 8. Gates and exclusions
-Approve free/full boundaries, authority/ownership/loans/minors, profile fields, health/diary scope, reminders, reporting, export/closure and post-deactivation private data behaviour. No veterinary integrations, live GPS tracking, automatic passport verification, diagnosis or offline sync initially.
+Approve free/full boundaries and detailed shared/loan/guardian authority workflows (capabilities/account age confirmed), profile fields, health/diary scope, reminders, reporting, export/closure and post-deactivation private data behaviour. No veterinary integrations, live GPS tracking, automatic passport verification, diagnosis or offline sync initially.
+
+## 9. Confirmed shared/loan horses and independent access age
+
+**Confirmed (15 December 2026, owner response §5):** Support multiple owners and loan arrangements without duplicating a horse solely because it has multiple owners/keepers. Record effective dates, historical arrangements, agreement documents and descriptive work/cost responsibilities. No mandatory chore rotation, automated daily allocation calendar or automatic cost split is implied. Explicit access grants are required; sharing or loan status does not expose private financial/personal records. Authority to amend, transfer or terminate arrangements, joint approval and disputes remain open (D03/F19).
+
+**Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
+
+Standard personal access, authorised history and Takeout remain free. Optional full activation and subscriptions are required concepts; pricing/free-full detail and post-deactivation private-data editing remain open and do not block M1.

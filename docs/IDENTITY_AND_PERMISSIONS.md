@@ -1,14 +1,14 @@
 # HorseLane — Identity and Permissions
 
 **Date:** 15 December 2026  
-**Status:** Confirmed product invariants; proposed detailed security and identity design for approval.  
-**Companions:** `HORSELANE_SPEC_v1.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `UI_Design.md`.
+**Status:** Confirmed product invariants; confirmed foundation direction with detailed workflows still requiring approval.
+**Companions:** `HORSELANE_SPEC.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `UI_Design.md`.
 
 ## 1. Required behaviour
 
 One individual can own horses, manage organisations, work for another yard, join clubs and enter events. No exclusive account type. Organisations must operate with unregistered customers, and public guests can book and enter competitions without registering. The standard `my.` portal is available to registered individuals at no separate charge; full My Horse is activation of additional features. Historical authorised records survive the end of relationships, including when full My Horse is deactivated. Account closure includes Takeout and does not extinguish debts, membership or livery contracts.
 
-The models and workflows below are proposed solutions to those requirements. Detailed guardianship, ownership transfers, retention, MFA for non-admin users, and exact invitation and session policies require approval before dependent production implementation.
+Tenant-local/canonical linking and session direction are confirmed in M0_RESPONSE.md. Detailed workflows below remain proposed unless explicitly confirmed. Detailed guardian verification, shared/loan amendment and transfer authority, retention, MFA for non-admin users, and exact invitation/session policies require approval before dependent production implementation.
 
 ## 2. Identity versus local records
 
@@ -39,13 +39,13 @@ Proposed account states: pending verification, active, suspended, closure pendin
 4. Resolve actual permitted contexts after authentication. The same credentials may authenticate `my.` and `app.`; staff privileges are scoped and not stored as an authoritative long-lived client claim.
 5. Rotate session IDs after login/elevation; invalidate on logout, reset, closure or revocation as appropriate. Enforce idle and absolute expiry server-side. Use host-only `Secure`, `HttpOnly` cookies, preferably `__Host-` compatible, with appropriate SameSite policy and CSRF protection. Never set Domain to `.horselane.co.uk` for a shared login cookie.
 
-Proposed initial cross-portal approach: same identity service with separate host-specific sessions, allowing reauthentication if secure SSO is not ready. If SSO is implemented, use an established protocol/library or reviewed single-use handoff bound to recipient host, browser session, nonce and short expiry; allowlist return destinations. Do not send passwords/session IDs through URLs. No public `accounts.` frontend is needed. Exact SSO protocol and issuer location remain open.
+Confirmed initial cross-portal approach: same identity service with separate host-specific sessions, allowing reauthentication if secure SSO is not ready. If SSO is implemented, use an established protocol/library or reviewed single-use handoff bound to recipient host, browser session, nonce and short expiry; allowlist return destinations. Do not send passwords/session IDs through URLs. No public `accounts.` frontend is needed. Seamless SSO, protocol and issuer location are deferred.
 
 Password reset and identifier change require verified, expiring, single-use challenges; use generic responses, rate limiting and session revocation. Changes to sensitive credentials require recent authentication. Never log secrets, reset links or tokens. Define recovery paths for lost email and MFA without allowing support staff to bypass identity proof.
 
 ### 3.2 Privileged administration
 
-`admin.` is the platform operator surface, not organisation accounts. Proposed mandatory MFA for all platform admin access before production, with independent privileged grants and session/elevation. An ordinary login never gains admin access merely by possessing an organisation owner role. Admin grants require explicit controlled provisioning; no public signup as admin. Use least privilege for subscription operations, support, security and privacy requests. Avoid broad routine browsing of tenant data. Exceptional access must be purpose-bound, limited in time/scope, recorded and reviewed; no unrestricted impersonation. Separate admin account versus privileged identity is open. MFA for organisation owners and financial administrators is recommended; final policy open.
+`admin.` is the platform operator surface, not organisation accounts. Mandatory MFA for all platform admin access before production, with independent privileged grants and session/elevation. An ordinary login never gains admin access merely by possessing an organisation owner role. Admin grants require explicit controlled provisioning; no public signup as admin. Use least privilege for subscription operations, support, security and privacy requests. Avoid broad routine browsing of tenant data. Exceptional access must be purpose-bound, limited in time/scope, recorded and reviewed; no unrestricted impersonation. Separate admin account versus privileged identity is open. MFA for organisation owners and financial administrators is recommended; final policy open.
 
 ## 4. Controlled linking and onboarding
 
@@ -66,7 +66,7 @@ The person can accept an invitation or request to join a published organisation.
 
 ### 4.4 Horse linking and duplicates
 
-Use an explicit, audited link request between local organisation horse and existing or newly created personal profile. Verify the claimant's authority (owner or authorised representative), allow the organisation to verify its operational relationship, and do not disclose unrelated private profile fields. Do not auto-merge by name, description, passport/microchip identifier or owner email. Conflicts must remain separate until resolved by appropriately authorised parties. Prefer reversible alias/link reconciliation over destructive merges; preserve IDs, invoices, competition results and provenance. Cross-tenant deduplication is a restricted operation; never let one organisation edit another's contact/horse records. Co-ownership, loans, care grants, sale/transfer and disputes require a dedicated approved workflow. Until then, do not implement irreversible ownership transfer or expose unsupported sharing.
+Use an explicit, audited link request between local organisation horse and existing or newly created personal profile. Verify the claimant's authority (owner or authorised representative), allow the organisation to verify its operational relationship, and do not disclose unrelated private profile fields. Do not auto-merge by name, description, passport/microchip identifier or owner email. Conflicts must remain separate until resolved by appropriately authorised parties. Prefer reversible alias/link reconciliation over destructive merges; preserve IDs, invoices, competition results and provenance. Cross-tenant deduplication is a restricted operation; never let one organisation edit another's contact/horse records. Multiple owners and loans are confirmed capabilities; care grants, amendment/termination authority, sale/transfer and disputes still require approved workflows. Until then, do not implement irreversible ownership transfer or expose unsupported sharing.
 
 ## 5. Roles, grants and authorisation
 
@@ -132,6 +132,14 @@ Takeout is available on demand and on account closure, independent of subscripti
 
 ## 9. Review gates
 
-Approve tenant contact model and horse authority model (D03), session/SSO and MFA, delegation and permission catalogue, guest verification/ban policies, shared email/minor/representative treatment, account recovery, Takeout/retention/controller obligations (D16/D20), subscription lifecycle. Until approved, implement only independent foundations with safe defaults and synthetic data; do not guess authority to access private records.
+Tenant-local canonical linking and host-session direction are confirmed; shared/loan capability and independent account age 16 are confirmed in §10. Before dependent features approve detailed horse/guardian authority and claim workflows (D03), MFA mechanism/recovery, delegation/permissions, guest proof/ban reconciliation, shared email, account recovery, Takeout/retention/controller duties (D16/D20) and subscription lifecycle. Seamless SSO is deferred. Until approved, implement only independent foundations with safe defaults and synthetic data; do not guess authority to access private records.
 
 References: https://www.php.net/password-hash ; https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html ; https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+
+## 10. Confirmed shared/loan arrangements and junior representation
+
+**Confirmed (15 December 2026, owner response §5):** Support multiple owners and loan arrangements without duplicating a horse solely because it has multiple owners/keepers. Record effective dates, historical arrangements, agreement documents and descriptive work/cost responsibilities. No mandatory chore rotation, automated daily allocation calendar or automatic cost split is implied. Explicit access grants are required; sharing or loan status does not expose private financial/personal records. Authority to amend, transfer or terminate arrangements, joint approval and disputes remain open (D03/F19).
+
+**Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
+
+Tenant-local contact/horse records with explicit canonical links are confirmed foundation direction. Final invitation/claim evidence, guardian grants, per-record historical visibility, shared email policy, granular permissions and recovery remain subject to approved workflows. MFA is mandatory before production privileged admin use; mechanism, enrolment, recovery and separate admin identity/account choice remain open. Initial reauthentication between host-specific sessions is accepted; no seamless SSO requirement.

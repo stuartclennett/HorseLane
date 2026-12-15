@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D06, D07, D08, D14, D15, D16 (master decision register).
 
@@ -30,7 +30,7 @@ Organisation: Today, task list, task editor/series, service request queue, staff
 ## 6. Acceptance criteria
 - TC-01: groom sees assigned horse tasks and no unrelated finances or other tenant data.
 - TC-02: recurring weekday task produces one occurrence even after job retry; weekend excluded.
-- TC-03: included turnout completion creates no charge; ad hoc paid turnout creates one pending charge.
+- TC-03 (conditional on approval of completed-service charging policy): included turnout completion creates no charge; ad hoc paid turnout creates one pending charge.
 - TC-04: ended residency stops future tasks, retains previous work records and charges.
 - TC-05: maintenance reservation blocks booking through same conflict engine; calendar shows source once.
 - TC-06: owner private diary entry not visible to yard; personal club event visible only if authorised.
@@ -38,3 +38,7 @@ Organisation: Today, task list, task editor/series, service request queue, staff
 
 ## 7. Gates and deferred
 Approve task/rota scope, recurrence, care authority, escalation, customer request terms, billing integration and calendar visibility. Detailed feed/rug/medication, holiday cover and grazing rules belong to LIVERY_MANAGEMENT review. Payroll, live staff tracking, external calendar synchronisation and guaranteed offline operation are outside initial design.
+
+## 8. M0 policy gates
+
+Multiple owners/loans are supported, but no mandatory co-owner/loan chore rotation or automated daily allocation calendar is required. Descriptive responsibilities and agreement documents are supported instead; detailed task/care scope remains D15. TC-03 and related completion-to-charge cases require approved inclusion, price and billing policy before implementation. The scenario does not independently approve completed-service charging.

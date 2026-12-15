@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D04, D05, D08, D10, D16, D20 (master decision register).
 
@@ -24,7 +24,7 @@ Do not hardcode monetary prices or location threshold. Same-type multiple units 
 Draft organisation → selected activity and plan → activation pending → active → cancellation scheduled/expired/suspended per approved policy. Trial, grace period, renewal, proration and upgrade/downgrade timing are open. Avoid automatic deletion or revocation of required historical access. Additional location or activity displays commercial impact before creation/activation; enforce approved limits transactionally. Do not remove existing locations/horses automatically on downgrade; resolve over-limit operation policy explicitly. Full personal activation adds capabilities to same identity; deactivation removes only approved entitlements, preserves standard records. Account closure distinct from subscription cancellation.
 
 ## 4. Provider integration and billing
-Stripe/PayPal candidates, choice and merchant setup open. Platform billing uses separate merchant context/records from customer bookings. Server validates provider notifications, idempotency, amount/currency and subscription reference; no card capture. Browser callback not proof. Manual operator adjustments require permission, reason and audit. Proposed plan version retained for historical charges; no retroactive repricing. Billing, renewal and dunning email separate from customer organisation communications. Price display clear about cadence and applicable taxes after D09/D10 decisions. No assumed trial length or cancellation refund.
+Stripe is preferred; PayPal is not required initially. Merchant setup and Connect account/liability/fee/payout design remain open. Platform billing uses separate merchant context/records from customer bookings. Server validates provider notifications, idempotency, amount/currency and subscription reference; no card capture. Browser callback not proof. Manual operator adjustments require permission, reason and audit. Proposed plan version retained for historical charges; no retroactive repricing. Billing, renewal and dunning email separate from customer organisation communications. Price display clear about cadence and applicable taxes after D09/D10 decisions. No assumed trial length or cancellation refund.
 
 ## 5. Screens
 Organisation activity/subscription overview, add activity/location flow, plan/terms confirmation, invoices/payment status, cancellation request and entitlement exceptions. Personal settings full activation and subscription management. Platform admin plan/version, subscription exceptions, revenue and audit. Feature gating communicates what is unavailable without exposing other tenant details or forcing purchase to access historic records. Public services remain guest-friendly under active published service policies.
@@ -40,3 +40,11 @@ Organisation activity/subscription overview, add activity/location flow, plan/te
 
 ## 7. Gates
 Pricing, same-type business units, shared location counting, bands, staff limits, discounts, trials, renewal/cancellation, grace and suspension policy, payment provider/funds flow, tax, post-deactivation access and cessation. Do not launch paid subscription or automated restrictions before approval. No price recommendations in this spec.
+
+## 8. Confirmed commercial direction and remaining decisions
+
+Subscriptions/entitlements are required. Standard personal access, authorised history and Takeout remain free; full My Horse is optional activation on the same account/portal. Business activity subscriptions remain part of the model. Pricing, location thresholds, packages and discounts do not block M1 and must not be hardcoded. Same-type activity cardinality, shared-location counting, trials, grace, renewal, expiry and downgrade behaviour remain open before dependent implementation.
+
+**Owner preference (D10/F23):** Stripe is preferred; PayPal is not required initially. Retain only Cash, Bank transfer (manual) and Online payment (verified provider confirmation) as method categories. Use hosted provider payment and development sandboxes; HorseLane collects/stores no card details. Validate signed webhooks, ownership, amount/currency, references and idempotency, and reconcile fees/refunds. Stripe Connect is a candidate only: account type, liability model, onboarding, fee flow and payouts require review. Keep HorseLane subscription revenue separate from organisation customer receipts. No live provider calls in M1.
+
+The service-provider booking/entry refund template in FACILITIES_AND_BOOKINGS.md does not silently establish HorseLane subscription cancellation, trial or refund terms.

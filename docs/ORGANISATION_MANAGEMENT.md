@@ -2,7 +2,7 @@
 
 **Status:** Detailed planning draft | **Date:** 15 December 2026
 
-**Authority:** `HORSELANE_SPEC_v1.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
+**Authority:** `HORSELANE_SPEC.md`, `UI_Design.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`, `DATA_MODEL.md`, `DECISIONS.md` and root `AGENTS.md`. Read those before implementation. Confirmed requirements below restate agreed product behaviour; proposed workflows, fields and defaults require owner approval before dependent implementation. Open decisions are gates, not permission to invent policy. Stable filenames; Git records changes.
 
 **Decision references:** D03, D04, D06, D17, D20 (master decision register).
 
@@ -48,3 +48,9 @@ Location or activity closure must identify future reservations, resident horses,
 
 ## 8. Review gates
 Activity instance/subscription cardinality, mandatory organisation fields, transfer/recovery workflow, custom role capabilities, exact archive and cessation policies. No payroll/HR suite, franchise model or corporate hierarchy beyond the agreed organisation model initially.
+
+## 9. Confirmed M0 foundation and commercial boundary
+
+Explicit shared-schema tenancy, tenant-scoped repositories and appropriate composite foreign keys are approved. Contacts remain tenant-local with explicit authorised canonical links; job titles and subscriptions are not authority. Relevant business schema/onboarding starts in M2, not M1.
+
+Subscriptions are required, but prices, thresholds, packages and discounts do not block M1. Same-type activity cardinality, shared-location counting and expiry/downgrade policy remain open. Organisation service providers control booking/entry cancellation/refund policies using the editable template in FACILITIES_AND_BOOKINGS.md; optional overrides and exact precedence remain a recommendation.
