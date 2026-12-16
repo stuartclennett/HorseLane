@@ -320,4 +320,16 @@ final class IdentityTest extends DatabaseTestCase
             $q=self::$pdo->prepare('SELECT COUNT(*) FROM accounts WHERE login_email_key=?');$q->execute([$candidate]);self::assertSame(1,(int)$q->fetchColumn());
         }finally{foreach($workers as $worker){foreach($worker['pipes'] as $pipe){if(is_resource($pipe)){fclose($pipe);}}if(proc_get_status($worker['process'])['running']){proc_terminate($worker['process']);}proc_close($worker['process']);}}
     }
+
+    public function testConcurrentIssuanceLeavesOnlyTheNewestBrowserFlowUsable(): void
+    {
+        $workers=[];$issued=[];
+        try{
+            for($i=0;$i<2;$i++){$pipes=[];$process=proc_open([PHP_BINARY,'-d','xdebug.mode=off','-d','xdebug.log=',dirname(__DIR__).'/Support/identity-worker.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,dirname(__DIR__,2));self::assertIsResource($process);$workers[]=compact('pipes','process');stream_set_timeout($pipes[1],20);fwrite($pipes[0],json_encode(['action'=>'register-issue','email'=>$this->email,'now'=>$this->now,'rate_key'=>bin2hex($this->rateKey)],JSON_THROW_ON_ERROR)."\n");fflush($pipes[0]);}
+            foreach($workers as $worker){self::assertSame("READY\n",fgets($worker['pipes'][1]));}foreach($workers as $worker){fwrite($worker['pipes'][0],"GO\n");fflush($worker['pipes'][0]);}
+            foreach($workers as $worker){$issued[]=json_decode((string)fgets($worker['pipes'][1]),true,8,JSON_THROW_ON_ERROR);}
+            $accepted=[];foreach($issued as $request){self::assertIsString($request['code']);$accepted[]=$this->identity->verifyRegistration($this->email,$request['code'],$request['flow'],'127.0.0.1');}sort($accepted);self::assertSame([false,true],$accepted);
+            $q=self::$pdo->prepare('SELECT COUNT(*) FROM accounts WHERE login_email_key=?');$q->execute([$this->email]);self::assertSame(1,(int)$q->fetchColumn());
+        }finally{foreach($workers as $worker){foreach($worker['pipes'] as $pipe){if(is_resource($pipe)){fclose($pipe);}}if(proc_get_status($worker['process'])['running']){proc_terminate($worker['process']);}proc_close($worker['process']);}}
+    }
 }
