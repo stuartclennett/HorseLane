@@ -419,3 +419,12 @@ These standards apply during the current M3 refinement and every subsequent mile
 
 - Reuse shared list, card, detail and form components. Keep organisation/location context clear; preserve responsive layouts, accessibility and Country Estate branding.
 - Usability review is a standard milestone acceptance requirement. Record actual human observations separately from automated technical checks and carry forward unexecuted checks honestly.
+
+### Portal navigation and shared layout
+
+- The sidebar is the primary portal navigation; mobile presents the equivalent navigation through the shared offcanvas menu. Do not duplicate it with horizontal tabs or button groups in content. Reserve tabs for related subsections within an individual record.
+- Group sidebar links logically, placing everyday operational tasks first. Clearly mark the active item with the Country Estate palette, a visible non-colour cue and `aria-current`. Record/create/edit tasks highlight their parent collection.
+- Consolidate password, login email and other account-management choices under **Account settings**. Show the signed-in identity consistently in the application header, rather than repeating it on individual pages.
+- Use one principal page heading, with meaningful record/task context and no redundant repetition. Use subordinate headings only for genuine subsections.
+- Use available screen width with comfortable responsive spacing. Keep development-only navigation/notifications visibly labelled and distinct from ordinary application functionality.
+- Personal and organisation portals reuse shared header, sidebar/offcanvas and page-heading components. These standards apply to current refinement and subsequent work without expanding milestone scope.

@@ -16,7 +16,7 @@ final readonly class AccountPortal
 
     public function handle(Request $request,string $surface,string $host,array &$session): Response
     {
-        $pages=['register','verify','login','home','recovery','reset','password','email','email-confirm','logout','organisations','organisation','invitation','horses','livery'];
+        $pages=['register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','invitation','horses','livery'];
         $page=substr($request->path,strlen('/account/'));
         if(!in_array($page,$pages,true)){return new Response('Page unavailable',404);}
         if(!in_array($request->method,['GET','HEAD','POST'],true)){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD, POST']);}
@@ -176,7 +176,8 @@ final readonly class AccountPortal
         }
         $notice=$session['account_notice']??null;unset($session['account_notice']);$data=[];
         if($actor!==null){
-            if(in_array($page,['home','organisations','organisation','livery'],true)){$data['organisations']=$organisations->organisations($reference,$surface);}
+            if($surface==='app'||in_array($page,['home','organisations','organisation','livery'],true)){$data['organisations']=$organisations->organisations($reference,$surface);}
+            foreach($data['organisations']??[] as $navigationOrganisation){if((int)$navigationOrganisation['id']===(int)($session['organisation_id']??0)){$data['navigation_organisation']=$navigationOrganisation;break;}}
             if($page==='home'){$data['links']=$organisations->personalLinks($reference,$surface);}
             if($page==='horses'&&$surface==='my'){$data['horses']=$this->runtime->horses->personal($reference);foreach(['share','link'] as $purpose){if(isset($session['horse_offer_'.$purpose])){$data['horse_offers'][$purpose]=$this->runtime->horses->offer($reference,$purpose,$session['horse_offer_'.$purpose]);}}}
             $contextOrg=filter_var($request->method==='POST'&&$page==='livery'?($request->input['organisation_id']??null):($request->query['organisation']??($session['organisation_id']??null)),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);

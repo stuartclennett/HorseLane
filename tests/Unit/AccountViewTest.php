@@ -80,6 +80,28 @@ final class AccountViewTest extends TestCase
     {
         return (new Renderer(dirname(__DIR__,2).'/views'))->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
     }
+    public function testSharedPortalNavigationAndHeaderHaveOnePrincipalHeading():void
+    {
+        $records=['horses'=>[],'shared'=>[],'received'=>[],'locations'=>[]];
+        $html=$this->page('horses',['screen'=>'locations','data'=>['horses'=>$records]]);
+        $dom=new \DOMDocument();@$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);
+        self::assertSame(1,$x->query('//h1')->length);
+        self::assertSame('My locations',$x->evaluate('string(//h1)'));
+        self::assertSame(0,$x->query('//main//nav[contains(@class,"nav-pills") or contains(@class,"nav-tabs")]')->length);
+        self::assertSame(1,$x->query('//aside//a[@aria-current="page"]')->length);
+        self::assertSame('/index.php/account/horses?view=locations',$x->evaluate('string(//aside//a[@aria-current="page"]/@href)'));
+        self::assertSame(1,substr_count($html,'Fictional actor'));
+        self::assertSame(1,$x->query('//header//a[@href="/index.php/account/settings"]')->length);
+        self::assertSame(0,$x->query('//aside//a[@href="/index.php/account/password" or @href="/index.php/account/email"]')->length);
+        self::assertSame(1,$x->query('//aside[contains(@class,"offcanvas-lg")]')->length);
+        self::assertSame(1,$x->query('//aside//section[@aria-label="Development tools"]')->length);
+        $html=$this->page('settings');
+        self::assertStringContainsString('Change password',$html);self::assertStringContainsString('Change login email',$html);
+        $html=$this->page('password',['surface'=>'app','data'=>['navigation_organisation'=>['id'=>1,'name'=>'Fictional yard']]]);
+        @$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);
+        self::assertSame('/index.php/account/settings',$x->evaluate('string(//aside//a[@aria-current="page"]/@href)'));
+        self::assertSame(1,$x->query('//aside//a[contains(@href,"view=horses")]')->length);
+    }
     public function testInvitationHasSpecificScopeUniqueIdsAndNoCodeEcho():void
     {
         $html=$this->page('invitation',['data'=>['offer'=>['id'=>42,'organisation'=>'Estate <synthetic>','contact'=>'Fictional customer','role_code'=>'location_manager','location'=>'North Yard']]]);

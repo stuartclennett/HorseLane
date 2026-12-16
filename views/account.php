@@ -1,6 +1,6 @@
 <?php
 use HorseLane\Support\Html as H;
-$titles=['register'=>'Create your HorseLane account','verify'=>'Verify your email','login'=>'Sign in','home'=>'Your HorseLane','recovery'=>'Recover your account','reset'=>'Reset your password','password'=>'Change password','email'=>'Change login email','email-confirm'=>'Verify your new email','logout'=>'Sign out','organisations'=>'Your organisations','organisation'=>'Organisation workspace','invitation'=>'Accept an invitation','horses'=>'My horses','livery'=>'Horses and livery'];
+$titles=['register'=>'Create your HorseLane account','verify'=>'Verify your email','login'=>'Sign in','home'=>'Your HorseLane','recovery'=>'Recover your account','reset'=>'Reset your password','password'=>'Change password','email'=>'Change login email','email-confirm'=>'Verify your new email','settings'=>'Account settings','logout'=>'Sign out','organisations'=>'Your organisations','organisation'=>'Organisation workspace','invitation'=>'Accept an invitation','horses'=>'My horses','livery'=>'Horses and livery'];
 $text=static fn(string $label,array $extra=[]):array=>['label'=>$label,...$extra];
 $email=$text('Email address',['type'=>'email','autocomplete'=>'username','help'=>'Use a fictional address ending in .example.']);
 $password=$text('Password',['type'=>'password','autocomplete'=>'new-password','help'=>'15 to 128 characters. Paste and password managers are supported.']);
@@ -22,19 +22,13 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 };
 ?>
 <?= $this->render('layouts/head',['title'=>$titles[$page]]) ?>
-<?= $this->render('components/topbar',['context'=>$surface==='my'?'Personal portal':'Organisation portal','mobileTarget'=>'account-menu','brandHref'=>'/index.php/account/home']) ?>
-<div class="hl-shell">
-<aside class="offcanvas-lg offcanvas-start hl-sidebar" tabindex="-1" id="account-menu" aria-labelledby="account-nav-title"><div class="offcanvas-header"><h2 class="h5" id="account-nav-title">HorseLane account</h2><button class="btn-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#account-menu" aria-label="Close navigation"></button></div><div class="offcanvas-body"><nav class="nav flex-column" aria-label="Account navigation">
-<?php foreach($actor?['home'=>'Home','organisations'=>'Organisations','invitation'=>'Invitations','password'=>'Password','email'=>'Login email','logout'=>'Sign out']:['login'=>'Sign in','register'=>'Register independently','recovery'=>'Recover account'] as $path=>$label): ?><a class="nav-link" href="/index.php/account/<?= H::escape($path) ?>"<?= $page===$path?' aria-current="page"':'' ?>><?= H::escape($label) ?></a><?php endforeach; ?>
-<?php if($actor): ?><a class="nav-link" href="<?= $surface==='my'?'https://app.horselane.test/index.php/account/login':'https://my.horselane.test/index.php/account/login' ?>">Open <?= $surface==='my'?'organisation':'personal' ?> portal (separate sign-in)</a><?php endif; ?>
-<?php if($actor): ?><a class="nav-link" href="/index.php/account/<?= $surface==='my'?'horses':'livery'.(isset($data['tenant']['organisation']['id'])?'?organisation='.H::escape($data['tenant']['organisation']['id']):'') ?>"><?= $surface==='my'?'My horses':'Horses and livery' ?></a><?php endif; ?>
-<?php if($actor&&$surface==='my'): ?><a class="nav-link" href="/index.php/account/horses?view=locations">My locations</a><a class="nav-link" href="/index.php/account/horses?view=shared">Shared with me</a><a class="nav-link" href="/index.php/account/horses?view=invitations">Horse invitations</a><?php endif; ?>
-<?php if($actor&&$surface==='app'&&isset($data['tenant'])): foreach(['horses'=>'Horse records','packages'=>'Livery packages','admissions'=>'Admissions & history','customers'=>'Customers','associations'=>'Horse associations'] as $view=>$label): ?><a class="nav-link" href="/index.php/account/livery?<?= H::escape(http_build_query(['organisation'=>$data['tenant']['organisation']['id'],'view'=>$view])) ?>"><?= H::escape($label) ?></a><?php endforeach;endif; ?>
-<a class="nav-link" href="https://app.horselane.test/index.php/design-system">Design reference</a></nav></div></aside>
+<?= $this->render('components/topbar',['context'=>$surface==='my'?'Personal portal':'Organisation portal','mobileTarget'=>'account-menu','brandHref'=>'/index.php/account/home','identity'=>$actor,'accountLayout'=>true]) ?>
+<div class="hl-shell hl-account-shell">
+<?= $this->render('components/account-sidebar',compact('actor','surface','page','screen','data','invitationKind')) ?>
 <main id="main" class="hl-workspace"><div class="hl-page-width">
 <div class="hl-reference-notice mb-4" data-hl-environment="<?= H::escape($environment) ?>">Local synthetic <?= $environment==='test'?'test':'development' ?> only. Use fictional data. No live email, payment or publishing is enabled.</div>
-<h1><?= H::escape($titles[$page]) ?></h1>
-<?php if($actor): ?><p>Signed in as <strong><?= H::escape($actor['display_name']) ?></strong>.</p><?php endif; ?>
+<?= $this->render('components/account-heading',compact('titles','page','screen','entity','data')) ?>
+
 <?php if($error): ?><div class="alert alert-danger" role="alert" tabindex="-1" data-error-summary id="account-errors"><h2 class="h5">Please review this request</h2><p><?= H::escape($error) ?></p><?php foreach($fieldErrors as $key=>$message): ?><a class="d-block" href="#form-<?= H::escape(in_array($page,['organisation','horses','livery'],true)?$postedAction:$page) ?>-<?= H::escape($key) ?>"><?= H::escape($message) ?></a><?php endforeach; ?></div><?php endif; ?>
 <?php if(is_string($notice)): ?><div class="alert alert-success" role="status"><?= H::escape($notice) ?></div><?php endif; ?>
 <?php
@@ -45,6 +39,8 @@ case 'horses':
 case 'livery':
     if($surface!=='app'||!isset($data['livery'],$data['tenant'])){ ?><p>Choose an organisation first.</p><a href="/index.php/account/organisations">Open organisations</a><?php break; }
     echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
+case 'settings': ?>
+<p>Manage this HorseLane identity across your separate secure portal sessions.</p><ul class="list-group"><li class="list-group-item"><a href="/index.php/account/password">Change password</a></li><li class="list-group-item"><a href="/index.php/account/email">Change login email</a></li><li class="list-group-item"><a href="/index.php/account/logout">Sign out / revoke sessions</a></li><li class="list-group-item"><a href="<?= $surface==='my'?'https://app.horselane.test/index.php/account/login':'https://my.horselane.test/index.php/account/login' ?>">Open <?= $surface==='my'?'organisation':'personal' ?> portal (same account, separate sign-in)</a></li></ul><?php break;
 case 'register': ?>
 <p>Your personal identity is independent of any yard or club. No organisation invitation or subscription is required to register. Personal horse management will follow in its own milestone.</p>
 <?php $form('Independent registration','register',['name'=>$text('Display name',['autocomplete'=>'name']),'email'=>$email,'password'=>$password,'age'=>$text('I am at least 16 and am registering my own account.',['type'=>'checkbox','help'=>'Younger participants use an authorised adult representation workflow when available.'])],[],'Request verification code');break;
@@ -78,7 +74,7 @@ case 'organisation':
     $tenant=$data['tenant']??null;
     if(!$tenant){ ?><p>Choose an organisation from your authorised list first.</p><?php break; }
     $org=$tenant['organisation'];$hidden=['organisation_id'=>$org['id'],'operation'=>$operation];
-    ?><h2><?= H::escape($org['name']) ?></h2><p>Draft configuration — no commercial activation, publication or billing.</p><nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Organisation sections"><a href="#business">Activities</a><a href="#locations">Locations and facilities</a><?php if($tenant['can_manage']): ?><a href="#people">Customers and staff</a><?php endif; ?><a href="/index.php/account/organisations">Create another organisation</a></nav>
+    ?><p>Draft configuration — no commercial activation, publication or billing.</p><nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Organisation sections"><a href="#business">Activities</a><a href="#locations">Locations and facilities</a><?php if($tenant['can_manage']): ?><a href="#people">Customers and staff</a><?php endif; ?></nav>
     <div class="row g-4"><?php foreach(['activities'=>'Activities','locations'=>'Locations','facilities'=>'Facilities','contacts'=>'People & contacts'] as $section=>$label): ?><section class="col-12 col-md-6"><div class="hl-panel p-3 h-100"><h3 class="h5"><?= H::escape($label) ?></h3><?php if(empty($tenant[$section])): ?><p class="hl-muted">No accessible records.</p><?php else: ?><ul><?php foreach($tenant[$section] as $record): ?><li><?= H::escape($record['name']??$record['type']) ?></li><?php endforeach; ?></ul><?php endif; ?></div></section><?php endforeach; ?></div>
     <?php
     $locations=[];$facilityLocations=[];foreach($tenant['locations'] as $record){$locations[$record['id']]=$record['name'];if($record['can_manage_facilities']){$facilityLocations[$record['id']]=$record['name'];}}
