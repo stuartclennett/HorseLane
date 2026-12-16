@@ -6,6 +6,8 @@
 
 **Decision references:** D03, D05, D06, D09, D14, D15, D16, D20 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Confirmed scope
 `my.horselane.co.uk` is the single personal portal for all registered users, standard access free and included. Manage authorised records across multiple yards, locations, clubs, public bookings, competition entries and results. No separate app subdomain for personal dashboard. Full horse management opt-in activates additional features on same account and subdomain; no migration or data re-entry. Owner can have multiple horses at unrelated yards or own property, and record expenses/activities with businesses outside HorseLane. Standard historical access and Takeout never require subscription.
 
@@ -54,3 +56,11 @@ Approve free/full boundaries and detailed shared/loan/guardian authority workflo
 **Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
 
 Standard personal access, authorised history and Takeout remain free. Optional full activation and subscriptions are required concepts; pricing/free-full detail and post-deactivation private-data editing remain open and do not block M1.
+
+## 10. Confirmed standalone personal use — F42/F44
+
+Independent registration/sign-in from age 16 uses one immutable account identity and a unique verified email; invitation and organisation affiliation are optional. **Full My Horse is a standalone personal horse management system**, not an add-on requiring an organisation relationship. An owner may keep all horses privately, on their own land or at livery yards that do not use HorseLane, recording independently managed locations without creating an organisation account or organisation subscription. This does not decide the existing optional personal full-activation pricing/free-feature boundary (D05).
+
+Private location/address records belong to the authorised personal context. Never manufacture tenant organisations, operational location subscriptions or canonical yard identities from owner-entered yard names. Later association with a registered HorseLane yard uses approved join/link/residency authority; preserve existing horse/profile IDs, personal location/history and private records rather than import/recreate/merge by name or identifier. Owner-entered location is not evidence of contracted residency or permission for yard staff. Joining/leaving cannot erase authorised history; ending one relationship does not end others.
+
+Add future acceptance scenarios MH-09: independent registrant with no organisations activates personal horse management and records horses at private/non-HorseLane locations without organisation billing. MH-10: later authorised yard association/redeparture preserves horse identity/history and prevents old-yard access to subsequent private data. These are later-milestone targets, **not implemented M2 functionality**. M2 acceptance covers independent account/session foundations only; no horse/location tables are required in M2.

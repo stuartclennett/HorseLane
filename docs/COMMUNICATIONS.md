@@ -6,6 +6,8 @@
 
 **Decision references:** D03, D14, D16, D19 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Scope
 Rider/team communication is essential for premises-free riding clubs as well as clubs with premises. All organisations need to contact people including those who never register. Shared communications service is proposed: email to contacts and portal inbox for registered users; transactional messages for guest bookings and entries. Exact channel, preference and legal/privacy policies remain open. No assumption that WhatsApp/SMS integration is required.
 
@@ -39,3 +41,9 @@ Choose mail provider, sender/domain configuration, channel preferences, transact
 ## 7. M0 security and representation clarifications
 
 Independent account access starts at 16; under-16 participation uses approved parent/guardian representation. Recipient selection, consent, visibility and transition rules still require D03/D14/D16 review. No email retry system can promise exactly-once delivery when provider acceptance is ambiguous. CM-04 tests local deduplication and applicable provider support; CM-07 distinguishes queued/sent/delivered. Suppress restored sends until reconciliation. Mail transport is not selected; reported SMTP availability is not delivery verification.
+
+## 8. Approved M2 synthetic identity delivery — F42/F46/F47
+
+Use private synthetic delivery for verification/recovery/invitations, initially fixed HTTPS code-entry pages with CSRF/Origin protection and no URL secrets. Account login/recovery uses unique verified email; tenant contacts may share addresses but email alone proves neither individual identity nor authority. Two-party invitation confirmation is independent of account registration, which must work without organisation affiliation. No live SMTP/provider/email is authorised; no mandatory queue/service is added.
+
+Convenient activation and recovery email links remain future requirements, not permanently replaced by manual code entry. Complete and verify remaining logging privacy scope before introducing secret-bearing URLs; policy/investigation approval permits no system edit. Keep synthetic outbox private/outside Git/public roots and separate from audit/request logging; no web list-all-codes fallback. Real delivery/provider/retention/minor-representation policy remains gated before live use.

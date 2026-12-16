@@ -6,6 +6,8 @@
 
 **Decision references:** D01, D03, D04, D10, D16, D20 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Confirmed boundary
 `admin.horselane.co.uk` is exclusively for HorseLane operator/business administration, not customer account settings or organisation bookkeeping. Personal account settings in my.; organisation finance/staff/subscription settings in app. Admin interface independently protected; no ordinary tenant admin access. Platform revenue separate from customer funds.
 
@@ -48,3 +50,7 @@ Approve admin role/MFA/recovery, support access process, billing provider, opera
 Admin MFA before production and separate privileged host-only sessions are confirmed; exact MFA mechanism, enrolment and recovery remain open. Freethought/Plesk, PHP 8.5.13 availability and MariaDB 11.8.9 are reported; selected web/CLI runtimes, account/filesystem isolation, permissions and backup/restore are not verified. The 8.3.37 export is from another configured domain. WampServer/Composer are installed on physical Windows, not the VM; baseline Codex CLI/web/PDO access is verified in M0_ENVIRONMENT.md. Local account isolation/vhosts/HTTPS and final M0-A readiness checks now pass; see M0_ENVIRONMENT.md §8. LocalSystem services limit adversarial process isolation; hosted isolation remains M0-B.
 
 M0-A covers local readiness; M0-B establishes hosted recovery feasibility and remains mandatory before hosted deployment without blocking authorised local M1; production readiness needs an isolated database/attachment restore and agreed recovery targets. Suppress restored jobs/external effects until reconciliation. PA-04 cannot promise exactly-once email after ambiguous provider acceptance. Support access, retention and organisation cessation remain open. No M1 implementation or deployment is authorised by this update.
+
+## 9. Current M2 privileged boundary — F42/F43/F46
+
+The previously open separate-admin-account choice is resolved: one immutable person/account identity, potentially with separately provisioned privileged grants and a distinct secure admin session, never a duplicate account. Organisation owner/staff/customer status grants no platform rights. M2 privileged administration remains deferred and denied, including support lookup/recovery and provisioning UI; the fictional shell is not an authenticated admin tool. Production MFA and separate privileged controls remain mandatory. Mechanism/enrolment/recovery/session policy must be approved before enabling privileged functionality; ordinary my./app. 60-minute/12-hour policy does not approve admin timeouts. No unrestricted impersonation, support password bypass or owner-transfer workaround.

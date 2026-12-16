@@ -6,6 +6,8 @@
 
 **Decision references:** D01, D03, D08–D20 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Purpose and status
 Proposed test strategy supporting confirmed product invariants. Tests are acceptance targets, not claims that implementation exists or has passed. Read root AGENTS.md and module acceptance IDs; test changes against actual approved decisions. Production readiness requires evidence of security and data isolation, operational recovery and appropriate privacy/payment policy, not merely attractive screens.
 
@@ -93,3 +95,17 @@ The owner considers the CI results satisfactory and permits the remaining M1-AC-
 Approved HorseLane branding and the final visual review precede formal M1 acceptance. The remaining HTTP/error/proxy logging privacy review is a prerequisite for secret-bearing URL workflows and is not deferred merely because M1-AC-05 checks carry forward. M0-B and the no-merge/deploy/M2 boundaries remain intact.
 
 **Subsequent formal acceptance (F41):** On 16 December 2026 the owner approved the branding/visual design and accepted M1 with the documented browser/accessibility gaps carried forward. Those checks remain outstanding; acceptance does not turn unexecuted checks into passes. Continue verification throughout development against the canonical design-system reference. The owner authorised branch commit/push and main merge/push only after automated checks pass with no unresolved conflicts. Record actual branch/main CI separately from local HTTPS checks; no hosting or M2 is authorised. The remaining logging privacy review still precedes secret-bearing URL workflows.
+
+## 13. Approved M2 acceptance slice — F42–F47
+
+M2_DECISIONS.md §6/§10 criteria M2-AC-01–12 and scenarios S01–S08 are approved as amended; they remain **unexecuted** until actual implementation/results are recorded. Local M2 is authorised after schema/security prerequisites. Use real MariaDB/scoped test-only credentials; no production or dev/demo secrets in tests. No new framework/service or system change is authorised by test requirements.
+
+Revise identity cases to unique verified email login with immutable account ID and 60-minute idle/12-hour absolute sessions. Test standalone signup/verification/my. login with zero organisations, no invitation, membership, horse/location or entitlement; app. requires optional grants while admin denies ordinary sessions. Later invitation acceptance must reuse that identity. Test duplicate canonical email registration/email-change races, verified-email change preserving identity and revoking stale sessions, and shared tenant-contact email without auto-link/merge. S02 uses different account emails and shared local contact email, not username/shared-account-email recovery.
+
+Test adding location creates no activity/subscription, multiple same-type activity instances, location-owned shared facilities, two-party contact consent/approval with current issuer scope, negative permission/entitlement combinations and independent revocation/customer-history authority. Direct HTTP/UI tests never substitute SQLite, skip target guards or infer authorisation from menu visibility. Full guardian/horse/finance/booking/commercial/MFA scenarios remain deferred; MH-09/10 standalone/private/non-HorseLane location/yard-association continuity are later-milestone targets, not M2 tests passed.
+
+Code-entry synthetic delivery remains initially approved; convenient activation/recovery links are future requirements blocked until whole logging scope verifies safe. The separate logging package requires owner approval before system edits. Re-run applicable automated/local HTTPS checks after changes and record exact commands/results/limitations in M2 evidence. Browser/screen-reader/native focus/200% zoom/device checks continue from M1; approval of scenarios is not execution or WCAG certification. M0-B remains open before any hosting.
+
+## 14. Standing execution authority — F48
+
+Run appropriate approved-milestone tests, browser checks, audits, lint and regressions without renewed permission. Review and execute local dev/test migrations; use only designated synthetic fixture cleanup and test-scoped credentials. Routine milestone branch commits/pushes/Actions repair are authorised after file/secret review. Main merge/direct push, system/account/permission changes, real data/mail/payment, non-disposable destructive operations or deployment still require human approval. Tool auto-approval is not owner approval. Do not confuse test execution authority with passing results; report exact evidence in the milestone review and continue browser/accessibility verification.

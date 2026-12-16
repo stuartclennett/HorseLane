@@ -6,8 +6,10 @@
 
 **Decision references:** D03, D04, D06, D17, D20 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Confirmed scope
-`app.horselane.co.uk` is the single organisation portal. An organisation has one or more business activities (livery, riding club, venue), zero or more locations, and people with scoped responsibilities. A club can operate without premises. A yard and venue can be the same physical operation; facilities are not duplicated by activity. Each business type attracts a subscription; exact same-type unit rules and location bands remain open. Do not force a venue subscription merely because a yard owns a school.
+`app.horselane.co.uk` is the single organisation portal. An organisation has one or more business activities (livery, riding club, venue), zero or more locations, and people with scoped responsibilities. A club can operate without premises. A yard and venue can be the same physical operation; facilities are not duplicated by activity. Each business type attracts a subscription; multiple same-type activity instances are approved (F45); their commercial charges and location bands remain open. Adding a location creates no activity/subscription automatically. Do not force a venue subscription merely because a yard owns a school.
 
 ## 2. Proposed records and validation
 | Record | Essential information and rules |
@@ -47,10 +49,20 @@ Location or activity closure must identify future reservations, resident horses,
 - OM-08: a person with two unrelated organisations sees only selected tenant data, with server-side enforcement.
 
 ## 8. Review gates
-Activity instance/subscription cardinality, mandatory organisation fields, transfer/recovery workflow, custom role capabilities, exact archive and cessation policies. No payroll/HR suite, franchise model or corporate hierarchy beyond the agreed organisation model initially.
+Multiple same-type activity cardinality and minimal M2 fields/capabilities are approved (F45/§10). Commercial subscription counting, ownership transfer/recovery, custom roles, advanced delegation and exact archive/cessation policies remain deferred/open. No payroll/HR suite, franchise model or corporate hierarchy beyond the agreed organisation model initially.
 
 ## 9. Confirmed M0 foundation and commercial boundary
 
 Explicit shared-schema tenancy, tenant-scoped repositories and appropriate composite foreign keys are approved. Contacts remain tenant-local with explicit authorised canonical links; job titles and subscriptions are not authority. Relevant business schema/onboarding starts in M2, not M1.
 
-Subscriptions are required, but prices, thresholds, packages and discounts do not block M1. Same-type activity cardinality, shared-location counting and expiry/downgrade policy remain open. Organisation service providers control booking/entry cancellation/refund policies using the editable template in FACILITIES_AND_BOOKINGS.md; optional overrides and exact precedence remain a recommendation.
+Subscriptions are required, but prices, thresholds, packages and discounts do not block M1. Multiple same-type activity instances are approved; commercial charging/shared-location counting and expiry/downgrade policy remain open. Organisation service providers control booking/entry cancellation/refund policies using the editable template in FACILITIES_AND_BOOKINGS.md; optional overrides and exact precedence remain a recommendation.
+
+## 10. Approved M2 organisation slice — F42–F47
+
+Approved E04–E06 in M2_DECISIONS.md supersede earlier proposed/open authority and same-type-cardinality wording. A verified active account can create a draft organisation with its initial owner grant atomically; this is not proof of legal ownership. Registration and standalone personal access do not require organisation creation. Invitations are optional associations, not the registration gateway. Multiple instances of livery/club/venue activity types are allowed. Adding a location automatically creates **neither an activity nor a subscription**. Facilities belong once to a location; eligible activities may share that location/facility without duplication. Prices, same-type charging and shared-location counting are still unapproved.
+
+The owner approved the minimal versioned capability matrix and frozen assignment sets (M2 E04), owner-only staff delegation, organisation/location scopes, current-authority checks, immediate revocation and last-owner protection. No custom-role UI, co-owner creation, ownership transfer/recovery, advanced delegation or platform privileges in this slice. Contacts may remain unregistered; claims require the approved two-party consent/confirmation transaction. Location-only managers do not automatically get organisation-wide private contact access.
+
+Onboarding saves explicit drafts, allows a premises-free club with zero locations, and creates at most one initial location. Facility quantities expand retry-safely once with bounded inputs; adding a second site is an explicit operation preserving the first. M2 uses synthetic activity-scoped entitlements, separates draft setup from operational readiness and never fabricates paid activation/trials/publication. Commercial onboarding remains incomplete until terms/providers are approved. No automatic archive cascade or destructive ownership workaround.
+
+Extend OM-03 to assert that adding a site creates no activity/subscription. Extend OM-08 to cover one email-based account across organisations plus independent personal use without any organisation. Existing horse/booking portions of OM-04/05/07 remain later milestones, not M2 passes.

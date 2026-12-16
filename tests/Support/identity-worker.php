@@ -1,0 +1,32 @@
+<?php
+declare(strict_types=1);
+
+// Test-only independent PHP/PDO worker. Never loads app/dev/demo/root configuration.
+use HorseLane\Database\TestTarget;
+use HorseLane\Identity\{IdentityService, SyntheticDelivery};
+
+require dirname(__DIR__, 2) . '/vendor/autoload.php';
+try {
+    if (PHP_SAPI !== 'cli') { throw new RuntimeException(); }
+    $input = fgets(STDIN, 8193);
+    $data = json_decode(is_string($input) ? $input : '', true, 16, JSON_THROW_ON_ERROR);
+    if (!is_array($data) || !preg_match('/\Am2-identity-[a-f0-9]+@m2-fixture\.example\z/D', $data['email'] ?? '')
+        || !preg_match('/\A[a-f0-9]{64}\z/D', $data['rate_key'] ?? '') || !is_int($data['now'] ?? null)) {
+        throw new RuntimeException();
+    }
+    $path = getenv('HORSELANE_TEST_CONFIG');
+    if (!is_string($path) || $path === '') { $path = require dirname(__DIR__, 2) . '/config/test.local.php'; }
+    $pdo = TestTarget::load($path)->connect('test');
+    $fake = new class implements SyntheticDelivery {
+        public function send(string $purpose, #[\SensitiveParameter] string $email, #[\SensitiveParameter] string $code): void
+        { throw new RuntimeException('Worker cannot issue delivery.'); }
+    };
+    $identity = new IdentityService($pdo, $fake, hex2bin($data['rate_key']), static fn(): int => $data['now']);
+    fwrite(STDOUT, "READY\n"); fflush(STDOUT);
+    if (trim((string) fgets(STDIN, 16)) !== 'GO') { throw new RuntimeException(); }
+    $result = $identity->verifyRegistration($data['email'], $data['code'] ?? null, $data['flow'] ?? null, '127.0.0.1');
+    fwrite(STDOUT, json_encode(['accepted' => $result], JSON_THROW_ON_ERROR) . "\n");
+} catch (Throwable) {
+    fwrite(STDERR, "Synthetic identity worker failed.\n");
+    exit(1);
+}

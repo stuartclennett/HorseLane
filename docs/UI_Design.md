@@ -7,6 +7,8 @@
 
 This document defines the visual language and reusable interface conventions for HorseLane. It complements the master functional specification; it does not supersede business rules, permissions, security requirements or subscription decisions. Keep this filename unchanged and track revisions in GitHub.
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Design intent and decision status
 
 **Confirmed decisions**
@@ -373,3 +375,11 @@ The ZIP is ignored for case variants, including HorseLane-brand.zip/HorseLane-Br
 HorseLane platform branding is managed by shared components independently of fictional organisation display names/initials and public content. Preserve §6's limited organisation branding provision: later approved organisation logos/accessible accents can occupy their own scoped public-page context, while the HorseLane platform identity stays visible and platform controls/status meanings remain consistent. No organisation-branding settings, uploads, custom CSS, permissions or commercial workflows are implemented here.
 
 See M1_REVIEW.md §§15–16 for executed regression/browser observations, limitations and formal owner acceptance. The design-system reference at `https://app.horselane.test/index.php/design-system` (identity examples at `#brand`) is the **canonical visual reference for future development**. Reuse its components and approved identity; keep it development-only. Continue browser/accessibility checks as components and workflows change. Carried-forward checks remain outstanding, not passed. Merge/main publication requires successful automated checks and no unresolved conflicts; no hosted deployment or M2 authority follows from M1 acceptance.
+
+## 16. Approved M2 identity and optional organisation journeys — F42–F47
+
+Keep the accepted Country Estate components and canonical local design reference. Registration/sign-in uses a unique verified email, not username, and is available independently from age 16. Do not require an organisation invitation/selector/setup before personal access. Empty personal state should explain optional later horse management/organisation association accurately, with no fake horse CRUD or organisation subscription demand in M2. Full My Horse is standalone in its later milestone, including private/non-HorseLane locations; personal activation commercial details remain separate.
+
+The same account may open a separate my./app. session through reauthentication; clearly explain current-host versus everywhere logout and show the intended tenant/location on writes. Initial expiry is 60-minute idle/12-hour absolute. Keep admin functions denied and omit an admin signup path. Customer-link consent and issuer confirmation are distinct visible steps; shared contact email or name match cannot imply success. Location creation does not create an activity/subscription; permit multiple same-type activity instances and no-location clubs.
+
+Use private synthetic code delivery/fixed-page forms initially. Convenient email activation/recovery links are retained as future requirements subject to logging privacy verification. No token in URL/query/fragment or diagnostics meanwhile. Preserve exact Origin/CSRF/cookie/TLS validation and accessible error feedback. M2_DECISIONS.md §6 criteria are approved targets, not tested results; continue M1 screen-reader/keyboard/zoom/device gaps honestly.

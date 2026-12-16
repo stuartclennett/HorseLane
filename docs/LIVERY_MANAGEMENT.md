@@ -6,6 +6,8 @@
 
 **Decision references:** D03, D06, D07, D08, D15, D19 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Confirmed scope
 A yard manages resident horses, their owners/customers, location-specific packages, commercial arrangements and capacity. A horse has its own location independent of its owner; an owner may use multiple locations and organisations. Owner-owned horses can reside without commercial livery. Customers may never register; approved linking makes subsequent personal activation straightforward. Packages are customisable: DIY, Part and Full are suggested names only, with no fixed inclusions. Weekly/monthly billing. Public advertising and guest enquiries; some facilities internal only.
 
@@ -56,3 +58,7 @@ Approve agreement/notice/acceptance and waitlist workflow, physical/grazing reso
 **Confirmed (15 December 2026, owner response §5):** Support multiple owners and loan arrangements without duplicating a horse solely because it has multiple owners/keepers. Record effective dates, historical arrangements, agreement documents and descriptive work/cost responsibilities. No mandatory chore rotation, automated daily allocation calendar or automatic cost split is implied. Explicit access grants are required; sharing or loan status does not expose private financial/personal records. Authority to amend, transfer or terminate arrangements, joint approval and disputes remain open (D03/F19).
 
 Responsible payer, operational keeper, horse ownership and residency remain distinct. No loan/co-ownership daily rota or automatic cost allocation is required. Admission/capacity and package terms remain D06/D07 decisions; LV-10 depends on approval of completed-service charging.
+
+## 10. Standalone personal and later livery association — F44/F45
+
+A horse owner can register and use personal My Horse without any livery/organisation affiliation, recording private or non-HorseLane yard locations without organisation accounts/subscriptions. Later joining a registered yard is an optional authorised relationship: preserve existing horse identity, personal location/history and lawful customer history on joining/leaving. An owner-entered private yard location does not prove tenancy, capacity, billable residency or staff access. Actual residency/package/horse-authority work stays in later milestones, not M2 identity. Adding an organisation location creates no new activity/subscription automatically; facilities stay location-owned.

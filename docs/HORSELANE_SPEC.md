@@ -6,6 +6,8 @@
 **Audience:** Product owner, developers and Codex.  
 **Primary domain:** `horselane.co.uk`
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Purpose and interpretation
 
 HorseLane is an online equestrian management platform for livery yards, riding clubs, competition venues and individual horse owners. It supports businesses and individuals independently, with optional integration when both parties use HorseLane.
@@ -19,7 +21,7 @@ This specification is the starting point for design and incremental development,
 - **Open:** A decision that needs further product or technical design.
 - **Deferred:** Intentionally outside the initial scope, but potentially relevant to future development.
 
-Unless otherwise marked, the numbered product requirements in sections 2–13 are the confirmed functional baseline. The confirmed M0 foundation direction and policies in M0_RESPONSE.md supersede earlier proposal status where explicitly identified below and in DECISIONS.md. Remaining conceptual fields, detailed mechanisms and future milestones are proposed unless confirmed. The owner subsequently accepted M0-A and explicitly authorised local M1; M2 and hosted deployment are not authorised. Examples are illustrative and do not prescribe prices, UI layouts or real business policies.
+Unless otherwise marked, the numbered product requirements in sections 2–13 are the confirmed functional baseline. The confirmed M0 foundation direction and policies in M0_RESPONSE.md supersede earlier proposal status where explicitly identified below and in DECISIONS.md. Remaining conceptual fields, detailed mechanisms and future milestones are proposed unless confirmed. The owner accepted M0-A/M1 and subsequently authorised local M2 under F42–F47, subject to schema/security prerequisites and separate system-change approvals. Hosted deployment remains unauthorised. Examples are illustrative and do not prescribe prices, UI layouts or real business policies.
 
 ### 1.2 Product objectives
 
@@ -528,7 +530,7 @@ The following scenarios express observable product behaviour. They are starting 
 This is a proposed roadmap, not an agreed MVP or instruction to build the entire platform in a single run.
 
 1. **Architecture and identity design:** validate shared-host capabilities, verify selected PHP/MariaDB runtimes within the confirmed no-mandatory-full-framework foundation, and design tenancy, authentication, record authority, environments and access model. Produce reviewed architecture and schema decisions before coding.
-2. **Platform foundation:** follow DEVELOPMENT_ROADMAP.md: M1 is the explicitly authorised local/test shell, reference page, migration infrastructure and isolated fixtures only; see M1_REVIEW.md for actual results. M2 adds approved identity/organisation schema, onboarding, entitlements, locations, facilities, contacts and roles only after separate explicit authorisation. M0-B hosted readiness remains mandatory before any hosted deployment.
+2. **Platform foundation:** follow DEVELOPMENT_ROADMAP.md: M1 is the explicitly authorised local/test shell, reference page, migration infrastructure and isolated fixtures only; see M1_REVIEW.md for actual results. F47 authorises local M2 approved identity/organisation schema and workflows subject to documented schema/security prerequisites; horse functionality remains later scope. M0-B hosted readiness remains mandatory before any hosted deployment.
 3. **Personal identity and livery foundation:** customer activation, horse relationships/residency, livery packages and capacity, location-scoped operations and historical access.
 4. **Operational bookkeeping:** catalogue, recurring/ad hoc charges, invoices, manual cash/bank payments, expenses and exports.
 5. **Public organisation pages and facility bookings:** guest flow, organisation-wide visitor approval/ban, reservation conflict handling and public publishing.
@@ -544,8 +546,8 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 |---|---|---|
 | D01 | PHP/MariaDB implementation and deployment | MariaDB 11.8, modular monolith, Composer/PDO, no mandatory full framework initially confirmed; Freethought/Plesk and PHP 8.5.13 availability reported; runtime/deployment/recovery verification outstanding |
 | D02 | Transactional public website hostname and publishing URL | `book.` proposed; public feature confirmed |
-| D03 | Identity, contacts, horse authority and claim/merge | Tenant-local links, multiple owners/loans and independent account age 16 confirmed; under-16 guardian participation supported; verification, transfers/disputes and transition workflows open |
-| D04 | Subscription pricing, activity granularity and location tiers | Each business type chargeable; same-type multiple units and thresholds open |
+| D03 | Identity, contacts, horse authority and claim/merge | M2 email/account/session/two-party contact claims/minimal grants approved F42–F47; guardian/horse authority, disputes/merges/ownership transfer/recovery remain gated |
+| D04 | Subscription pricing, activity granularity and location tiers | Multiple same-type activity instances and synthetic M2 entitlement model approved F45–F46; no automatic activity/subscription on location creation; prices/counting/commercial lifecycle still open |
 | D05 | Detailed standard vs full personal portal functionality | Activation confirmed; feature and pricing boundaries open |
 | D06 | Livery agreement, residency and capacity workflows | Grass livery, stable/grazing constraints, approval, waitlists, notices |
 | D07 | Package allowances and pricing history | Effective dates, overrides, supply policy, service fulfilment |
@@ -559,7 +561,7 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 | D15 | Staff and yard operations | Rotas, tasks, care instructions, services, maintenance and grazing |
 | D16 | Takeout, closure, retention and privacy | Export format, verification, closure timing, lawful retention, controller duties |
 | D17 | UI, accessibility and branding | Owner approved HorseLane branding integration/visual design and accepted M1 on 16 Dec 2026; development-only design-system reference is canonical. Agreed outstanding browser/accessibility tests carry forward; final product workflows/customisation policies remain open |
-| D18 | MVP/release plan and test strategy | M0-A and M1 formally accepted; M1 branding/docs publication and main merge authorised only with passing automated checks/no unresolved conflicts. M1_REVIEW.md records actual evidence and carried-forward requirements; pilot unselected; M2 needs separate authorisation and M0-B remains mandatory before hosted deployment |
+| D18 | MVP/release plan and test strategy | M0-A and M1 formally accepted; M1 branding/docs publication and main merge authorised only with passing automated checks/no unresolved conflicts. M1_REVIEW.md records actual evidence and carried-forward requirements; pilot unselected; local M2 is authorised F47 with schema/security prerequisites; M0-B remains mandatory before hosted deployment |
 | D19 | Public directory, membership applications and guest management details | Public bookings and entries confirmed; broader features provisional |
 | D20 | Historical access when an organisation ceases trading or leaves HorseLane | Preserve authorised personal history subject to retention; exact operational/commercial process open |
 
@@ -587,4 +589,18 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 
 **End of HorseLane Specification v1.1.**
 
-This baseline captures the agreed product direction as of 15 December 2026. Module drafts exist; M0_RESPONSE.md confirms foundation direction and specified policies. M0-A was verified and owner-accepted; local M1 was explicitly authorised, with results in M1_REVIEW.md. M0-B, remaining module decisions and pilot scope stay open. M2 and hosted deployment require further authorisation.
+This baseline captures the agreed product direction as of 15 December 2026. Module drafts exist; M0_RESPONSE.md confirms foundation direction and specified policies. M0-A was verified and owner-accepted; local M1 was explicitly authorised, with results in M1_REVIEW.md. M0-B, remaining module decisions and pilot scope stay open. Local M2 is now authorised under F47; hosted deployment remains unauthorised and gated on M0-B.
+
+## 20. Current approved M2 baseline — 16 December 2026
+
+DECISIONS.md F42–F47 and M2_DECISIONS.md §10 supersede earlier open/proposed statuses for this subset. Local M2 implementation is authorised subject to documented schema review/security prerequisites; M0-B remains mandatory before any hosted deployment. No real customer data, live mail/payment, system changes, direct main merge/push or later milestone is authorised. F48 authorises routine branch publication and reviewed local dev/test migrations.
+
+One person has one immutable account identity and unique verified email login. Independent registration from age 16 requires no invitation, organisation affiliation or commercial entitlement. my./app./future privileged admin use separately secure host sessions for the same identity; no duplicate role-based accounts. Initial personal/organisation sessions expire after 60 minutes inactivity or 12 hours absolute; approved E02 controls otherwise apply. Shared email remains allowed on tenant contacts, with no automatic canonical linking; two-party claims/confirmation is approved.
+
+Full My Horse can be used entirely standalone. Personal horse locations may be privately/independently recorded, including non-HorseLane livery yards, without creating an organisation account/subscription. Later authorised yard association and subsequent departure preserve existing horse identity and authorised history. No organisation relationship is required for identity or future personal horse records. Horse-management implementation remains its later milestone; optional personal activation commercial details are not settled by this clarification.
+
+An organisation may operate multiple instances of the same activity type. A new location does not automatically create an activity or subscription. Facilities belong to a location and may be used by multiple eligible activities. The approved M2 owner/capability/delegation model is in E04–E05; co-ownership, transfers and advanced delegation remain deferred. M2 entitlements/transport are synthetic; admin functions remain denied. Convenient activation/recovery email links are required later after the logging privacy gate; initial private code transport is not their cancellation.
+
+D03 is resolved for the approved account/session/contact-claim/limited tenant-grant subset only; guardian/horse authority, disputes/merges/ownership recovery remain gated. D04 same-type activity cardinality and minimal synthetic entitlement semantics are resolved; commercial prices/counting/lifecycle/funds flow stay open. D16/D20 historical/privacy protections remain binding; production retention/closure/cessation policies are not inferred from M2 approval.
+
+**Standing workflow (F48):** Within approved local M2, routine repository/code/docs/tests/tool use, reviewed dev/test migrations and designated synthetic fixtures, defect correction, milestone branch commits/pushes to existing origin and GitHub Actions run/repair are authorised without renewed owner confirmation. See AGENTS.md standing authorisation. Human approval remains mandatory for material product/architecture changes, new milestones, main merge/direct push, system/service/hosts/PKI/permissions/database-account changes, non-disposable destructive/genuine-data operations, unrelated projects, paid/substantial dependencies and hosting/live data/real mail/financial transactions. Tool approval is not owner approval. Consolidate restricted changes; retain tests/security/recovery and historical evidence. No Codex permission change.
