@@ -32,10 +32,49 @@ final class AccountViewTest extends TestCase
         $html=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>2,'data'=>$data]);
         self::assertStringContainsString('Oakbrook fictional',$html);
         self::assertStringContainsString('North &lt;yard&gt;',$html);
-        self::assertStringContainsString('Register horse',$html);
+        self::assertStringContainsString('Add horse',$html);
         self::assertStringNotContainsString('name="customer_name"',$html);
         $html=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>99,'data'=>$data]);
         self::assertStringContainsString('unavailable in your current scope',$html);
+    }
+    public function testHorseCardsFilterCurrentPackagesWithoutDroppingUnadmittedHorses():void
+    {
+        $records=['horses'=>[['id'=>7,'name'=>'Resident <horse>','location_id'=>2,'contact_id'=>5,'customer'=>'Customer <name>'],['id'=>8,'name'=>'Unadmitted horse','location_id'=>3,'contact_id'=>6,'customer'=>'Scoped customer name']],
+            'packages'=>[['id'=>9,'location_id'=>2,'name'=>'New package name']],
+            'residencies'=>[['id'=>10,'horse_id'=>7,'location_id'=>2,'package_id'=>9,'package_name'=>'Agreed zero-cost package','ends_at'=>null]],
+            'contacts'=>[['id'=>5,'name'=>'Customer <name>']], 'locations'=>[['id'=>2,'name'=>'North'],['id'=>3,'name'=>'South']],'links'=>[],'can_link'=>true];
+        $data=['tenant'=>['organisation'=>['id'=>1,'name'=>'Fictional yard']],'livery'=>$records,'organisations'=>[]];
+        $all=$this->page('livery',['surface'=>'app','screen'=>'horses','data'=>$data]);
+        self::assertSame(2,substr_count($all,'aria-label="No horse photograph available"'));
+        self::assertStringContainsString('Unadmitted horse',$all);
+        self::assertStringContainsString('Resident &lt;horse&gt;',$all);
+        self::assertStringContainsString('Agreed zero-cost package',$all);
+        self::assertStringContainsString('view=customer&amp;id=5',$all);
+        self::assertStringNotContainsString('view=customer&amp;id=6',$all);
+        self::assertStringNotContainsString('method="post"',$all);
+        $filtered=$this->page('livery',['surface'=>'app','screen'=>'horses','packageFilter'=>9,'data'=>$data]);
+        self::assertStringContainsString('Resident &lt;horse&gt;',$filtered);
+        self::assertStringNotContainsString('Unadmitted horse',$filtered);
+        $site=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>3,'packageFilter'=>9,'data'=>$data]);
+        self::assertStringContainsString('No horses match these filters',$site);
+        $foreign=$this->page('livery',['surface'=>'app','screen'=>'horses','packageFilter'=>99,'data'=>$data]);
+        self::assertStringContainsString('package is unavailable in your current scope',$foreign);
+        self::assertStringNotContainsString('Resident &lt;horse&gt;',$foreign);
+    }
+    public function testRelationshipCollectionsNavigateToDedicatedActions():void
+    {
+        $horse=['id'=>7,'name'=>'Willow','arrangements'=>[['id'=>11,'party_name'=>'Fictional borrower','kind'=>'loan','state'=>'accepted','starts_on'=>'2026-12-01','ends_on'=>null,'responsibilities'=>'Basic profile']]];
+        $records=['horses'=>[$horse],'shared'=>[],'received'=>[],'locations'=>[]];
+        $list=$this->page('horses',['screen'=>'sharing','entity'=>7,'data'=>['horses'=>$records]]);
+        self::assertStringContainsString('view=arrangement&amp;id=11',$list);
+        self::assertStringNotContainsString('method="post"',$list);
+        $end=$this->page('horses',['screen'=>'arrangement-end','entity'=>11,'data'=>['horses'=>$records]]);
+        self::assertStringContainsString('End this grant',$end);
+        self::assertStringContainsString('>Cancel</a>',$end);
+        self::assertStringContainsString('view=arrangement&amp;id=11',$end);
+        $missing=$this->page('horses',['screen'=>'arrangement-end','entity'=>12,'data'=>['horses'=>$records]]);
+        self::assertStringContainsString('arrangement is unavailable',$missing);
+        self::assertStringNotContainsString('Fictional borrower',$missing);
     }
     private function page(string $page,array $changes=[]):string
     {

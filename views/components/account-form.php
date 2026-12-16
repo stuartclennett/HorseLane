@@ -20,5 +20,5 @@
 <div class="form-text" id="<?= H::escape($id) ?>-help"><?= H::escape($field['help']??($required?'Required.':'Optional.')) ?></div>
 <?php if($invalid): ?><div class="invalid-feedback d-block" id="<?= H::escape($id) ?>-error"><?= H::escape($invalid) ?></div><?php endif; ?>
 </div>
-<?php endforeach; ?><button class="btn btn-primary" type="submit"><?= H::escape($button??'Save') ?></button>
+<?php endforeach; ?><div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit"><?= H::escape($button??'Save') ?></button><?php if(($cancelHref??null)!==null): ?><a class="btn btn-outline-secondary" href="<?= H::escape($cancelHref) ?>">Cancel</a><?php endif; ?></div>
 </fieldset></form>

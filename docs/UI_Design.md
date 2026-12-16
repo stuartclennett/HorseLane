@@ -393,3 +393,29 @@ Local/test account and organisation journeys use the accepted topbar, compact br
 Separate browsing, read-only detail and editing tasks. Personal navigation groups horses, independent locations, shared profiles and invitations. Organisation operations group overview, horses, packages, admissions/history, customers and associations. Record details provide a primary edit/management link; placements, transfers and departures use focused forms/confirmation views. Keep context visible: organisation, authorised location/filter, selected horse and responsible customer. Empty lists explain a useful next action. Customer records remain optional-account tenant records; horse linkage does not expose private data.
 
 Reuse Country Estate panels, Bootstrap tables/cards/nav/offcanvas and labelled forms. View/record/location parameters contain no secrets and never grant authority: datasets and writes remain server scoped. Form errors retain the selected task; codes/passwords are never echoed. Fixed-page invitation review remains separate from explicit consent/confirmation. A protected offline synthetic UAT desk replaces repeated manual console-code retrieval, without a website mailbox. This revision awaits owner usability review; it does not certify the outstanding keyboard, viewport, screen-reader or browser matrix. The development design-system page remains the canonical visual reference.
+
+## Permanent UI standards — owner-confirmed, M3 onwards
+
+These standards apply during the current M3 refinement and every subsequent milestone. Implement them incrementally with functionality; fundamental usability must not wait for a final redesign. They supersede conflicting earlier presentation examples, without expanding milestone functionality.
+
+### Screen separation
+
+- Separate collection/list, record-detail and create/edit workflows. Never embed editing forms beneath, alongside or within collections. Tables/cards support browsing, selection and navigation, not inline editing.
+- Place collection-level Add actions near the collection heading. Dedicated create/edit views provide consistent Save, Cancel and validation feedback. After saving, return to the appropriate detail or collection view.
+
+### Collection presentation
+
+- Personal and organisation horse collections use photo-based cards through one shared horse-card component, populated only with context-specific authorised fields. Use a consistent photograph placeholder when no photograph exists.
+- A livery yard can browse all horses in its permitted scope, with location and package filters. Do not exclude horses without a current package or non-paying residents from the unfiltered collection.
+- Horse photography remains a product requirement. Placeholder presentation does not implement photography delivery; do not add unapproved upload infrastructure prematurely.
+- Use tables for information-dense operational/financial records. Use cards where visual identification or summary information assists navigation.
+
+### Record relationships
+
+- Explicitly show relevant associated records in tables, cards and detail views. Link authorised related records using meaningful record names, rather than opaque IDs or generic link text.
+- Distinguish current from historical relationships. A historical label does not imply current access. Never fetch/expose inaccessible details merely to supply a relationship label; use the authorised historical snapshot or a neutral restricted/unavailable label, without a link.
+
+### Consistency and acceptance
+
+- Reuse shared list, card, detail and form components. Keep organisation/location context clear; preserve responsive layouts, accessibility and Country Estate branding.
+- Usability review is a standard milestone acceptance requirement. Record actual human observations separately from automated technical checks and carry forward unexecuted checks honestly.

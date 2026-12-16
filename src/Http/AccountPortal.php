@@ -22,11 +22,12 @@ final readonly class AccountPortal
         if(!in_array($request->method,['GET','HEAD','POST'],true)){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD, POST']);}
         $identity=$this->runtime->identity;$organisations=$this->runtime->organisations;$csrf=new Csrf();$error=null;$status=200;$fieldErrors=[];
         $postedAction=is_string($request->input['action']??null)?$request->input['action']:'';
-        $screens=['list','detail','new','edit','locations','location-new','placement','placement-end','sharing','share-new','shared','invitations','overview','horses','horse-new','horse','horse-edit','packages','package','package-new','package-edit','admissions','admit','residency','transfer','depart','customers','customer','customer-new','customer-edit','customer-invite','associations'];
+        $screens=['list','detail','new','edit','locations','location-new','placement','placement-end','sharing','share-new','arrangement','arrangement-end','shared','invitations','overview','horses','horse-new','horse','horse-edit','packages','package','package-new','package-edit','admissions','admit','residency','transfer','depart','customers','customer','customer-new','customer-edit','customer-invite','associations','association-new','association','association-confirm'];
         $screen=$request->method==='POST'?($request->input['_screen']??'') :($request->query['view']??'');
         $screen=is_string($screen)&&in_array($screen,$screens,true)?$screen:($page==='horses'?'list':'overview');
         $entity=filter_var(($request->method==='POST'?$request->input['_entity']??null:$request->query['id']??null),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);$entity=$entity===false?null:$entity;
         $siteFilter=filter_var(($request->method==='POST'?$request->input['_location']??null:$request->query['location']??null),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);$siteFilter=$siteFilter===false?null:$siteFilter;
+        $packageFilter=filter_var($request->query['package']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);$packageFilter=$packageFilter===false?null:$packageFilter;
         if(in_array($postedAction,['rename','rename-facility','confirm','revoke'],true)){
             $recordKey=['rename'=>'location_id','rename-facility'=>'facility_id','confirm'=>'invitation_id','revoke'=>'assignment_id'][$postedAction];
             $record=filter_var($request->input[$recordKey]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
@@ -43,7 +44,7 @@ final readonly class AccountPortal
         if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')]);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){
-            if($request->method==='GET'&&in_array($page,['horses','livery'],true)){$return=['view'=>$screen];if($entity!==null){$return['id']=$entity;}if($siteFilter!==null){$return['location']=$siteFilter;}$org=filter_var($request->query['organisation']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($org!==false){$return['organisation']=$org;}if(($request->query['kind']??'')==='link'){$return['kind']='link';}$session['after_login']=['page'=>$page,'query'=>$return];}
+            if($request->method==='GET'&&in_array($page,['horses','livery'],true)){$return=['view'=>$screen];if($entity!==null){$return['id']=$entity;}if($siteFilter!==null){$return['location']=$siteFilter;}if($packageFilter!==null){$return['package']=$packageFilter;}$org=filter_var($request->query['organisation']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($org!==false){$return['organisation']=$org;}if(($request->query['kind']??'')==='link'){$return['kind']='link';}$session['after_login']=['page'=>$page,'query'=>$return];}
             return new Response('',303,['Location'=>'/index.php/account/login']);
         }
         if($request->method==='POST'){
@@ -81,7 +82,7 @@ final readonly class AccountPortal
                             default:throw new InvalidArgumentException('Choose an available horse action.');
                         }
                         if($nextScreen===null){$nextScreen=match($op){'location-add'=>'locations','share','end-share'=>'sharing','accept-share'=>'shared','link-consent'=>'invitations',default=>'detail'};$nextEntity=isset($input['horse_id'])?$number('horse_id'):$entity;}
-                        if($op==='end-share'&&($input['_screen']??'')==='shared'){$nextScreen='shared';$nextEntity=null;}
+                        if($op==='end-share'&&(($input['_screen']??'')==='shared'||($input['_return_shared']??'')==='1')){$nextScreen='shared';$nextEntity=null;}
                         break;
                     case 'livery':
                         if($surface!=='app'){throw new DomainException('Use the organisation portal for livery.');}$horses=$this->runtime->horses;$org=$number('organisation_id');$op=$value('action');$destination='livery';
@@ -188,6 +189,6 @@ final readonly class AccountPortal
         $values=[];foreach(['name','email','timezone','type','quantity','location_id','activity_id','contact_id','organisation_id','role','breed','sex','birth_year','kind','party_name','starts_on','ends_on','price','capacity','frequency'] as $key){if(is_string($request->input[$key]??null)&&strlen($request->input[$key])<=512){$values[$key]=$request->input[$key];}}
         if($request->method!=='POST'){$values['email']=$page==='verify'?($session['verification_email']??''):($page==='login'?($session['login_email']??''):'');}
         $kind=$request->method==='POST'?($request->input['_kind']??'share'):($request->query['kind']??'share');$kind=$kind==='link'?'link':'share';
-        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'invitationKind'=>$kind,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
+        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'invitationKind'=>$kind,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
     }
 }

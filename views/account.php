@@ -8,14 +8,17 @@ $code=$text('Verification code',['autocomplete'=>'one-time-code','help'=>'Paste 
 $types=$text('Activity type',['type'=>'select','options'=>['livery'=>'Livery','club'=>'Riding club','venue'=>'Venue']]);
 $timezone=$text('Time zone',['value'=>'Europe/London']);
 $values=$values??[];
-$screen=$screen??($page==='horses'?'list':'overview');$entity=$entity??null;$siteFilter=$siteFilter??null;$invitationKind=$invitationKind??'share';
+$screen=$screen??($page==='horses'?'list':'overview');$entity=$entity??null;$siteFilter=$siteFilter??null;$packageFilter=$packageFilter??null;$invitationKind=$invitationKind??'share';
 $form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error,$values,$screen,$entity,$siteFilter,$invitationKind):void{
     if(in_array($target,['horses','livery'],true)){$hidden+=['_screen'=>$screen,'_kind'=>$invitationKind];if($entity!==null){$hidden+=['_entity'=>$entity];}if($siteFilter!==null){$hidden+=['_location'=>$siteFilter];}}
     $formId=$formId!==''?$formId:(in_array($target,['organisation','horses','livery'],true)?($hidden['action']??$target):$target);
     if(isset($hidden['operation'])){$hidden['operation']=hash('sha256',$hidden['operation'].'|'.$formId);}
     $active=$error!==null&&(!in_array($page,['organisation','horses','livery'],true)||$formId===$postedAction);
     if($active||($error===null&&in_array($page,['verify','login'],true))){foreach($fields as $key=>&$field){if(isset($values[$key])&&!in_array($field['type']??'text',['password','checkbox'],true)){$field['value']=$values[$key];}}unset($field);}
-    echo $this->render('components/account-form',compact('legend','target','fields','hidden','button','formId','csrf','fieldErrors','active'));
+    $cancelHref=null;
+    if($target==='horses'){$back=match($screen){'edit','placement','placement-end'=>'detail','share-new'=>'sharing','arrangement-end'=>'arrangement','location-new'=>'locations',default=>'list'};$cancelHref='/index.php/account/horses?'.http_build_query(array_filter(['view'=>$back,'id'=>in_array($back,['detail','sharing','arrangement'],true)?$entity:null],static fn($v)=>$v!==null));}
+    if($target==='livery'){$back=match($screen){'horse-edit','admit'=>'horse','package-edit'=>'package','customer-edit','customer-invite'=>'customer','transfer','depart'=>'residency','association-confirm'=>'association','association-new'=>'associations','horse-new'=>'horses','package-new'=>'packages','customer-new'=>'customers',default=>'overview'};$cancelHref='/index.php/account/livery?'.http_build_query(array_filter(['organisation'=>$hidden['organisation_id']??null,'view'=>$back,'id'=>in_array($back,['horse','package','customer','residency','association'],true)?$entity:null,'location'=>$siteFilter],static fn($v)=>$v!==null));}
+    echo $this->render('components/account-form',compact('legend','target','fields','hidden','button','formId','csrf','fieldErrors','active','cancelHref'));
 };
 ?>
 <?= $this->render('layouts/head',['title'=>$titles[$page]]) ?>
@@ -41,7 +44,7 @@ case 'horses':
     echo $this->render('horses',['records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'screen'=>$screen,'entity'=>$entity,'kind'=>$invitationKind,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
 case 'livery':
     if($surface!=='app'||!isset($data['livery'],$data['tenant'])){ ?><p>Choose an organisation first.</p><a href="/index.php/account/organisations">Open organisations</a><?php break; }
-    echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
+    echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
 case 'register': ?>
 <p>Your personal identity is independent of any yard or club. No organisation invitation or subscription is required to register. Personal horse management will follow in its own milestone.</p>
 <?php $form('Independent registration','register',['name'=>$text('Display name',['autocomplete'=>'name']),'email'=>$email,'password'=>$password,'age'=>$text('I am at least 16 and am registering my own account.',['type'=>'checkbox','help'=>'Younger participants use an authorised adult representation workflow when available.'])],[],'Request verification code');break;
