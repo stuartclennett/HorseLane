@@ -97,3 +97,11 @@ These prove the implemented backend subset only. M2-AC-01/02/08 have partial bac
 - Review new source/migration/tests plus modified documentation and pinned security provenance; stage only audited paths. Verify staged diff/whitespace and preserved byte hashes before committing. F48 authorises branch commit/push/CI only; main remains untouched. Actual publication/Actions evidence is appended after execution, never pre-claimed.
 
 The previous section's “repeat probes” work is now completed for the existing probes only. Whole-stack logging, browser auth, remaining tenant services and M2 acceptance remain open. No new milestone, real data/mail/payment, system change or hosting authorised.
+
+## 10. Published branch and executed CI evidence
+
+Under standing authority F48, commit **8da6eb496f7c97ef1275958baa0262189272960a** (“Record standing authority and implement standalone M2 identity core”) was pushed to **codex/m2-identity** after reviewing/auditing all 37 paths. Staged migration/denylist/licence blobs preserved exact reviewed bytes. No branch merge or direct main push occurred; local main and origin/main remain **fb826adaa07d07d9f4564ff5c9b84d0417e7d133**. The working tree was clean after publication.
+
+[Foundation checks run 49745750272](https://github.com/stuartclennett/HorseLane/actions/runs/49745750272) completed **successfully** on that exact commit. Both MariaDB **11.8.9** and **11.8.10** jobs passed every step, including **62 tests / 263 assertions**, **62-file lint**, asset consistency, locked dependency validation/platform/advisory checks, isolated test provisioning and credential/container cleanup. Totals verified against filtered actual run logs; no full service log/ephemeral credential output was copied into Git. This supplies real Linux/MariaDB patch evidence for R01, not Freethought/browser/whole-stack logging readiness.
+
+The subsequent evidence/documentation commit changes no application/schema/security configuration and is verified by its own branch CI before the checkpoint report; this record does not pre-claim a future run. Actual final-head run is supplied in the user checkpoint. Original M0/M1 reports remain unchanged. No Codex permission change, system-config approval, main merge/direct push, hosted deployment, real data/mail/payment or M2 acceptance is implied.
