@@ -53,6 +53,7 @@ final class IdentityTest extends DatabaseTestCase
         self::$pdo->prepare('DELETE FROM identity_audit_events WHERE id>?')->execute([$this->auditStart]);
         $ids = self::$pdo->query("SELECT id,person_id FROM accounts WHERE login_email_key LIKE 'm2-identity-%@m2-fixture.example'")->fetchAll();
         foreach ($ids as $row) {
+            self::$pdo->prepare('DELETE FROM account_challenges WHERE account_id=?')->execute([$row['id']]);
             self::$pdo->prepare('DELETE FROM authentication_sessions WHERE account_id=?')->execute([$row['id']]);
             self::$pdo->prepare('DELETE FROM identity_audit_events WHERE account_id=?')->execute([$row['id']]);
             self::$pdo->prepare('DELETE FROM accounts WHERE id=?')->execute([$row['id']]);
@@ -197,6 +198,42 @@ final class IdentityTest extends DatabaseTestCase
         self::assertNull($this->identity->accountForSession($my, 'my'));
     }
 
+    public function testRecoveryIsSingleUseRevokesAllSessionsAndDoesNotAutologin(): void
+    {
+        $my=$this->activate();$app=$this->identity->authenticate($this->email,self::PASSWORD,'app','127.0.0.1');
+        $this->identity->requestRecovery($this->email,'127.0.0.1');$messages=$this->delivery->messages;$code=$messages[array_key_last($messages)]['code'];
+        self::assertFalse($this->identity->resetPassword($this->email,str_repeat('0',64),'A new fictional password 2033.','127.0.0.1'));
+        self::assertTrue($this->identity->resetPassword($this->email,$code,'A new fictional password 2033.','127.0.0.1'));
+        self::assertFalse($this->identity->resetPassword($this->email,$code,'A new fictional password 2033.','127.0.0.1'));
+        self::assertNull($this->identity->accountForSession($my,'my'));self::assertNull($this->identity->accountForSession($app,'app'));
+        self::assertNull($this->identity->authenticate($this->email,self::PASSWORD,'my','127.0.0.1'));
+        self::assertIsString($this->identity->authenticate($this->email,'A new fictional password 2033.','my','127.0.0.1'));
+    }
+
+    public function testVerifiedEmailChangePreservesIdentityAndRevokesOldSessions(): void
+    {
+        $my=$this->activate();$before=$this->identity->accountForSession($my,'my');$new='m2-identity-'.bin2hex(random_bytes(6)).'@m2-fixture.example';
+        self::assertFalse($this->identity->requestEmailChange($my,'my',$new,'Wrong fictional password.','127.0.0.1'));
+        self::assertTrue($this->identity->requestEmailChange($my,'my',$new,self::PASSWORD,'127.0.0.1'));
+        $code=null;foreach($this->delivery->messages as $message){if($message['purpose']==='email-change'){$code=$message['code'];}}
+        self::assertNotNull($code);self::assertTrue($this->identity->confirmEmailChange($my,'my',$code,'127.0.0.1'));
+        self::assertNull($this->identity->accountForSession($my,'my'));self::assertNull($this->identity->authenticate($this->email,self::PASSWORD,'my','127.0.0.1'));
+        $reference=$this->identity->authenticate($new,self::PASSWORD,'my','127.0.0.1');self::assertIsString($reference);self::assertSame($before,$this->identity->accountForSession($reference,'my'));
+    }
+
+    public function testEmailChangeRequiresFreshProofAndRecoveryIsPurposeScopedAndExpires(): void
+    {
+        $my=$this->activate();$new='m2-identity-'.bin2hex(random_bytes(6)).'@m2-fixture.example';
+        self::assertTrue($this->identity->requestEmailChange($my,'my',$new,self::PASSWORD,'127.0.0.1'));
+        $code=null;foreach($this->delivery->messages as $message){if($message['purpose']==='email-change'){$code=$message['code'];}}
+        self::assertNotNull($code);$this->now+=301;
+        self::assertFalse($this->identity->confirmEmailChange($my,'my',$code,'127.0.0.1'));
+        self::assertFalse($this->identity->resetPassword($this->email,$code,'Another fictional password 2033.','127.0.0.1'));
+        self::assertTrue($this->identity->confirmEmailChange($my,'my',$code,'127.0.0.1',self::PASSWORD));
+        $this->identity->requestRecovery($new,'127.0.0.1');$messages=$this->delivery->messages;$recovery=$messages[array_key_last($messages)]['code'];$this->now+=1800;
+        self::assertFalse($this->identity->resetPassword($new,$recovery,'Another fictional password 2033.','127.0.0.1'));
+    }
+
     public function testAgeDeclarationAndAdminSurfaceFailClosed(): void
     {
         try {
@@ -264,5 +301,23 @@ final class IdentityTest extends DatabaseTestCase
                 proc_close($worker['process']);
             }
         }
+    }
+
+    public function testConcurrentVerifiedEmailChangesCannotTakeTheSameLogin(): void
+    {
+        $one=$this->activate();$firstEmail=$this->email;$this->email='m2-identity-'.bin2hex(random_bytes(6)).'@m2-fixture.example';$two=$this->activate();$candidate='m2-identity-'.bin2hex(random_bytes(6)).'@m2-fixture.example';
+        $commands=[];
+        foreach([[$one,$firstEmail],[$two,$this->email]] as [$reference,$email]){
+            self::assertTrue($this->identity->requestEmailChange($reference,'my',$candidate,self::PASSWORD,'127.0.0.1'));
+            $code=null;foreach($this->delivery->messages as $message){if($message['purpose']==='email-change'){$code=$message['code'];}}
+            $commands[]=['action'=>'email-confirm','email'=>$email,'reference'=>$reference,'code'=>$code,'now'=>$this->now,'rate_key'=>bin2hex($this->rateKey)];
+        }
+        $workers=[];$accepted=[];
+        try{
+            foreach($commands as $command){$pipes=[];$process=proc_open([PHP_BINARY,'-d','xdebug.mode=off','-d','xdebug.log=',dirname(__DIR__).'/Support/identity-worker.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes,dirname(__DIR__,2));self::assertIsResource($process);$workers[]=compact('pipes','process');stream_set_timeout($pipes[1],20);fwrite($pipes[0],json_encode($command,JSON_THROW_ON_ERROR)."\n");fflush($pipes[0]);}
+            foreach($workers as $worker){self::assertSame("READY\n",fgets($worker['pipes'][1]));}foreach($workers as $worker){fwrite($worker['pipes'][0],"GO\n");fflush($worker['pipes'][0]);}
+            foreach($workers as $worker){$result=json_decode((string)fgets($worker['pipes'][1]),true,8,JSON_THROW_ON_ERROR);$accepted[]=$result['accepted'];}sort($accepted);self::assertSame([false,true],$accepted);
+            $q=self::$pdo->prepare('SELECT COUNT(*) FROM accounts WHERE login_email_key=?');$q->execute([$candidate]);self::assertSame(1,(int)$q->fetchColumn());
+        }finally{foreach($workers as $worker){foreach($worker['pipes'] as $pipe){if(is_resource($pipe)){fclose($pipe);}}if(proc_get_status($worker['process'])['running']){proc_terminate($worker['process']);}proc_close($worker['process']);}}
     }
 }

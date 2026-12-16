@@ -1,7 +1,7 @@
 # HorseLane — M2 implementation evidence
 
 **Date:** 16 December 2026  
-**Status:** Local M2 in progress, **incomplete and not accepted**. §§1–6 preserve the initial checkpoint; §§7 onward record subsequent standing-authority work. No hosted deployment or later milestone.
+**Status:** Approved local M2 slice implemented and under review, **not owner-accepted**. §§11 onward contain current evidence and explicit outstanding acceptance checks; §§1–10 preserve earlier checkpoints. No main merge, hosted deployment or later milestone.
 
 ## 1. Authority and scope of this checkpoint
 
@@ -105,3 +105,115 @@ Under standing authority F48, commit **8da6eb496f7c97ef1275958baa0262189272960a*
 [Foundation checks run 49745750272](https://github.com/stuartclennett/HorseLane/actions/runs/49745750272) completed **successfully** on that exact commit. Both MariaDB **11.8.9** and **11.8.10** jobs passed every step, including **62 tests / 263 assertions**, **62-file lint**, asset consistency, locked dependency validation/platform/advisory checks, isolated test provisioning and credential/container cleanup. Totals verified against filtered actual run logs; no full service log/ephemeral credential output was copied into Git. This supplies real Linux/MariaDB patch evidence for R01, not Freethought/browser/whole-stack logging readiness.
 
 The subsequent evidence/documentation commit changes no application/schema/security configuration and is verified by its own branch CI before the checkpoint report; this record does not pre-claim a future run. Actual final-head run is supplied in the user checkpoint. Original M0/M1 reports remain unchanged. No Codex permission change, system-config approval, main merge/direct push, hosted deployment, real data/mail/payment or M2 acceptance is implied.
+
+## 11. Current implementation and revised logging authority — F49
+
+The approved M2 local slice is implemented on codex/m2-identity and submitted for review, **not owner-accepted**. §§1–10 are historical checkpoints; their absent-route/unapproved-logging/no-dev-schema descriptions are superseded by §§11 onward. No main merge/push, deployment, M3, real data/mail/payment, new framework/service or Codex permission change.
+
+### 11.1 Applied system scope and preserved diagnostics
+
+The owner approved A1/A2 and Apache-specific Xdebug startup amendments, and explicitly rejected omission of %M/global diagnostic suppression. Installed Apache **2.4.71** syntax-check of `ErrorLogFormat "[%t] [%l]"` fails with `main ErrorLogFormat must contain message format string '%M'`; active configuration remains Syntax OK. Apache's matching 2.4.71 core.c lines 4062–4064 confirms this requirement: https://github.com/apache/httpd/blob/2.4.71/server/core.c#L4062. The earlier A3/B2 recommendation was incorrect and was never applied.
+
+Only two configuration targets changed: private HorseLane vhost include and Apache PHP 8.5.13 phpForApache.ini. Five HTTP redirects and HTTP/HTTPS deny-default vhosts gained private safe access/error destinations. Five existing HTTPS safe access logs are unchanged. Apache xdebug.mode changed develop to off; five ineffective per-vhost overrides removed. HorseLane display_errors Off retained and display_startup_errors Off added. PHP log_errors On, native error paths, default error formatting, localhost/global/unrelated diagnostics preserved. No ErrorLogFormat override, listener/TLS/host/DB/account/permission change. CLI INI and global httpd.conf hashes unchanged; 32-path comparison found exactly these two intended changes. Full hashes/recovery are in M2_LOGGING_APPROVAL.md.
+
+Protected backup: `C:/Users/Stuart/AppData/Local/HorseLane/backups/m2-logging-20261216-091950`, containing originals, before/after hash manifests and restart result. Private root ACL remains owner/SYSTEM/Administrators only; no ACL or symlink replacement. Initial non-admin Restart-Service was denied; the already-authorised Apache-only restart succeeded through hidden elevated Windows service control. wampapache64 Running; MariaDB/MySQL services not restarted/reconfigured. Syntax passed before/after. Temporary loopback/exact-host HTTPS probes on my/app/admin/book verified PHP 8.5.13 apache2handler, display/startup errors disabled, log_errors=1, active Xdebug modes empty, no XDEBUG_MODE override, pdo_mysql/Argon2id available. Probes removed; final public PHP inventory contains only the four existing index.php front controllers. Marketing remains static/PHP-denied. No public diagnostics/mailbox remains.
+
+**Not complete redaction:** native warning/fatal/Apache diagnostics can retain raw messages/paths. Unit fatal worker deliberately proves the synthetic native diagnostic marker is retained privately but absent from structured events. Default malformed/pre-request/module/stderr/proxy/provider/error cases are not universally redacted or exhaustively tested. Historical logs are untouched. URL-secret workflows and real customer data remain blocked pending whole-scope privacy review; M0-B still mandatory before hosting.
+
+### 11.2 Structured request/error/audit logging
+
+ErrorReporter writes private daily JSONL with server-generated 32-hex request ID, time, fixed category and optional validated exception class. No input, URL, headers, body, exception message, file/line, arguments or password/code/session reference. Bootstrap uses generic warning exceptions, runtime zend.exception_ignore_args, generic unavailable responses and a reserved-memory fatal handler. Fatal output after headers/partial body cannot guarantee replacement of an already-sent response; no universal shutdown redaction claim. Structured sink failure has no raw-message fallback. Native logging is not disabled.
+
+Existing structured request logger records a fixed account route, status and timing, not request path/query/input. Identity and organisation audits store fixed event/outcome and authorised internal IDs/time only, transactionally with state changes. Final issuer confirmation is labelled `invitation.confirm.known` to record owner attestation through an existing relationship; no free-text proof/customer message is logged. Organisation/link audit/history is not subject to the synthetic identity TTL sweeper.
+
+## 12. Identity, tenant and minimal UI implementation
+
+- Independent age-16+ registration, private email code plus password-setting-browser flow binding, verified unique email/immutable account/person; no tenant/invitation/horse/entitlement prerequisite. Unverified request cannot overwrite existing credentials. Contact shared email/name never auto-links.
+- Login with approved Argon2id/local common-password policy, generic credential errors, source/subject/global throttling. Separate my/app native host-only secure sessions contain opaque hash-backed references; rotate native ID and CSRF on login/logout/credential changes. 60-minute idle/12-hour absolute/current status/auth-version checks; current-host versus global logout explicit. Admin/book reject ordinary identity routes.
+- Scoped recovery and new-address verification challenges, attempt/expiry limits, current password/recent-auth checks, atomic email collision recheck, same immutable identity and all-session/challenge revocation. Reset does not auto-login. Old-address notices use fake private transport only. Consumed/revoked secret hashes cleared where not needed; no raw code in MariaDB/audit/URL.
+- Draft organisation creation/first activity/owner grant atomic and retry-safe. Same-type activities allowed; no-location club supported. Explicit location creation changes no activity/subscription. Facilities are individual location-owned records; activity association reuses locations/facilities. Version checks reject stale rename. No commercial charge/publication/calendar/horse records.
+- Version-1 owner/reader/location-manager capability snapshots, server-side current scope checks, explicit tenant IDs on writes including old tabs. Tenant list/projections filter authorised rows; contacts/staff/invitation internals are not exposed to site-scoped users. No role-label-only authorisation or wildcard future capabilities.
+- Organisation invitation names one contact, recipient, optional role/site and issuer. Existing verified account gives explicit link and optional staff consent; no access until current authorised issuer confirmation. Expired/reissued/replayed/wrong-recipient/minor/conflicting claims fail closed. No automatic merge. Staff revocation/self-leave does not erase independent customer-link history. Owner removal/transfer/co-ownership and advanced delegation remain blocked/deferred.
+- Synthetic `activity.enable` entitlement requires current capability AND scope AND time-valid nonrevoked entitlement. Only explicit guarded local CLI fixture grant, never a web-minting path; no provider/commercial subscription bypass. Expired entitlement preserves draft reads/records.
+- Shared AccountPortal/forms use existing Country Estate components, exact Origin+CSRF, output escaping, labelled inputs, no password/code echo, per-form idempotency keys and record-specific error targets. Local/test loopback identity opt-in only; no production route enablement. Static marketing/canonical design-system and shared runtime assets unchanged.
+
+### 12.1 Transaction/race correction
+
+Independent workers reproduced MariaDB **1020** under existing snapshot isolation during simultaneous setup. Added at most three whole-transaction attempts for 1020/1205/1213, only before a synthetic delivery attempt; no server-isolation change, arbitrary driver retry, uncertain-commit replay or repeated nontransactional delivery. Sorted account locks precede session/tenant/children. Tenant-row locking serializes setup/claim/grant revocation; current authorisation and unique constraints are rechecked. A writer committed before revocation may finish; after revocation commits, further writes fail. This is the tested linearisation boundary, not cancellation of already completed actions. [MariaDB snapshot isolation reference](https://github.com/mariadb-corporation/mariadb-docs/blob/main/server/server-usage/storage-engines/innodb/innodb-system-variables.md).
+
+A delivery file can be orphaned if later DB work fails; no committed challenge means no usable authority. No durable outbox/SMTP/exactly-once promise added. Persistent private throttle key, .example-only protected delivery and bounded source/global limits are configured locally. Anonymous GET does not run retention. Explicit maintain-identity CLI removes bounded synthetic ephemeral rows/files only (README cadence/limits); no scheduled system task was introduced. Sustained-use backlog/capacity and genuine retention policy remain prerequisites.
+
+## 13. Schema application, isolation and recovery
+
+Reviewed 0003/0004 before execution; see M2_SCHEMA_REVIEW.md §7. 0001/0002 bytes/checksums unchanged. Before additive dev migration, read-only baseline contained only migration history; protected DDL/history snapshot at `C:/Users/Stuart/AppData/Local/HorseLane/backups/m2-dev-before-20261216-094010.json`. Applied 0002–0004 using existing hl_dev_migrate on 127.0.0.1:3307. Test uses only TestTarget canonical path/hl_test/horselane_test. No demo migration/reset, new account/privilege or server default change.
+
+Final separate metadata inspection: **24 tables in dev and test, all InnoDB**; all four migrations applied with matching checksums:
+
+| Version | SHA256 |
+|---|---|
+| 0001_create_migration_history | 8da16470702860bcbda6f2848b28e5bdd56211a29326f9ff8643e9c20501adf2 |
+| 0002_identity_foundation | be00813438d20c6f57067fe6fb6972f986ae83ea80ace3bf30137d361ffb4b80 |
+| 0003_account_challenges | b3583f322314f3ba36dddf06486e86982f9c939659d4384cfd3c2a7e142f03e4 |
+| 0004_organisation_foundation | 3128ca5145faf10891d0391e47a9e6b65558a36651d052a60fd38c334e25ab57 |
+
+Final dev/test accounts, organisations and registration requests **zero** after own fixture cleanup. Reference template/facility-type seeds remain intentionally. Private runtime application configuration backed up before opt-in; dev credentials retain existing DML-only purpose. Key/delivery storage outside Git/public roots under existing protected ACL. No credentials/keys/runtime data published.
+
+DDL can implicitly commit; no automatic destructive down/reset. Existing applying/failed status blocks rerun. Inspect partial objects/checksums with scoped migration credentials; use reviewed forward repair or separately approved restore, never edit applied migration hashes. Original baseline snapshot is not a full production DB/attachment restore rehearsal. Application rollback may disable identity/private opt-in while additive tables remain; reconcile native config hashes and use documented Apache-only recovery if system changes must be reversed. No automatic data destruction.
+
+### 13.1 HTTPS fixture isolation
+
+bin/verify-m2.php loads only guarded test configuration and refuses fixture POSTs unless each response identifies environment=test. A private helper snapshots exact application.php bytes/hash, selects guarded test credentials/private test key/delivery, and restores exact bytes in finally with concurrent-edit protection. Apache's locked session paths remain existing per-host native directories; fresh test cookies carry only test-DB identity references, and cleanup removes only recorded test IDs. This is database/configuration isolation, **not separate Apache processes/session folders**. Tests never obtain dev/demo/root credentials. Separate maintenance metadata/publication audit may read dev/scoped secrets without passing them to PHPUnit.
+
+Final restoration independently verified environment=local and no pending test state. No browser owner session reused. Test-owned synthetic rows/messages removed, raw diagnostics retained. Native UI used an isolated review window, then restored page zoom and closed only that window; the original owner browser window remained open.
+
+## 14. Executed verification — current local result
+
+| Command/check | Actual result |
+|---|---|
+| `php -d xdebug.mode=off -d xdebug.log= vendor/bin/phpunit` | **78 tests / 427 assertions**, exit 0; real MariaDB 11.8.10, unit + integration. Includes independent-process registration/setup/claim/revocation/last-owner tests, recovery purpose/expiry/recent proof, identity reuse, scoped entitlement, structured native-fatal distinction and bounded maintenance/private transport. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/lint.php` | **82 PHP files**, passed, exit 0. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/verify-http.php --ca=<existing public CA>` | **235 passed / zero failed**, certificate/hostname validation enabled. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/verify-access-logs.php --ca=<CA> --logs=<private runtime logs>` | **12 sinks × 4 checks = 48**, all true; five HTTPS, five HTTP redirect, two deny-default. Expected status/new record/allowlisted shape/no path-query-sensitive-header marker. Access sinks only; retained error messages deliberately not certified redacted. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/verify-m2.php --config=<canonical test JSON> --ca=<CA> --delivery=<private test delivery> --logs=<private runtime logs>` inside exact snapshot/finally restore | **107 named checks all true**, exit 0. Registration/verification/separate host login, tenant/site/setup/idempotency, two-party link, scope/CSRF/Origin/escaping, revocation, recovery/email change and same ID, private fixed-flow secrets absent from new observed diagnostic tails, structured route events. No raw log tails copied into Git. |
+| `composer validate --strict`, `composer check-platform-reqs`, `composer audit --locked` (process XDEBUG_MODE=off) | All exit 0; locked runtime requirements satisfied; no security advisories. No dependency/lock change. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/publish-assets.php --check` | Copies consistent; unchanged local branding/vendor/font assets and static marketing. |
+| Metadata/config restoration/public file inventory | 24 InnoDB tables per dev/test; all checksums applied; no account/org/request fixtures; local config restored/no pending test state; only four existing public front controllers. |
+| Browser/manual | Native Vivaldi registration form, labels/help, empty-submit 422/error alert+summary link, visible focused summary and readable 200% zoom observed. UIA focus reported window rather than accurate child: do not infer screen-reader focus/announcement from API. Exact viewport/offcanvas/full keyboard/device/assistive checks **not passed**. |
+
+Failures encountered and corrected: sandbox-only attempts could not access private helper/test config and correctly failed before DB work; rerun with authorised execution access passed. First race tests exposed real 1020, now fixed/retested. Initial new invitation test exceeded the deliberately shared subject issuance budget; advanced injected clock/re-authenticated rather than weakening runtime limits. Added email-race tests also prompted explicit safe handling of SQL duplicate-key races, and capability-only listing tests removed role-label-only visibility. Worker failure reporting now emits only fixed stage/class, no SQL/input. A no-op patch failed without editing. A non-existing optional config/workflow filename lookup failed; actual paths used. Initial ordinary Apache service restart denied, corrected through approved Apache-only elevated control. None is counted as a pass. There is no hidden claim of universal error-log privacy, broad multiuser web load capacity, native recovery fault injection or hosted checks.
+
+## 15. Acceptance assessment and outstanding requirements
+
+| Criterion | Evidence/disposition |
+|---|---|
+| M2-AC-01 Single identity | Automated domain/HTTPS evidence: standalone identity; same my/app ID, owner in own organisation plus optional staff/contact elsewhere, separate cookies and current/global revocation. No duplicate role accounts/admin authority. |
+| M2-AC-02 Authentication lifecycle | Implemented and automated lifecycle/expiry/rate/negative checks. No real mail, support recovery or production/admin MFA. Independent-process registration consumption tested; two competing verified-email changes produce one unique winning login. Two simultaneous Apache/PHP Argon2 logins also passed; broad load/capacity is unverified. Simultaneous challenge issuance remains additional verification, **not passed**. |
+| M2-AC-03 Controlled links | Automated consent-before-confirmation, shared email/no auto-link, wrong claimant/expired/reissued/replayed/minor/current-issuer denial and single confirmation race. Current-link pointer prevents service conflict. Full disputed identity/guardian adjudication deferred by decision; no unsafe fallback. |
+| M2-AC-04 Tenant/capabilities | Automated tenant/site/resource denial, current issuer and account/session checks, snapshot capability enforcement, existing-session revocation and write-versus-revoke race. No unused job/export/download endpoints invented. Anonymous GET and unsupported-method cases now cover all 13 account pages on both my/app; explicit grant-expiry and role-label-only read denial also pass. An exhaustive authenticated action/resource mutation matrix remains further coverage, **not passed by implication**. |
+| M2-AC-05 Minimal onboarding | Automated premises-free club, resumed draft reads, retry/race-safe individual facilities, duplicate-type activities, second site independent and shared association; no subscription charge/publication. |
+| M2-AC-06 Entitlements | Positive/negative permission+entitlement and exact expiry tested; draft retained. Synthetic CLI is local-only/scoped; no web mint. Explicit entitlement revocation was also tested and denied while retaining draft reads. |
+| M2-AC-07 Privilege/last owner | Ordinary admin denied, tampered owner invitation denied, concurrent owner-removal attempts rejected; no transfer/MFA/support bypass. |
+| M2-AC-08 DB/recovery | Applied immutable reviewed explicit-InnoDB migrations/constraints/test target guards, single-effect races and existing runner failure/checksum/recovery tests. Contact canonical authority is FK pointer, not email inference. Full production backup/attachment restore belongs to M0-B; no destructive recovery rehearsal claimed. |
+| M2-AC-09 Privacy/logging | Limited F49 package applied; 48 access-log checks and 107 fixed-flow HTTPS checks plus structured fatal/audit tests. **Partial only**: native raw diagnostics retained, whole-stack/malformed/provider leakage not cleared. URL secrets and genuine data remain blocked. |
+| M2-AC-10 UI/accessibility | Shared visual system and limited native/DOM evidence; **partial only**. Exact mobile/tablet widths, full keyboard/offcanvas focus, screen-reader announcements and wider browser/device coverage remain. No WCAG certification or owner M2 visual acceptance. |
+| M2-AC-11 Regression/CI | Local automated suite/lint/assets/dependencies/235 HTTPS pass. Final current-branch remote CI recorded after actual execution below. No hosted compatibility inferred. |
+| M2-AC-12 Scope/evidence | Active docs/register updated, migration/system recovery documented, synthetic only; original M0/M1 reports preserved. M2 owner acceptance remains open; no main/M3/hosting authority. |
+
+These are review results, not a claim every approved acceptance check is complete. Outstanding automated scenarios above are concrete follow-up requirements within authorised M2. Wider native/assistive verification requires supported browser/device/screen-reader execution and owner visual review where appropriate; no routine implementation approval is needed. Current build is suitable for local synthetic review only, with no real passwords/data/real-email workflows. Do not clear gates or start M3 based solely on CI.
+
+### 15.1 Local visual walkthrough
+
+1. Open https://my.horselane.test/index.php/account/register for independent synthetic signup; no tenant choice. Use .example email and fictional password only; retrieve code from protected runtime/dev/delivery artefact as owner. Verify in the same browser, then sign in.
+2. Personal home explains optional organisations and future horse management. Separate https://app.horselane.test/index.php/account/login uses the same verified email/account with a separate host session.
+3. https://app.horselane.test/index.php/account/organisations creates a draft club/yard/venue, optional locations and individual facilities. Drafts do not activate commercial operations. Contact invite/claim uses fixed code, explicit claimant consent and owner confirmation; no mail actually sent.
+4. Canonical visual reference remains https://app.horselane.test/index.php/design-system. Static marketing, admin and book representative M1 shells retain approved branding; actual ordinary admin/book identity access is denied.
+
+No fixture accounts remain after verification; no demonstration password or code is published here. Do not ask the owner to disable TLS/Origin/cookie/CSRF checks or expose the private mailbox for convenience.
+
+## 16. Final publication review
+
+The private file/secret audit inspected **42 candidate paths (22 modified, 20 new)**, zero actual scoped credential matches, no private/runtime/key/token findings, and all 11 pinned vendored asset hashes unchanged. This separate owner maintenance audit does not expose dev/demo credentials to tests. Original branding ZIP and local config pointers remain ignored; no private key, synthetic mailbox, runtime log/session/cache, dump, backup or unrelated project content included. M0_REVIEW/M1_REVIEW and Composer/public/assets tracked diffs remain empty; original M0 review SHA256 unchanged. Main/origin/main remain fb826adaa07d07d9f4564ff5c9b84d0417e7d133. Git whitespace check passed. No new dependency/framework/hosting step.
+
+Final expanded HTTPS run: **107 checks true**, including anonymous and DELETE-method checks on all 13 account pages per my/app, ordinary admin/book account denial and two simultaneous native-web Argon2 sign-ins. TLS/Origin/CSRF/session protections retained, test-only fixture target and exact private configuration restoration succeeded. This is two-request functionality evidence, not shared-host load/capacity certification. Guarded maintain-identity CLI also executed successfully against test only after its integration test. Latest complete PHPUnit **78/427** and **82-file lint** pass; no changed application behaviour is left on an older test total.
+
+Actual publication and exact-head GitHub Actions results follow only after execution. M2 remains submitted for review with the explicit acceptance gaps in §15; no formal acceptance, main merge, M3 or deployment implied.

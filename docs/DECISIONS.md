@@ -13,6 +13,10 @@
 
 Human approval is still required for material product/architecture changes, new milestones, merging/direct pushes to main, Windows/Wamp/Apache/MariaDB service/hosts/certificate/system-permission/database-account privilege changes, destructive non-disposable/genuine-data operations, unrelated projects, paid services/substantial dependencies, hosting/live data/real mail/actual financial transactions. Tool auto-approval is not that approval; do not modify Codex permission configuration. Consolidate related restricted actions in one exact scoped package and continue independent work. F48 does **not** approve M2_LOGGING_APPROVAL.md A/B. Historical reports/acceptance records are preserved; F47's earlier branch commit/push hold is superseded only for routine approved-milestone publication.
 
+## Revised logging approval and schema disposition — F49
+
+**Confirmed owner instruction:** M2 schema review satisfactory; continue incremental implementation/migrations/tests under F48 without routine approval. Approves logging A1/A2, protected backup/application/restart/verification; Apache-specific xdebug.mode off, removal of ineffective per-vhost overrides, HorseLane browser/startup display disabled. Preserve native protected PHP/Apache diagnostics during synthetic development; no global PHP logging suppression, global Apache error-message loss or unrelated-site diagnostic reduction. Main ErrorLogFormat requires %M; verify against installed build and correct invalid A3/B2 rather than apply them. Structured HorseLane error/audit and fixed-page synthetic code boundary tests required; no claim of complete log redaction. URL-secret/real-customer-data privacy gates retained, no main merge/hosting/M3. M2_LOGGING_APPROVAL.md records exact approved/applied scope, backups, hashes, installed syntax rejection and recovery.
+
 ## M2 owner disposition — 16 December 2026
 
 | ID | Status | Confirmed decision / remaining boundary | Affected documents |
@@ -114,3 +118,12 @@ EV-05 requires approved class-capacity/holds, distinct from informational facili
 3. **M1 local implementation review:** authorisation supplied (F31), design direction accepted (F32), implementation evidence/gaps in M1_REVIEW.md. Review the remaining browser/CI checks and milestone result. M2 requires explicit authorisation and its own dependent decisions; no inference from M1. Pricing/pilot/future detailed policies remain dependent-milestone gates.
 
 All planned module drafts exist; their existence does not approve unresolved policies or authorise M2. M0_ENVIRONMENT.md records readiness and M1_REVIEW.md records actual local implementation/tests and outstanding checks. No hosted readiness or remote CI pass is claimed without execution evidence.
+
+## M2 engineering implementation decisions — implementation choices, not new owner product decisions
+
+- Implemented reviewed physical increments 0003/0004; dev/test additive application uses existing scoped credentials. No automatic runtime migration/reset or demo change.
+- Persistent private 32-byte throttle key; local-only .example file delivery; scoped fixed-page POST codes; no mail provider/outbox/URL tokens. Native sessions carry only opaque references and registration flow state; secrets never appear in URLs.
+- Whole-transaction retry up to three attempts for MariaDB 1020/1205/1213 only before any synthetic delivery attempt. Reproduced snapshot conflict justified this portability correction; server isolation unchanged. Non-transactional delivery failure/uncertain commit is never automatically replayed. [MariaDB snapshot isolation documentation](https://github.com/mariadb-corporation/mariadb-docs/blob/main/server/server-usage/storage-engines/innodb/innodb-system-variables.md).
+- Minimal version-1 owner/reader/location-manager capability snapshots, tenant writer locking and request-bound explicit tenant IDs; no arbitrary role editor/co-owner/transfer/platform grant. Synthetic entitlement is CLI-only, scoped/expiring and never minted by a web action.
+- Bounded explicit CLI cleanup applies only to new synthetic ephemeral identity artefacts; no domain/native-log retention automation. Sustained-use cadence/backlog and genuine-data policy remain prerequisites.
+- Structured content-free application errors and ID-only database audit supplement retained native diagnostics. F49 does not clear URL-secret/real-data privacy gates. M2_REVIEW.md is authoritative for execution/remaining acceptance checks, not this register as evidence of tests passing.

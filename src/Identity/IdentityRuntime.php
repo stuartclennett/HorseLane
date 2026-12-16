@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+
+namespace HorseLane\Identity;
+
+use HorseLane\Core\Config;
+use HorseLane\Database\{Credentials,TestTarget};
+use HorseLane\Organisations\OrganisationService;
+use RuntimeException;
+
+final readonly class IdentityRuntime
+{
+    public function __construct(public IdentityService $identity, public OrganisationService $organisations) {}
+    public static function load(Config $config): self
+    {
+        $path=realpath($config->identityConfig??'');$root=(string)realpath(dirname(__DIR__,2));
+        if(!$config->identityEnabled||$path===false||str_starts_with(strtolower(str_replace('\\','/',$path)),strtolower(str_replace('\\','/',$root)).'/')){throw new RuntimeException('Private identity runtime unavailable.');}
+        $values=json_decode((string)file_get_contents($path),true,16,JSON_THROW_ON_ERROR);
+        $credential=$values['database_config']??'';
+        $credentials=$config->environment==='test'?TestTarget::load($credential):Credentials::fromFile($credential);
+        if($credentials->host!=='127.0.0.1'||$credentials->port!==3307||($config->environment==='local'&&$credentials->environment!=='dev')){throw new RuntimeException('Local identity target rejected.');}
+        $pdo=$credentials->connect($config->environment==='test'?'test':'runtime');
+        $private=realpath($config->privateRoot);
+        $keyFile=realpath($values['rate_key_file']??'');$delivery=realpath($values['delivery_directory']??'');
+        foreach([$keyFile,$delivery] as $child){if($private===false||$child===false||!str_starts_with(strtolower(str_replace('\\','/',$child)).'/',strtolower(str_replace('\\','/',$private)).'/')){throw new RuntimeException('Identity private boundary rejected.');}}
+        $key=file_get_contents($keyFile);if(!is_string($key)||strlen($key)!==32){throw new RuntimeException('Private identity key unavailable.');}
+        $transport=new FileSyntheticDelivery($delivery,$config->environment);
+        $identity=new IdentityService($pdo,$transport,$key);
+        return new self($identity,new OrganisationService($pdo,$identity,$transport));
+    }
+}

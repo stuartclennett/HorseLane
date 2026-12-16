@@ -19,12 +19,16 @@ try {
     $pdo = TestTarget::load($path)->connect('test');
     $fake = new class implements SyntheticDelivery {
         public function send(string $purpose, #[\SensitiveParameter] string $email, #[\SensitiveParameter] string $code): void
-        { throw new RuntimeException('Worker cannot issue delivery.'); }
+        { if($purpose!=='email-changed'||$code!==''){throw new RuntimeException('Worker cannot issue challenge delivery.');} }
     };
     $identity = new IdentityService($pdo, $fake, hex2bin($data['rate_key']), static fn(): int => $data['now']);
     fwrite(STDOUT, "READY\n"); fflush(STDOUT);
     if (trim((string) fgets(STDIN, 16)) !== 'GO') { throw new RuntimeException(); }
-    $result = $identity->verifyRegistration($data['email'], $data['code'] ?? null, $data['flow'] ?? null, '127.0.0.1');
+    $result = match($data['action']??'verify'){
+        'verify'=>$identity->verifyRegistration($data['email'], $data['code'] ?? null, $data['flow'] ?? null, '127.0.0.1'),
+        'email-confirm'=>$identity->confirmEmailChange($data['reference']??'','my',$data['code']??null,'127.0.0.1'),
+        default=>throw new RuntimeException(),
+    };
     fwrite(STDOUT, json_encode(['accepted' => $result], JSON_THROW_ON_ERROR) . "\n");
 } catch (Throwable) {
     fwrite(STDERR, "Synthetic identity worker failed.\n");

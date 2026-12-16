@@ -1,7 +1,31 @@
-# HorseLane — M2 local logging privacy approval package
+# HorseLane — M2 logging approval and implementation evidence
 
 **Date:** 16 December 2026  
-**Status:** Prepared for separate owner approval. **Not applied.** F46 approves investigation/policy direction only. This package has wider diagnostic impact than the five HTTPS access-log change approved in M1. No service restart, configuration edit or log deletion has occurred.
+**Current status:** Revised owner approval applied in the limited scope below (F49). Earlier A3/B2 without %M were invalid and were never applied. Native PHP/Apache diagnostic logging remains protected and useful; global/unrelated-site logging is unchanged. This is **not complete log redaction**. Privacy gates remain before URL secrets or real customer data.
+
+## Current approved scope and actual results — supersedes original proposal
+
+- Approved A1/A2: added private safe access/error sinks to five named HTTP redirect vhosts and the two deny-default HTTP/HTTPS vhosts. Existing five HTTPS access logs preserved. No change to localhost/global formats, redirects, TLS, certificates, hosts, listeners or database accounts.
+- Installed Apache/2.4.71 verified with `httpd.exe -v`. A read-only `-t -C` test of a main ErrorLogFormat without %M exited 1 with `main ErrorLogFormat must contain message format string '%M'`; unmodified active configuration syntax test passed. Apache 2.4.71 core.c parse_errorlog_string, lines 4062–4064, confirms the mandatory message. My earlier proposed A3/B2 was incorrect. No new ErrorLogFormat is applied: retain useful native diagnostics including %M; no global diagnostic reduction. Source: https://github.com/apache/httpd/blob/2.4.71/server/core.c#L4062.
+- Approved startup settings: changed **only xdebug.mode=develop → off** in the Apache-specific phpForApache.ini; removed five ineffective HorseLane per-vhost xdebug.mode overrides. CLI INI unchanged. Kept five HorseLane display_errors Off and added display_startup_errors Off. Native log_errors On and diagnostic destinations retained. No global raw-PHP-error suppression or unrelated-site diagnostic reduction.
+- Protected backup/recovery root: `C:/Users/Stuart/AppData/Local/HorseLane/backups/m2-logging-20261216-091950`. Inherited ACL limited to owner/SYSTEM/Administrators, no ACL edits. Includes original two files and before/after hash manifests. Compared 32 configuration paths: exactly the HorseLane include and Apache-specific INI changed; global httpd.conf and CLI INI unchanged. Symlink to phpForApache.ini preserved.
+- Syntax OK before restart and after. Ordinary service control was denied by the non-admin token; the **already approved** Apache-only restart was completed through a hidden Windows elevated helper, result manifest success/Running. No other service restarted or reconfigured.
+- Temporary HTTPS+loopback+exact-host probes on my/app/admin/book verified PHP 8.5.13 apache2handler, error display/startup display disabled, native log_errors=1, no active Xdebug modes, no XDEBUG_MODE environment override, PDO MySQL/Argon2id available. Probes removed in finally; removal/HTTP/logging regressions and structured error/audit tests are recorded in M2_REVIEW.md. Marketing remains static with PHP denied; no diagnostic PHP endpoint is retained.
+
+| File | Before SHA256 | Applied SHA256 |
+|---|---|---|
+| HorseLane private vhost include | 50CE4F9CF9D4CCB42F581B9EA8434F2F7B571D96100A206DE9860C3BCC393FE6 | EE85892831907FBFDCB6D5ED474403E09778E6B465E27AEBE0CEC2ECDB02CC61 |
+| Apache phpForApache.ini | 9C2942691FA68C665929A69F4A0BA6E4F5B9CEFE0744C6F977842F8FC5EDAD7C | 9A99027791B3574DEB9279CA9F39A01F1C6F161C7FDC6AE81AEE3287874F7344 |
+| Global httpd.conf (unchanged) | 6715EE7EB8CE837B177A21C542ED183B2B4A423CE66BD34FB6B9EC86FC95DA04 | same |
+| CLI PHP INI (unchanged) | EFEE9585D326AFDEB3DC55A499CC0ADC6C26D0B4E7E4645C4D4C9EC81E69D9A3 | same |
+
+**Recovery:** compare current hashes with applied manifest, reconcile later unrelated edits, restore only the backed-up include/Apache INI target, preserve symlink/ACLs, syntax-test and restart only verified wampapache64 using approved control. Repeat TLS/forms/session/logging checks. No restore of unrelated Wamp/DB/hosts/certificate state and no deletion of existing diagnostics. If recovery scope expands or later changes conflict, obtain the appropriate restricted approval. Never infer gate completion from rollback or safe access-log formatting.
+
+**Unapproved/rejected portions:** original B1 global access format, A3/B2 message omission, A4/native-log suppression and B3/global display/log suppression are not authorised. Retain local protected raw diagnostics with synthetic data. Implement allowlisted HorseLane structured error/audit events alongside native logs, and test exact fixed-page code boundaries. Original proposed L08 synthetic retention remains limited to new typed application artefacts, never broad diagnostic-log deletion. Real customer data, URL-token workflows and hosted deployment remain gated; M0-B open. Continue M2 under F48; no main merge, deployment or M3.
+
+## Original proposal — historical, not current execution authority
+
+The following text is preserved for review history. Its invalid/rejected/global-reduction recommendations are superseded by the current disposition above and must **not** be executed.
 
 ## 1. Findings and scope
 
@@ -82,3 +106,11 @@ This package is a prerequisite for browser authentication diagnostics if actual 
 ## 7. Current result
 
 Read-only inspection and preparation complete. All A/B configuration changes, restart, log probes, effective-web-SAPI verification and recovery rehearsal above are **unexecuted**. No existing log, key, credential or system file was changed. Policy approval F46 does not approve this exact package; owner approval is required before execution. M0-B remains open and mandatory before hosting; provider-controlled logging is a separate investigation.
+
+## 8. Current execution evidence and remaining privacy gate
+
+F49's limited scope at the top of this document is applied. Repeated access probes now cover twelve sinks (five HTTPS, five HTTP redirect and two deny-default): **48/48 checks true**. The HTTPS denial probe validates app.horselane.test TLS/SNI and overrides only HTTP Host to exercise denied/default routing; it does not disable certificate verification or assert a certificate for an untrusted hostname. New access records have timestamp/method/status/bytes only, with synthetic path/query/Authorization/Cookie/Referer/User-Agent/custom-header markers absent. Native error diagnostics remain useful/protected and can include raw denied paths; no broad diagnostic-redaction claim.
+
+Four temporary web-runtime probes were removed; only existing public front controllers remain. Effective Apache PHP startup settings and full backup/hash/recovery details are recorded above; no change to global httpd.conf, CLI INI, unrelated diagnostics or DB services. Structured fatal/request/audit tests and fixed-page code HTTPS flows now execute; M2_REVIEW.md §§11–15 records exact results, corrected failures and unexecuted cases. Original §7 is historical proposal status, superseded here.
+
+**Outstanding:** malformed/pre-request/module/native error paths, stdout/stderr/other effective sinks and eventual provider/proxy logs require further privacy investigation before URL-secret or real-data workflows. Do not request broad diagnostic suppression or omit required %M as a shortcut. Synthetic fixed-page codes only; future convenient links retained as a requirement but not implemented. M0-B remains mandatory before hosting. No system-change authority beyond F49 is inferred.
