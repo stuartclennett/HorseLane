@@ -12,15 +12,84 @@
 
 - PHP, MariaDB, Bootstrap, GitHub and initial shared hosting are fixed. Preserve migration to AWS/RDS for MariaDB without rewriting business logic. Do not introduce a new framework, mandatory service, production build tool or paid dependency without approval.
 - Work on the requested milestone only. For substantial work, state scope, dependencies, migration impact, security risks, acceptance tests and proposed assumptions first. Do not start the entire product at once.
-- Inspect existing code, schema and repository status before editing; preserve unrelated changes. Keep stable filenames; Git is the revision history. Do not create numbered copies of specifications or commit secrets, customer data, dumps or uploaded files.
-- Prefer small, coherent changes; reuse shared domain services and UI components. Follow existing conventions, or the approved architecture for new code. Document new configuration and dependencies. Never push, deploy, run destructive migrations, reset user changes or change live data without explicit permission.
+- Inspect repository status and only the code/schema relevant to the task before editing; preserve unrelated changes. Keep stable filenames; Git is the revision history. Do not create numbered copies of specifications or commit secrets, customer data, dumps or uploaded files.
+- Prefer small, coherent changes; reuse shared domain services and UI components. Follow existing conventions, or the approved architecture for new code. Document new configuration/dependencies. Use the standing authorisation below for routine milestone work; preserve unrelated owner changes and never expose secrets.
 - Add versioned migrations and appropriate tests for changed behaviour. Use real MariaDB for database integration and concurrency tests, not SQLite as a substitute. Every HorseLane table migration, including infrastructure tables, must explicitly specify ENGINE=InnoDB regardless of server defaults. Run the relevant checks and report exact commands, results and anything not run. Do not claim passing tests without execution.
+
+## Standing development authorisation
+
+Within an explicitly approved milestone, proceed autonomously without further owner confirmation for:
+
+- Reading/modifying repository files; implementing approved functionality; routine engineering decisions; documentation/test updates; defect investigation and correction.
+- Running PHP, Composer, Git and other established development tools; automated tests, browser checks, linters, dependency audits and regression suites.
+- Creating and executing **reviewed** versioned migrations against designated local development/test databases with the appropriate scoped credentials. Create/modify/clean up synthetic fixtures only in their designated disposable environments. Preserve test isolation, migration review/recovery, explicit InnoDB and existing security boundaries; never use test credentials against dev/demo or genuine data.
+- Creating milestone branches, making reviewed local commits, pushing those branches to the existing GitHub origin, and running/monitoring GitHub Actions and correcting failures. Verify intended files exclude secrets/private configuration/runtime artefacts before committing. This never authorises merging into or directly pushing main.
+
+Explicit **human owner approval remains mandatory** for:
+
+- Material changes to confirmed product requirements/architecture or starting any new milestone.
+- Merging into main or pushing directly to main.
+- Windows/WampServer/Apache/MariaDB service configuration, hosts files, certificates/trust, system permissions or database-account privilege changes.
+- Destructive operations affecting non-disposable databases or genuine user data; access to/modification of unrelated projects.
+- New paid services or substantial architectural dependencies; existing restrictions on unapproved frameworks/mandatory infrastructure remain.
+- Hosted deployment, live customer data, real email delivery or actual financial transactions.
+
+Automatic tool approval/sandbox escalation is **not owner approval** for a restricted action. Do not change Codex's own permission configuration. Consolidate related restricted changes into one concrete scoped proposal with impact, backup/recovery and verification, rather than ask for each command. Continue unaffected authorised work while approval is pending; no elapsed time or preselected answer counts as approval.
+
+Report concise meaningful checkpoints or genuine blockers; keep detailed commands/results/failures/manual limitations in the relevant milestone review. Preserve historical reports/acceptance records. Standing authority supersedes older routine commit/push/migration-confirmation holds in active workflow documents; it does not waive product decisions, testing, application security, system-change gates or hosted readiness.
+
+## Permanent working practices — efficient use of the usage allowance
+
+These instructions supplement all existing project requirements. Conserve the limited ChatGPT Plus allowance through focused work, without compromising code quality, security, reliability or required verification. Routine browser-check authority above does not authorise desktop control.
+
+### Computer use
+
+- Do not take control of the owner's desktop, mouse or keyboard unless explicitly requested by the owner.
+- Prefer command-line tools, scripts, HTTP requests and headless browser automation.
+- When manual visual verification is necessary, provide concise instructions and let the owner perform it. Retain the distinction between owner-reported and independently executed checks.
+- Do not repeatedly attempt unsuccessful browser automation; investigate a reasonable alternative or report the blocker.
+
+### Focused development
+
+- Work only on the current authorised milestone or task. Read only relevant documentation and source files; the authorities listed above identify applicable requirements, not a requirement to reread every specification for each small task.
+- Reuse established project patterns and infrastructure. Avoid unrelated exploration/refactoring, speculative improvements and premature optimisation.
+- Do not create additional work beyond the agreed specification without discussing it with the owner first. Routine engineering decisions within approved scope remain authorised.
+
+### Testing and verification
+
+- During development, run targeted tests appropriate to the changes. Avoid repeating the entire regression suite after individual minor changes.
+- Run the complete applicable verification suite at milestone completion, or earlier when the changes warrant it.
+- Do not repeat successful checks unless subsequent changes could invalidate their results. Do not reduce test coverage simply to conserve usage.
+- Preserve all security, data-isolation, accessibility and acceptance requirements. Report actual results and unexecuted checks accurately.
+
+### Documentation and session continuity
+
+- Keep documentation accurate, concise and proportionate; consolidate updates where practical.
+- Avoid repeatedly rewriting existing documentation or generating lengthy reports that duplicate recorded information. Preserve historical reports and acceptance records.
+- Maintain enough current project state in the repository for a new Codex session to resume without extensive investigation: current branch/milestone, implemented scope, relevant evidence, outstanding issues and next authorised work.
+
+### Handling problems
+
+- If an approach repeatedly fails, stop retrying it and investigate a reasonable alternative.
+- Avoid lengthy troubleshooting loops without meaningful progress. If still blocked, report the specific problem, recommended solution and any owner decision required.
+
+### Communication
+
+- Keep progress updates and completion summaries concise: changes, test results, outstanding issues and decisions required.
+- Do not reproduce lengthy command output unless relevant to a failure or requested by the owner. Keep necessary detailed evidence in the appropriate repository record without duplicating it.
+
+### Milestone management
+
+- Architecture, requirements and milestone planning remain separate from implementation. Codex primarily implements, technically reviews and verifies work against the agreed requirements.
+- Flag architectural concerns or specification inconsistencies before implementing affected functionality.
+- Never automatically start the next milestone; explicit owner authorisation is required. Preserve every existing safety, security, deployment and project-specific restriction.
 
 ## Product invariants
 
 - `my.` is the free personal portal plus optional full My Horse activation; `app.` is organisation management; `admin.` is internal HorseLane operations. Marketing is independently hosted. Public booking/entry must work for guests; `book.` is a proposed hostname.
-- A person is not a login, a role or a subscription. One account can participate in many organisations. Contact and horse records can exist without accounts. Linking or merging must be authorised; email/name similarity is not proof of identity or ownership.
-- Organisation activities (livery, club, venue), locations, facilities, people and commercial entitlements are distinct. Clubs may have no location. Manage facilities and horse residency per location. Horse residency is independent of billing. Keep historical relationships and authorised personal history after departure.
+- A person is not a login, a role or a subscription. One person has one immutable account identity using a unique verified email login; separate secure portal sessions never require duplicate accounts. Registration is available independently from age 16 without invitation or organisation. Organisation customer/staff/membership associations are optional. Tenant-local contacts can share email and exist without accounts; email/name similarity is not proof of identity or ownership.
+- Standalone My Horse supports private and non-HorseLane locations without an organisation account/subscription; later authorised yard association preserves horse identity/history. Horse management remains a later milestone. M2 identity must not require a tenant, horse, location, membership or commercial entitlement.
+- Organisation activities (livery, club, venue), locations, facilities, people and commercial entitlements are distinct. Multiple same-type activity instances are allowed. Adding a location creates no activity/subscription automatically. Clubs may have no location; facilities remain location-owned and reusable by activities. Horse residency is independent of billing. Preserve authorised historical relationships/data after departure.
 - Visitor approval and bans are organisation-wide. Ban prevents new public bookings and entries throughout that organisation, not elsewhere. Internal-only facilities stay restricted. One responsible booker reserves a facility for a period; max riders is informational, not individual slot inventory. Events may reserve multiple facilities, with a single negotiated hire charge; entry fees go to the organiser.
 - Livery packages, capacities, rates and supply policies are configurable. Weekly/monthly livery, annual/monthly club billing; retain historical prices. Cash and bank transfer are manual; online payments via external providers. Never collect card details. No full general ledger/accounting package.
 
@@ -44,9 +113,9 @@ Acceptance criteria are met; tenant and permission boundary tests cover negative
 - Confirmed foundation: modular monolith, Composer, PDO, server-rendered templates, vanilla JavaScript and Bootstrap 5.3; no mandatory full PHP framework initially. Shared-schema explicit tenancy and tenant-local canonical links are approved; detailed authority workflows remain gated.
 - Host-only secure sessions, separate privileged admin context and production admin MFA are required. Initial reauthentication is accepted; seamless SSO is deferred. MFA mechanism, enrolment and recovery remain open.
 - Private storage boundary, scheduled PHP CLI, versioned migrations, compatible PHPUnit, GitHub Actions CI, lint and dependency checks are approved. Add durable jobs/outbox only when workflows need them; do not promise exactly-once email delivery.
-- M0-A was explicitly accepted and local M1 implementation authorised by the owner on 15 December 2026, superseding the earlier implementation hold. The owner subsequently accepted the reference direction for the four fictional portal shells. M1 is local/test shell, design reference, migration infrastructure and isolated fixtures only; see docs/M1_REVIEW.md for actual results and gaps. M2 requires new explicit authorisation. No real customer data, real mail, live payments or hosted deployment in M1.
+- M0-A and M1 are owner-accepted; accepted M1 includes local/test shell, design reference, migration infrastructure and isolated fixtures. See docs/M1_REVIEW.md for historical evidence/gaps. Local M2 was subsequently authorised (F47) and now uses standing routine authority (F48); no real customer data/mail/payment or hosting is authorised.
 - PHP 8.5.13 is available on Freethought/Plesk according to the owner. The supplied PHP 8.3.37 export relates to another domain currently configured for that version; it does not establish HorseLane's selected web or CLI runtime. Verify each separately. Keep raw phpinfo evidence out of Git and public roots.
-- WampServer and Composer are installed on physical Windows, not the VM. Codex verified PHP 8.5.13 CLI/web, Composer and MariaDB 11.8.10/PDO on 127.0.0.1:3307. The approved dedicated accounts, schema isolation, loopback roots/hosts and trusted HTTPS/session checks pass M0-A; see docs/M0_ENVIRONMENT.md §8. M0-B remains open. Local M1 authorisation does not authorise hosted deployment or M2.
+- WampServer and Composer are installed on physical Windows, not the VM. Codex verified PHP 8.5.13 CLI/web, Composer and MariaDB 11.8.10/PDO on 127.0.0.1:3307. Dedicated accounts/schema isolation/loopback roots/hosts/trusted HTTPS/session capability pass M0-A; see docs/M0_ENVIRONMENT.md §8. Reverify affected runtime capabilities when needed. M0-B remains open; local authority never authorises hosting.
 - Multiple owners/loans and independent account age 16 are confirmed. Under-16 participants use parent/authorised-guardian representation; participation itself has no platform minimum age of 16. Private sharing, verification, transfers/disputes and transition policies remain gated.
 - VAT support is confirmed; rounding is delegated with exact calculation examples still to be defined. Provider-controlled cancellation/refund policies include an editable 48/24-hour template; see finance/booking specs. Stripe is preferred; Connect/funds flow is unapproved. Subscriptions are required, pricing remains open; scoring is deferred.
 
@@ -56,7 +125,17 @@ Acceptance criteria are met; tenant and permission boundary tests cover negative
 - See docs/M0_ENVIRONMENT.md for baseline and completed M0-A evidence; the coordinated local package was explicitly approved and applied. Obtain approval before database-account, global Apache, Windows hosts, certificate-trust, listener/service or other system-level changes. No approval is inferred from an unsubmitted option.
 - Use isolated horselane_dev, horselane_test and horselane_demo schemas and dedicated credentials. Tests receive only a test-scoped account and cannot modify dev/demo through that account; never supply root/dev/demo secrets to automated tests.
 - Local MariaDB 11.8.10 and hosted 11.8.9 remain within the approved 11.8 target; verify actual hosting compatibility in M0-B. Always select the verified local MariaDB port 3307 explicitly rather than the alternate service on 3306.
-- M1 and the branding/visual design were formally accepted by the owner on 16 December 2026 (F41). The owner authorised committing/pushing the accepted branding on codex/m1-baseline and merging/pushing main only after all automated checks pass and conflicts are resolved. No deployment or M2 authority. The approved five-HTTPS-vhost access-log redaction and strict Origin/CSRF/cookie/TLS protections remain in force; remaining logging privacy review precedes secret-bearing URL workflows.
-- Owner disposition, 16 December 2026: CI results are satisfactory. Remaining M1-AC-05 verification gaps carry forward as outstanding testing requirements and do not block M1 acceptance; unexecuted checks remain unexecuted. Browser/accessibility testing continues throughout development. Approved HorseLane branding and a final visual review precede formal M1 acceptance; do not infer an instruction to implement unspecified branding assets. Complete the remaining logging privacy review before secret-bearing URL workflows. No merge, deployment or M2 authorisation.
-- Subsequent owner instruction, 16 December 2026 (F40): HorseLane-brand.zip artwork and local M1 branding integration are approved. Use supplied marks unchanged through assets/branding and the existing publisher; exclude the ZIP and unused design exports. UI_Design.md §15 governs placement/variants. Keep branding changes uncommitted/unpushed until owner visual approval. No system-level configuration change, hosting or M2 authority is granted.
-- F41 supersedes the earlier pending-visual-approval/acceptance and no-merge checkpoints: visual approval is now supplied. Keep the development-only design-system reference as the canonical visual reference; continue browser/accessibility testing and retain unexecuted M1-AC-05 checks as outstanding requirements. M0-B remains mandatory before hosted deployment. M2 sequencing in the roadmap is a proposal awaiting review and separate implementation authorisation.
+- M1/branding were formally accepted (F41) and merged to main after verified CI. That one-time main merge approval does not grant future main publication. Local M2 authority is F47/F48. Keep the five approved HTTPS access-log protections and strict Origin/CSRF/cookie/TLS controls; remaining logging privacy work precedes URL-secret workflows.
+- Outstanding M1-AC-05 browser/accessibility requirements carry forward as tests, never invented passes. Continue assistive/browser verification against the canonical development-only design-system reference using permitted automation or concise owner-led manual checks; desktop control requires an explicit owner request. Original acceptance/checkpoint records remain in M1_REVIEW.md.
+- Approved HorseLane marks remain unchanged in centrally published assets/branding; exclude original archive/unused design exports. UI_Design.md §15 governs variants and future limited organisation branding. No system configuration or hosting authority is inferred from branding approval.
+
+## Current M2 authority — supersedes earlier M2 holds
+
+- Owner approved docs/M2_DECISIONS.md as amended (DECISIONS.md F42–F47) and authorised **local M2 implementation**, subject to documented schema review/security prerequisites. Read its §10 disposition before original proposal wording. Unique verified email login replaces username; idle timeout 60 minutes, absolute 12 hours; remaining auth defaults/two-party claims/capabilities/synthetic entitlements and transport approved.
+- Independent personal signup/use has no organisation prerequisite. Current M2 excludes horse functionality/schema, co-owner/ownership transfers, advanced delegation and privileged admin actions. Keep admin denied; future privileges attach to the same identity with separate sessions/MFA, never another account.
+- Convenient email activation/recovery links remain future requirements; use synthetic fixed-page codes in M2. F49 approves only scoped HTTP/default logs, Apache-specific startup Xdebug off/removal of ineffective overrides, HorseLane startup-display off and the associated protected backup/restart/verification. Retain protected native PHP/Apache logs and useful %M diagnostics; no global/unrelated-site diagnostic suppression. Further system changes need separate approval. Structured error/audit logging and boundary tests are required; URL-secret and real-data privacy gates remain open.
+- Current local M2 continues under the standing authorisation, including reviewed dev/test migrations, fixtures, branch commits/pushes and CI. No real customer data, live email/payment, hosting, direct main merge/push or later milestone is authorised. M0-B remains mandatory before any hosted deployment. Approval of the logical model/acceptance targets is not execution evidence or formal M2 acceptance.
+
+## Current milestone — owner-accepted M2; authorised local M3
+
+M2 is formally owner-accepted for local development (F50; M2_REVIEW.md §19). Synthetic email remains temporary and operational layouts will evolve. Its passing branch may be merged to main under the specific owner instruction; main CI must pass before M3 implementation. Thereafter local M3 is authorised under F48 for personal/tenant horses, independent locations, explicit associations, shared/loan arrangements, residency, packages/quotas and admissions/departures/history. Do not infer approval of unsettled authority or capacity policies: consolidate material decisions and continue independent work. M3 merge to main still requires approval. Retain all outstanding accessibility/browser/security/privacy checks, M0-B and no live billing/real data/mail/payment, desktop control, deployment or M4 restrictions.

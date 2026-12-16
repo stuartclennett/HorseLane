@@ -21,3 +21,4 @@ public/*/assets/branding/** -text
 
 # Two trailing spaces are intentional Markdown line breaks.
 *.md whitespace=-blank-at-eol
+resources/security/* -text

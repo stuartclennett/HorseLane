@@ -6,6 +6,8 @@
 
 **Decision references:** D02, D03, D10, D11, D13, D16, D17, D19 (master decision register).
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Confirmed scope
 Each subscribing organisation can publish a public website presence to advertise services, livery packages/vacancies and events; receive bookings and entries without required account, including non-livery visitors. Limited organisation branding agreed. Can coexist with existing website. Corporate marketing site independently hostable; transactional public surfaces must not grant marketing server access to operational database. `book.horselane.co.uk` proposed only, final hostname/path D02. Guest participation first, optional secure account linking later.
 
@@ -42,3 +44,7 @@ Choose hostname/slug policy, required content and accessibility constraints, gue
 **Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
 
 Stripe is preferred; public checkout integration/funds flow and the proposed `book.` hostname remain gated. Capture and retain the disclosed policy/terms version; do not expose private guardian, participant or ban information. Recommended organisation-default/facility-event override structure does not establish pricing or policy precedence.
+
+## 9. Independent identity entry points — F42/F44/F46
+
+Personal registration is available from age 16 using a unique verified email without an organisation invitation, booking or membership. Public guest bookings/entries remain account-optional; this decision does not create a compulsory account funnel. Marketing remains independently static with links only, never private credentials/DB access. Standalone My Horse (later milestone) supports private/non-HorseLane locations without organisation signup/subscription. Initial M2 synthetic code forms do not remove the future requirement for convenient activation/recovery links, which remain gated on logging privacy. No publishing/real mail/deployment is authorised.

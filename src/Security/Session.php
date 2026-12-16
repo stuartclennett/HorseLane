@@ -23,10 +23,19 @@ final class Session
         }
         ini_set('session.use_only_cookies', '1');
         ini_set('session.use_trans_sid', '0');
+        ini_set('session.gc_maxlifetime', '43200');
         session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'domain' => '', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
         if (ini_get('session.use_strict_mode') !== '1' || ini_get('session.use_only_cookies') !== '1'
             || ini_get('session.use_trans_sid') !== '0' || !session_start()) {
             throw new RuntimeException('Secure session unavailable.');
         }
+    }
+
+    public static function rotate(array &$session): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE && !session_regenerate_id(true)) {
+            throw new RuntimeException('Session rotation failed.');
+        }
+        unset($session['csrf']);
     }
 }

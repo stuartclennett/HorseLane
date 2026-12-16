@@ -56,6 +56,23 @@ final class ApplicationTest extends TestCase
         self::assertSame(413, $app->handle(new Request('POST', 'app.horselane.test', '/design-system', true, '127.0.0.1', [], null, 20000), 'app', $session)->status);
     }
 
+    public function testIdentityCannotEnableProductionAndOrdinaryAdminBookRemainDenied(): void
+    {
+        $hosts=['my.horselane.test'=>'my','app.horselane.test'=>'app','admin.horselane.test'=>'admin','book.horselane.test'=>'book'];
+        $config=new Config('local',true,$this->private,$hosts,true,$this->private.'/not-loaded.json');$app=new Application($config,$this->root);$session=[];
+        foreach(['admin','book'] as $surface){self::assertSame(403,$app->handle(new Request('POST',$surface.'.horselane.test','/account/register',true,'127.0.0.1',['role'=>'owner']),'admin'===$surface?'admin':'book',$session)->status);}
+        self::assertSame(404,$app->handle(new Request('GET','app.horselane.test','/account/login',true,'192.0.2.4'),'app',$session)->status);
+        self::assertFalse($config->allowsIdentity('192.0.2.4'));self::assertTrue($config->allowsIdentity('127.0.0.1'));
+        $this->expectException(\InvalidArgumentException::class);new Config('production',false,$this->private,$hosts,true,$this->private.'/not-loaded.json');
+    }
+
+    public function testEnabledPortalRootsOpenActualAccountWorkflowsWithoutChangingReferenceRoute(): void
+    {
+        $config=new Config('local',true,$this->private,['my.horselane.test'=>'my','app.horselane.test'=>'app'],true,$this->private.'/not-loaded.json');$app=new Application($config,$this->root);$session=[];
+        foreach(['my'=>'home','app'=>'organisations'] as $surface=>$page){$response=$app->handle(new Request('GET',$surface.'.horselane.test','/',true,'127.0.0.1'),$surface,$session);self::assertSame(302,$response->status);self::assertSame('/index.php/account/'.$page,$response->headers['Location']);}
+        self::assertSame(200,$app->handle(new Request('GET','app.horselane.test','/design-system',true,'127.0.0.1'),'app',$session)->status);
+    }
+
     public function testFictionalPortalsAreLocalOnlyAndNeverAuthoriseAnActor(): void
     {
         $hosts = [];

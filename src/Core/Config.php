@@ -12,12 +12,17 @@ final readonly class Config
         public bool $developmentPages,
         public string $privateRoot,
         public array $hosts,
+        public bool $identityEnabled = false,
+        public ?string $identityConfig = null,
     ) {
         if (!in_array($environment, ['local', 'test', 'production'], true)) {
             throw new InvalidArgumentException('Invalid environment.');
         }
         if ($developmentPages && !in_array($environment, ['local', 'test'], true)) {
             throw new InvalidArgumentException('Development pages cannot run in production.');
+        }
+        if ($identityEnabled && (!in_array($environment, ['local', 'test'], true) || $identityConfig === null)) {
+            throw new InvalidArgumentException('Local identity configuration unavailable.');
         }
         if ($privateRoot === '' || str_contains($privateRoot, '://')
             || !preg_match('~\A(?:[A-Za-z]:[/\\\\]|/)~D', $privateRoot)) {
@@ -62,6 +67,8 @@ final readonly class Config
             ($values['development_pages'] ?? false) === true,
             rtrim((string) ($values['private_root'] ?? ''), '/\\'),
             (array) ($values['hosts'] ?? []),
+            ($values['identity_enabled'] ?? false) === true,
+            isset($values['identity_config']) ? (string) $values['identity_config'] : null,
         );
     }
 
@@ -70,4 +77,7 @@ final readonly class Config
         return $this->developmentPages && in_array($this->environment, ['local', 'test'], true)
             && in_array($peer, ['127.0.0.1', '::1'], true);
     }
+
+    public function allowsIdentity(string $peer): bool
+    { return $this->identityEnabled && in_array($this->environment, ['local','test'], true) && in_array($peer,['127.0.0.1','::1'],true); }
 }

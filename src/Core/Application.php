@@ -5,18 +5,18 @@ namespace HorseLane\Core;
 
 use HorseLane\Http\{HostResolver, Request, Response, Router};
 use HorseLane\Security\{Csrf, RateLimiter, Session};
-use HorseLane\Support\{Html, RequestLogger, Validator};
+use HorseLane\Support\{ErrorReporter, Html, RequestLogger, Validator};
 use HorseLane\View\{Components, PreviewData, Renderer};
 use Throwable;
 
 final readonly class Application
 {
-    public function __construct(private Config $config, private string $root) {}
+    public function __construct(private Config $config, private string $root,private ?string $requestId=null) {}
 
     public function handle(Request $request, string $surface, ?array &$session = null): Response
     {
         $started = microtime(true);
-        $id = bin2hex(random_bytes(16));
+        $id = $this->requestId ?? bin2hex(random_bytes(16));
         $headers = Response::securityHeaders($id);
         $routeName = 'request-rejected';
         $exceptionClass = null;
@@ -31,6 +31,20 @@ final readonly class Application
             if (!$request->https || $request->contentLength > 16384) {
                 $status = !$request->https ? 400 : 413;
                 return $this->finish($this->error($renderer, $status, $id), $headers, $request, $surface, 'request-rejected', $id, $started);
+            }
+            if (str_starts_with($request->path, '/account/')) {
+                if (!$this->config->allowsIdentity($request->peer)) {
+                    return $this->finish($this->error($renderer,404,$id),$headers,$request,$surface,'account-unavailable',$id,$started);
+                }
+                if (!in_array($surface,['my','app'],true)) {
+                    return $this->finish($this->error($renderer,403,$id),$headers,$request,$surface,'account-denied',$id,$started);
+                }
+                $routeName='account';
+                $headers['X-HorseLane-Environment']=$this->config->environment;
+                if($session===null){Session::start($this->config->privateRoot,$surface);$session=&$_SESSION;}
+                $runtime=\HorseLane\Identity\IdentityRuntime::load($this->config);
+                $response=(new \HorseLane\Http\AccountPortal($this->config,$renderer,$runtime))->handle($request,$surface,$host,$session);
+                return $this->finish($response,$headers,$request,$surface,$routeName,$id,$started);
             }
             $router = new Router();
             $router->add('GET', '/', 'home');
@@ -50,9 +64,11 @@ final readonly class Application
                     $headers['Allow'] = 'GET, HEAD' . ($request->path === '/design-system' ? ', POST' : '');
                 }
             } elseif ($routeName === 'home') {
-                $response = $this->config->allowsDevelopment($request->peer)
+                $response = $this->config->allowsIdentity($request->peer)&&in_array($surface,['my','app'],true)
+                    ? new Response('',302,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')])
+                    : ($this->config->allowsDevelopment($request->peer)
                     ? new Response('', 302, ['Location' => $surface === 'app' ? '/index.php/design-system' : '/index.php/preview'])
-                    : $this->error($renderer, 403, $id);
+                    : $this->error($renderer, 403, $id));
             } elseif ($routeName === 'protected') {
                 // No identity, role, tenant or entitlement is fabricated in M1.
                 $response = $this->error($renderer, 403, $id);
@@ -98,6 +114,7 @@ final readonly class Application
             }
         } catch (Throwable $e) {
             $exceptionClass = $e::class;
+            (new ErrorReporter($this->config->privateRoot . '/logs', $id))->record('exception', $exceptionClass);
             $response = new Response('<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>HorseLane</title><h1>Something went wrong</h1><p>Please try again. Reference: ' . Html::escape($id) . '</p></html>', 500);
         }
         return $this->finish($response, $headers, $request, $surface, $routeName, $id, $started, $exceptionClass);

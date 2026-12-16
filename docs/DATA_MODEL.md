@@ -4,6 +4,8 @@
 **Status:** Proposed logical model; not approved physical DDL.  
 **Companions:** `HORSELANE_SPEC.md`, `ARCHITECTURE.md`, `IDENTITY_AND_PERMISSIONS.md`.
 
+**Current M2 authority:** DECISIONS.md F42–F47 and M2_DECISIONS.md §10 approve the amended local M2 slice, subject to schema/security prerequisites and separate system-change approval. Earlier open/proposed wording is superseded only for that subset. No hosting/real data/live mail/payment authority.
+
 ## 1. Scope
 
 This document gives Codex an initial relational vocabulary and invariants, not instructions to create every table now. Confirm the identity/authority model before creating schemas that depend on it. Detailed module fields, state machines, legal retention, entitlements, pricing, billing and competition scoring remain subject to module specifications. Create migrations for approved milestones only. Examples use singular conceptual entity names; physical table and column naming below are proposed conventions.
@@ -69,10 +71,10 @@ Fields listed are minimum conceptual attributes in addition to identifiers and a
 | Entity | Key attributes / references | Invariants |
 |---|---|---|
 | `persons` | Display name, contact preferences; minimal profile | Private canonical identity; no global public lookup |
-| `accounts` | person_id, login identifier, verified_at, password hash, status | One ordinary login per person proposed; separate credential/session tables if needed |
+| `accounts` | person_id, unique canonical email key, verified_at, password hash, status | One immutable account per person; unique verified email login; separate host sessions, no mandatory tenant; F42 |
 | `sessions`, `verification_tokens` | account/subject, surface, token hash, expiry, revoked/used_at | Short-lived scoped secrets; no raw token logging |
 | `organisations` | Name, administrative/contact details, status, timezone | Tenant root; may be informal club |
-| `organisation_activities` | organisation_id, type, display name, status | Initial types livery, club, venue; same-type cardinality/licensing open |
+| `organisation_activities` | organisation_id, type, display name, status | Types livery, club, venue; multiple same-type instances approved F45; pricing/licensing details open |
 | `locations` | organisation_id, name, structured address, timezone, status | Zero allowed for premises-free club; one maximum at initial onboarding |
 | `activity_locations` | organisation_id, activity_id, location_id | Many-to-many; no cross-tenant pair |
 | `facility_types` | Stable code, label, default capabilities | Reference list; extendable, not a fixed business package |
@@ -184,7 +186,7 @@ Mandatory invariant tests: no cross-tenant FK associations; no unscoped read/wri
 
 ## 11. Decisions still open before DDL freeze
 
-D03: claim/merge, shared/loan amendment and transfer authority, disputes, guardian verification and transition at 16. Multiple owners/loans and independent account age 16 are confirmed; under-16 guardian participation is supported. D04: activity instance cardinality, subscription scope and configurable tiers. D06/D07: residency/capacity, agreement and package version/allowance rules. D08/D09/D10: billing, actual VAT treatment/examples, exact delegated rounding boundaries, numbering, financial accounts/allocations and Stripe funds flow. VAT support is confirmed; Stripe is preferred. D11/D12: booking hold and cancellation state, access and price rules. D13: event/competition entry detail; discipline scoring and manual-results workflows deferred pending specialist review. D16/D20: retention, closure, continuity if organisation ceases service. Business naming, ID strategy, precision, indexes and state constraints remain review items. M1 now implements infrastructure-only migration history and disposable test fixtures; no business schema has been generated or executed.
+D03: claim/merge, shared/loan amendment and transfer authority, disputes, guardian verification and transition at 16. Multiple owners/loans and independent account age 16 are confirmed; under-16 guardian participation is supported. D04: multiple same-type instances approved F45; commercial subscription scope/counting/tiers remain open. D06/D07: residency/capacity, agreement and package version/allowance rules. D08/D09/D10: billing, actual VAT treatment/examples, exact delegated rounding boundaries, numbering, financial accounts/allocations and Stripe funds flow. VAT support is confirmed; Stripe is preferred. D11/D12: booking hold and cancellation state, access and price rules. D13: event/competition entry detail; discipline scoring and manual-results workflows deferred pending specialist review. D16/D20: retention, closure, continuity if organisation ceases service. Business naming, ID strategy, precision, indexes and state constraints remain review items. M1 now implements infrastructure-only migration history and disposable test fixtures; no business schema has been generated or executed.
 
 ## 12. Confirmed M0 scope and remaining physical-model choices
 
@@ -203,3 +205,17 @@ The owner delegates reasonable rounding. The working proposal is decimal arithme
 Competition scoring is deferred: no generic points engine, discipline algorithm or premature scoring schema. Classes/entries/results remain concepts; manual results workflow also needs review. Class entry capacity is a separate proposed policy from informational facility rider capacity.
 
 M1 creates migration infrastructure and isolated fixtures only. M2 introduces relevant approved identity/organisation schema after dependent decisions; this catalogue is not permission to generate every table.
+
+## 13. Approved M2 logical model and independence — F42–F47
+
+The logical model in M2_DECISIONS.md §5 is owner-approved **as amended by §10**; physical DDL requires documented technical review. `accounts` has an immutable ID, UNIQUE(person_id), unique canonical login-email key, verified email/password/status/auth-version and age declaration metadata. No username, required organisation_id, required membership/entitlement or second admin-account row. Account email changes preserve identity and reverify uniqueness; tenant-local contact emails are not unique. Host-specific sessions and challenge records belong to account identity independently of tenants. Independent registration requires no tenant insert.
+
+Approved organisation foundations: multiple activity instances of the same type; zero locations valid; typed activity/location associations and location-owned individual facilities with appropriate composite tenant FKs. Adding a location inserts no new activity/subscription automatically. Versioned role templates/assignment capability snapshots, explicit scopes, contact-link history/current-link enforcement, two-party invitations, synthetic activity entitlements, structured audit and narrowly scoped setup-operation idempotency follow M2 §§3/5. Do not materialise all future membership/finance/horse/booking tables. Staff access assignments are not club/customer memberships. No polymorphic unchecked scope IDs or wildcard rights to future modules.
+
+For later personal horse work, owner-managed private/non-HorseLane locations must be person-owned, with no required organisation reference/subscription. Subsequent authorised yard association preserves existing horse identities and timelines and adds explicit links/relationships, not destructive merge or identity replacement. No horse schema/functionality in M2. Preserve historical links and restrict deletes; retention/closure is not silently implemented.
+
+Every new table explicitly specifies ENGINE=InnoDB. Use the existing checksum/status/lock runner and scoped credentials; review MariaDB DDL implicit commits, tenant indexes/FKs, active-link uniqueness, claim/session/grant races and forward recovery before applying migrations. Logical-model approval is not evidence of applied schema or passing acceptance checks.
+
+## M2 physical implementation record
+
+Reviewed 0002_identity_foundation, 0003_account_challenges and 0004_organisation_foundation are now applied to dev/test: 24 tables including migration history, all explicitly InnoDB. Demo unchanged. Accounts, organisations and registration fixtures are zero after verification. No horse/finance/booking/commercial subscription schema. Current canonical link is the single FK-validated contacts.active_link_id pointer; contact_links retains provenance/history, not independent authority inferred from name/email. Query projections and command revalidation enforce account/tenant/location/capability boundaries. See M2_SCHEMA_REVIEW.md/M2_REVIEW.md for immutable checksums, executed race tests and non-transactional forward recovery. No automated destructive down migration or genuine-data retention implementation.
