@@ -14,3 +14,6 @@
 /var/
 /.idea/
 /.vscode/
+
+# Owner-supplied branding archive is source material, never a release asset.
+/[Hh][Oo][Rr][Ss][Ee][Ll][Aa][Nn][Ee]-[Bb][Rr][Aa][Nn][Dd].[Zz][Ii][Pp]

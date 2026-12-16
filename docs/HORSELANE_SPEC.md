@@ -558,8 +558,8 @@ Each milestone must be independently tested. Determine MVP feature scope and dep
 | D14 | Communications | Email, portal inbox, group membership, urgent notifications, privacy and preferences |
 | D15 | Staff and yard operations | Rotas, tasks, care instructions, services, maintenance and grazing |
 | D16 | Takeout, closure, retention and privacy | Export format, verification, closure timing, lawful retention, controller duties |
-| D17 | UI, accessibility and branding | Country Estate M1 defaults approved subject to verification; final product workflows/customisation details remain open |
-| D18 | MVP/release plan and test strategy | M0-A accepted; local M1 explicitly authorised/implemented with evidence and gaps in M1_REVIEW.md; reference direction accepted for four fictional shells; pilot unselected; M2 requires explicit authorisation and M0-B remains mandatory before hosted deployment |
+| D17 | UI, accessibility and branding | Owner approved HorseLane branding integration/visual design and accepted M1 on 16 Dec 2026; development-only design-system reference is canonical. Agreed outstanding browser/accessibility tests carry forward; final product workflows/customisation policies remain open |
+| D18 | MVP/release plan and test strategy | M0-A and M1 formally accepted; M1 branding/docs publication and main merge authorised only with passing automated checks/no unresolved conflicts. M1_REVIEW.md records actual evidence and carried-forward requirements; pilot unselected; M2 needs separate authorisation and M0-B remains mandatory before hosted deployment |
 | D19 | Public directory, membership applications and guest management details | Public bookings and entries confirmed; broader features provisional |
 | D20 | Historical access when an organisation ceases trading or leaves HorseLane | Preserve authorised personal history subject to retention; exact operational/commercial process open |
 

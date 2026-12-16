@@ -60,6 +60,10 @@ try {
         $page = request($surface, '/index.php/preview');
         check($page['status'] === 200 && str_contains($page['body'], 'fictional'), "$surface preview");
         check(str_contains($page['body'], '<h1') && str_contains($page['body'], $previewTitles[$surface]), "$surface preview content");
+        check(str_contains($page['body'], '/assets/branding/wordmark-white.svg')
+            && str_contains($page['body'], '/assets/branding/monogram-white.svg'), "$surface approved responsive identity");
+        check(str_contains($page['body'], 'alt="HorseLane"') && str_contains($page['body'], '/assets/branding/favicon.svg')
+            && str_contains($page['body'], '/assets/branding/favicon.ico') && str_contains($page['body'], '/assets/branding/touch-icon-180.png'), "$surface accessible identity and icons");
         check(!isset($page['headers']['set-cookie']), "$surface preview has no identity session");
         $csp = $page['headers']['content-security-policy'][0] ?? '';
         check(str_contains($csp, "default-src 'none'") && str_contains($csp, "script-src 'self'")
@@ -77,7 +81,7 @@ try {
     foreach (['marketing', 'my', 'app', 'admin', 'book'] as $surface) {
         foreach (['/.env', '/.git/config', '/config/local.php', '/src/Core/Application.php', '/vendor/autoload.php',
             '/bin/migrate.php', '/database/migrations/0001_create_migration_history.php', '/tests/bootstrap.php',
-            '/docs/M0_ENVIRONMENT.md', '/storage/private.txt', '/phpmyadmin/', '/adminer/'] as $path) {
+            '/docs/M0_ENVIRONMENT.md', '/storage/private.txt', '/phpmyadmin/', '/adminer/', '/HorseLane-brand.zip'] as $path) {
             $denied = request($surface, $path);
             check(in_array($denied['status'], [403, 404], true), "$surface denies $path");
         }
@@ -85,11 +89,22 @@ try {
             '/assets/vendor/bootstrap/bootstrap.min.css', '/assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2'] as $path) {
             check(request($surface, $path)['status'] === 200, "$surface local asset $path");
         }
+        foreach (['wordmark.svg', 'wordmark-white.svg', 'monogram.svg', 'monogram-white.svg', 'favicon.svg', 'favicon.ico', 'touch-icon-180.png'] as $file) {
+            $asset = request($surface, '/assets/branding/' . $file);
+            check($asset['status'] === 200 && hash('sha256', $asset['body']) === hash_file('sha256', dirname(__DIR__) . '/assets/branding/' . $file), "$surface exact approved asset $file");
+            $type = strtolower(trim(explode(';', $asset['headers']['content-type'][0] ?? '')[0]));
+            $expected = str_ends_with($file, '.svg') ? ['image/svg+xml']
+                : (str_ends_with($file, '.png') ? ['image/png'] : ['image/x-icon', 'image/vnd.microsoft.icon']);
+            check(in_array($type, $expected, true), "$surface branding MIME type $file");
+        }
         check(request($surface, '/', extra: ['Host: untrusted.invalid'])['status'] === 403, "$surface unknown Apache Host");
     }
     $marketing = request('marketing', '/');
     check($marketing['status'] === 200 && str_contains($marketing['body'], 'HorseLane'), 'static marketing');
     check(!isset($marketing['headers']['set-cookie']), 'marketing has no session');
+    check(str_contains($marketing['body'], '/assets/branding/wordmark.svg')
+        && str_contains($marketing['body'], '/assets/branding/monogram.svg') && str_contains($marketing['body'], 'alt="HorseLane"'), 'independent marketing approved identity');
+    check(str_contains($marketing['body'], '/assets/branding/favicon.svg') && str_contains($marketing['body'], '/assets/branding/touch-icon-180.png'), 'independent marketing icons');
     check(request('marketing', '/index.php')['status'] === 403, 'marketing PHP denied');
     $page = request('app', '/index.php/design-system?secret=M1-PRIVATE-QUERY', cookies: true);
     check($page['status'] === 200, 'reference GET');

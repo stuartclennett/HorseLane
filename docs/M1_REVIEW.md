@@ -1,7 +1,7 @@
 # HorseLane — M1 implementation and acceptance review
 
 **Date:** 15 December 2026.  
-**Status:** M1 is **not formally accepted**. The owner authorised the baseline commit/push and resulting corrections. Baseline `7339487` is on `codex/m1-baseline`; actual GitHub Actions passed both MariaDB patches (§13). Manual accessibility coverage remains qualified. M2 is not authorised. M0-B remains open and mandatory before any hosted deployment, including staging. Earlier sections retain their original checkpoint evidence; §§11–13 supersede the earlier browser/logging/commit/remote-CI outstanding items.
+**Status (16 December 2026): M1 formally accepted by the owner**, including the HorseLane branding integration and visual design (F41; §16). Documented browser/accessibility requirements carry forward as outstanding tests, not passing results. The owner authorised branding/docs commit/push and main merge/push only after successful automated checks and no unresolved conflicts; actual CI evidence is recorded below as executed. No hosted deployment or M2 is authorised. M0-B remains open and mandatory before hosting. Earlier sections retain their checkpoint evidence and are superseded where the later owner decision explicitly changes a gate.
 
 ## 1. Authority, scope and evidence vocabulary
 
@@ -316,3 +316,76 @@ Commands used: `gh run list --repo stuartclennett/HorseLane --branch codex/m1-ba
 **M1-061 — Evidence update and final-run boundary.** This documentation update records the completed, code-tested baseline run. Its authorised follow-up commit/push on the same branch also triggers Foundation checks and is monitored separately; the final chat report links the observed final-head run. No application or workflow code was changed after the successful baseline run. GitHub's branch check history remains the live status source; no attempt is made to manufacture a self-referential commit containing its own future run result.
 
 **M1-062 — Outstanding owner acceptance and operational gates.** M1 remains unaccepted. Obtain the remaining M1-AC-05 manual evidence or an explicit owner disposition; do not label screen-reader/device coverage passing without execution. Remaining HTTP/error/proxy logging review from §11.1 precedes secret-bearing workflows. M0-B remains mandatory before hosted deployment, and production security/privacy/recovery gates remain intact. No merge, deployment, real mail/payment/customer data or M2 work occurred.
+
+## 14. Owner disposition and next review — 16 December 2026
+
+**M1-063 — CI accepted as satisfactory evidence.** The owner considers the CI results satisfactory. The final evidence commit `9ca1a0a52a86e1961d91e173b4282eed9373ac1c` also passed [Foundation checks run 49646244818](https://github.com/stuartclennett/HorseLane/actions/runs/49646244818), observed at the preceding checkpoint: both MariaDB 11.8.9/11.8.10 jobs succeeded with 34 tests/138 assertions each and 49-file lint. This records previously executed evidence; no new run or test is claimed by this documentation update.
+
+**M1-064 — Outstanding testing carried forward, not passed.** The owner explicitly permits the remaining M1-AC-05 verification gaps to carry forward as documented outstanding requirements rather than blocking M1 acceptance. This satisfies the request for an owner disposition in M1-062 and supersedes the earlier implication that all remaining checks must precede acceptance. Screen-reader announcement/interaction, broader native keyboard/overlay traversal, wider portal/engine/device/text-enlargement coverage and post-fix in-app retesting remain unexecuted or qualified exactly as recorded in §§11–13. No test result has been upgraded to passing. Continue browser and accessibility testing throughout development, including branding/component changes and later approved workflows.
+
+**M1-065 — Formal acceptance still pending branding and visual review.** Before formal M1 acceptance, the owner intends to introduce the approved HorseLane branding and perform a final visual review. Neither approval of CI nor permission to carry testing forward constitutes formal M1 acceptance. This instruction records the next review sequence; it does not itself select branding asset files or commence branding implementation. Keep the shared Country Estate components and existing security boundaries unless specific approved branding instructions change their presentation.
+
+**M1-066 — Logging and delivery gates retained.** Complete the outstanding logging privacy review, including relevant HTTP redirect/error/proxy paths identified in §11.1, **before introducing secret-bearing URL workflows**. This requirement is not carried forward past that workflow gate. The five approved HTTPS access-log protections remain in place. No merge, deployment or M2 is authorised; M0-B remains open and mandatory before hosted deployment. This follow-up changes documentation only and records no new application, system configuration or database behaviour.
+
+## 15. Approved branding integration — local visual review, 16 December 2026
+
+**M1-067 — Authority and inspection.** The owner supplied HorseLane-brand.zip and authorised branding integration only on codex/m1-baseline, with no commit/push until visual approval. Before implementation, inspected all archive entry names/sizes, read its complete README, inspected the selected SVG markup/viewBoxes/fills, and viewed the supplied preview image. The pack defines the approved 01C outlined wordmark and compact C2 monogram in midnight navy #07182B/white. No asset was redesigned, retyped, recoloured, cropped or regenerated. The exact approved archive and runtime-file hashes are recorded in UI_Design.md §15.
+
+**M1-068 — Delivered scope.** Canonical assets/branding contains seven runtime files: navy/white wordmark and monogram SVGs, simplified SVG favicon, multi-size ICO and 180px Apple touch PNG. The existing publisher copied these exact bytes into all five public roots. Shared PHP brand/favicon components cover personal, organisation, administration, booking and design reference, including normal application error pages. Marketing uses equivalent static markup with local files and remains independently deployable without PHP/Composer/private configuration/database access. No runtime external request, new dependency, schema, authentication, organisation-branding feature or system configuration was introduced.
+
+Headers use the original white wordmark on forest (navy on marketing's ivory), switching to the supplied compact monogram below 576 CSS px. Footers use the original navy wordmark. The reference replaces the improvised typed HL ornament and demonstrates the approved variants and usage. The administration platform avatar uses the monogram; fictional personal/organisation initials remain separate context. Country Estate interface colours/typography and Bootstrap controls/status labels/icons remain intact. Future limited organisation branding can occupy its scoped public-page identity area without overriding HorseLane platform navigation, controls or status meanings; policy/settings implementation remains deferred.
+
+**M1-069 — Asset/source exclusion and integrity.** Added a case-aware root ignore pattern covering HorseLane-brand.zip and HorseLane-Brand.zip. The supplied archive remains in its existing location and is not staged/tracked or copied into any public root. Pack README, preview image, unused PNG wordmarks/monograms, app-icon variants and other design exports are not published. Selected SVGs contain the supplied self-contained vector artwork, with no script/event/external-resource elements found by inspection. The seven runtime files match their archive entries byte-for-byte, and Git attributes preserve their bytes. Asset-copy verification covers all five roots; actual HTTPS responses match source bytes and expected SVG/ICO/PNG MIME types. Unrelated owner file dns-records-horselane.co.uk.csv appeared during the work and was left untouched and outside the branding change scope.
+
+**M1-070 — Executed regression results.**
+
+| Check | Actual result |
+|---|---|
+| `php -d xdebug.mode=off -d xdebug.log= vendor/bin/phpunit` | **34 tests / 138 assertions, exit 0**, including real isolated local MariaDB integration. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/lint.php` | **51 distinct PHP files passed**, including the two new view components and extended HTTP probe. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/verify-http.php --ca=<existing private public CA>` | **235 passed, zero failed**, with TLS peer/hostname verification. Includes approved responsive identity/accessible alternatives/icons; seven exact asset responses and their MIME types across five hosts; ZIP unavailable through public roots; existing host/private-file/CSRF/Origin/validation/PRG/session/error boundaries. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/verify-access-logs.php --ca=<existing private public CA> --logs=<existing private log directory>` | **20/20 checks passed**; approved HTTPS access-log redaction remains effective. No logging configuration change. |
+| `php -d xdebug.mode=off -d xdebug.log= bin/publish-assets.php --check` | All five public asset copies consistent. |
+| `composer validate --strict`; `composer check-platform-reqs`; `composer audit --locked` with process-only XDEBUG_MODE=off | Valid/all requirements satisfied/no reported Composer advisories; no dependency or lock-file change. |
+| Archive-entry SHA-256 comparison and `git check-ignore` for both ZIP spellings | All seven runtime assets retain exact source bytes; ZIP variants ignored. |
+| `git diff --check`; historical M0_REVIEW hash | Whitespace check passed; original review remains unchanged. |
+
+The HTTP probe was extended to verify actual runtime branding distribution rather than adding unit tests that merely duplicate the image markup. No destructive migration or dev/demo fixture change was needed. Prior remote CI results remain historical foundation evidence; no new remote run is claimed or requested while branding remains uncommitted.
+
+**M1-071 — Browser observations and honest limits.** Inspected the branded in-app reference and traversed all six surfaces. All measured layouts had loaded identity images and no page-level overflow. Personal/admin/booking/marketing measurements used actual CSS widths 320/390/768/1024/1440. App/reference origin had an existing zoom/viewport interaction; calibrated measurements reached 320/390/1024/1440 and rounded the tablet target to **767 CSS px**, not exactly 768. That distinction is retained, not silently counted as an exact target pass. Compact source selection used the supplied monogram, wider layouts the wordmark, with white variants on forest and navy on marketing. Temporary viewport overrides were reset; no browser security/trust setting was changed. In-app screenshots showed scaling/cropping limits at larger overrides, so native visual approval is still required.
+
+The branded reference form now returned a server error summary for empty facility name and success after correction in the in-app browser, completing the previously unexecuted post-fix 403 retest for that sequence. aria-invalid was present and the logos remained loaded. **Automatic error-summary focus was not observed there** (active element remained body); it is not reported as passing. The earlier owner-confirmed native focus result remains separate. Notification interaction worked and observed console warning/error entries were empty. No validation/session/Origin/TLS rule was weakened to accommodate browser tooling.
+
+Identity contrast calculations: navy/white **17.88:1**, navy/ivory **16.11:1**, white/forest **9.66:1**. These cover the selected pairs, not every UI state or screen-reader/device behaviour. Existing text/icon status cues remain independent of colour. Remaining focus/assistive/wider-device checks continue as carried-forward M1-AC-05 requirements; none is upgraded to passing merely because the artwork is approved.
+
+**M1-072 — Visual review URLs.**
+
+| Surface | Local URL |
+|---|---|
+| Approved identity examples | https://app.horselane.test/index.php/design-system#brand |
+| Full design-system reference | https://app.horselane.test/index.php/design-system |
+| Static marketing | https://horselane.test/ |
+| Personal | https://my.horselane.test/index.php/preview |
+| Organisation | https://app.horselane.test/index.php/preview |
+| Platform administration | https://admin.horselane.test/index.php/preview |
+| Public booking | https://book.horselane.test/index.php/preview |
+
+**M1-073 — Stop point and documentation.** UI_Design.md §15 records exact assets, variants/proportions/contrast, publication/provenance and future co-branding boundary; DECISIONS.md F40, AGENTS.md, README and roadmap reflect the explicit branding authority and visual-approval gate. Existing uncommitted owner-disposition documentation was preserved. This branding integration is **uncommitted and unpushed** pending owner visual approval. No merge, hosted deployment, system-level configuration change or M2 work occurred. M1 is not formally accepted; M0-B remains open.
+
+## 16. Formal owner acceptance and publication authority — 16 December 2026
+
+**M1-074 — Accepted scope and visual reference.** The owner explicitly approved the HorseLane branding integration and visual design and **formally accepted M1** with the previously agreed outstanding accessibility/browser requirements carried forward. This supersedes earlier pending-acceptance/visual-review checkpoints; it does not convert unexecuted or qualified checks into passes. The development-only design-system reference at `https://app.horselane.test/index.php/design-system`, with identity examples at `#brand`, is the **canonical visual reference for future development**. Preserve the approved shared components/artwork and test browser/accessibility behaviour continuously as features change.
+
+**M1-075 — Delivery authority is conditional and limited.** The owner authorised committing/pushing approved branding/documentation on codex/m1-baseline, verifying GitHub Actions, merging into main only if all automated checks pass with no unresolved conflicts, pushing main and verifying its final CI status. No deployment, system configuration or M2 implementation is authorised. M0-B remains mandatory before any hosted deployment. Actual branch/CI evidence is recorded in the subsequent publication checkpoint; commands must stop rather than bypass a failing check or unresolved conflict. A documentation/CI merge is not a hosted application deployment.
+
+**M1-076 — Carried-forward requirements remain explicit.**
+
+| Requirement | Evidence / next gate |
+|---|---|
+| Screen-reader announcements/interaction, broader native keyboard/overlay traversal and portal/engine/device/text-enlargement coverage | Remain outstanding/qualified as in §§11–15; continue throughout development. Owner acceptance permits carry-forward, not a passing accessibility certification. |
+| In-app automatic error-summary focus and exact app-origin tablet width | Focus was not observed; tablet measurement rounded to 767 rather than exact 768. Retain both limits; earlier owner-native focus/200% zoom/keyboard observations remain separate. Branded in-app invalid/corrected submissions did complete successfully. |
+| Remaining HTTP redirect/error/proxy logging privacy review | Complete **before secret-bearing URL workflows**; five HTTPS access-log protections stay in place. Any further system changes require specific approval. |
+| M0-B hosted readiness and applicable production safeguards | Open and mandatory before hosting, including staging. CI database containers do not establish Freethought readiness. |
+| M2 | Proposed sequence is in DEVELOPMENT_ROADMAP.md §10 for review. No implementation started or authorised. |
+
+**M1-077 — Repository hygiene.** Preserve the original branding archive locally with its existing Git ignore rule; include only the seven runtime assets and necessary application/docs changes. An unrelated untracked owner DNS CSV remains untouched and is excluded only through this checkout's local Git info/exclude rule, not committed or deleted. No broad CSV ignore rule is introduced. M0_REVIEW remains unchanged. Publication excludes private credentials/configuration/keys, logs/sessions/runtime data, ZIP/design source exports and the unrelated DNS file. No push/merge implies permission to expose those files or to begin M2.

@@ -16,6 +16,8 @@ assets/vendor/** -text -whitespace
 assets/fonts/** -text -whitespace
 public/*/assets/vendor/** -text -whitespace
 public/*/assets/fonts/** -text -whitespace
+assets/branding/** -text
+public/*/assets/branding/** -text
 
 # Two trailing spaces are intentional Markdown line breaks.
 *.md whitespace=-blank-at-eol

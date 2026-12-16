@@ -58,7 +58,7 @@ The theme must load after Bootstrap. Use CSS variables for shared tokens and exp
 
 | Colour | Hex | Role |
 |---|---|---|
-| Forest | `#244C3C` | Primary brand, main navigation, primary buttons, key headings |
+| Forest | `#244C3C` | Country Estate interface accent, main navigation, primary buttons, key headings |
 | Sage | `#829580` | Secondary decorative accent, illustrations, subtle visual elements |
 | Muted gold | `#C3A36B` | Restrained premium accent, decorative highlights |
 | Ivory | `#F5F3ED` | Default page background |
@@ -297,7 +297,7 @@ A status change with material consequences should explain those consequences bef
 
 The initial theme is light. Keep colour tokens semantic so a separately tested dark theme can be added later. Do not simply enable Bootstrap dark mode without defining and testing HorseLane-specific values for every surface and state. No obligation to ship dark mode in the initial release.
 
-Open design details: final logo/wordmark; any later change to approved M1 font defaults; final product navigation and calendar implementation; organisation colour customisation and co-branding controls; public transactional hostname; dark mode rollout. Advanced themes, custom domains, custom page builders and native/offline apps are not part of this UI baseline unless later agreed.
+The logo/wordmark/monogram artwork and integration are approved as documented in §15 and the F41 acceptance below. Open design details: any later change to M1 text-font defaults; final product navigation and calendar implementation; organisation colour customisation and co-branding controls; public transactional hostname; dark mode rollout. Advanced themes, custom domains, custom page builders and native/offline apps are not part of this UI baseline unless later agreed.
 
 ## 12. Design acceptance checklist
 
@@ -333,3 +333,43 @@ No application implementation or production assets are supplied by this specific
 Following explicit local M1 authorisation, the Country Estate reference is available at `https://app.horselane.test/index.php/design-system`. The owner reviewed the direction and explicitly approved continuing it for four fictional portal shells. Each application host has one `/index.php/preview` layout using shared components; no further application screens or business workflows are approved by these examples. Marketing remains a separately deployable static site.
 
 Implemented theme snapshots use Bootstrap 5.3.9, Bootstrap Icons 1.13.1, Inter and Lora with local font/icon files and licences, semantic theme tokens, shared PHP components and vanilla JavaScript. No runtime CDN/font-provider request or frontend build dependency is required. Synthetic data and illustrative prices are not policy decisions. Reference/preview routes are disabled in production and require explicitly enabled local/test configuration and a loopback peer. Actual responsive, keyboard, contrast and browser evidence plus outstanding accessibility checks are recorded in M1_REVIEW.md; owner direction approval is not a WCAG compliance claim or approval of M2 workflows.
+
+**Owner disposition, 16 December 2026 (F39):** The owner intends to introduce the approved HorseLane branding and undertake a final visual review before formal M1 acceptance. No branding assets, replacement files or implementation scope are selected by this disposition alone; apply the specifically approved branding when instructed. Remaining M1-AC-05 checks carry forward as outstanding requirements without blocking acceptance. Continue browser/accessibility verification during branding and subsequent development; never record unexecuted checks as passed. M1 remains unaccepted, with no merge/deploy/M2 authority.
+
+## 15. Approved HorseLane artwork — local integration, 16 December 2026
+
+**Authority (F40/F41):** The owner approved the supplied HorseLane-brand.zip, authorised integration on codex/m1-baseline, subsequently approved the integration/visual design and formally accepted M1 on 16 December 2026. Branding/docs commit/push and a CI-gated merge/main push are authorised. Hosting, system configuration and M2 are not authorised.
+
+The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Inter and Lora remain locally hosted application/editorial fonts, not replacements for the approved outlined wordmark. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
+
+### 15.1 Variants and accessible placement
+
+- Use supplied navy wordmark/monogram on light surfaces and supplied white variants on dark surfaces. No recolouring, stretching, clipping, CSS filtering or substituted letterforms.
+- Shared application headers use white wordmark on forest, changing to the white monogram below 576 CSS px. Static marketing uses the navy equivalents on ivory. Desktop wordmark width is 196px; compact artwork sits in a 51×44px box with its original proportions preserved. Footer wordmarks remain 144px wide, with intrinsic height. Preserve clear space and a minimum 44px linked-logo touch target.
+- The design reference contains approved light/dark wordmark, monogram and favicon examples; the previous typed HL ornament and improvised text wordmarks are replaced. Internal administration's platform avatar also uses the supplied monogram. Personal/fictional organisation initials are contextual identities, not platform logo substitutes.
+- Identity images have a meaningful HorseLane alternative where informative; duplicate decorative marks use empty alternatives. Keep explicit portal/organisation labels, visible focus, and text/icons for statuses. Branding does not replace non-colour status information. Calculated navy/white contrast is 17.88:1, navy/ivory 16.11:1; white/forest remains 9.66:1. These pair calculations are not complete accessibility certification.
+- All six surfaces and standard application error pages use local favicon SVG, multi-size ICO (16/32/48/64) and the supplied 180px Apple touch PNG. No PWA, service worker or installation workflow is introduced.
+
+### 15.2 Source ownership, publication and provenance
+
+Canonical runtime files are the seven selected assets in `assets/branding/`. The existing `bin/publish-assets.php` copier publishes identical files into each public root's `assets/branding/`; `--check` verifies consistency. PHP components share the brand/favicons markup; marketing retains equivalent static markup and needs only its own public directory to deploy independently. All runtime asset requests stay on their own origin.
+
+Source ZIP SHA-256: `B282ACE7562597BD0F343778345267025936D876F24B93D645E2A53D1B95E4C9`. The selected files were compared byte-for-byte with their archive entries. Git attributes preserve these bytes across operating systems. Only the following runtime subset is distributed:
+
+| File | SHA-256 |
+|---|---|
+| wordmark.svg | 104BF0A68B5DB80F747019913AD86BF918C27756BEEE37A04529327CBF6FD529 |
+| wordmark-white.svg | B254AF0CDB04355779E83E5C83D73F21A2A717CE8103E6AD76219CD77337FA71 |
+| monogram.svg | 190148EF8A0D0EB6BE21A44EAED894042805FF5472BA7E24ADB29DA39E2E1F0B |
+| monogram-white.svg | A1FC0406B070CC33EBC70ED6C43557A8A2121D61718535113879FF202454B36F |
+| favicon.svg | E386F47D626E9D3225D4ABE9176453739EA08DC8711F6D4046EC508E06F22C9E |
+| favicon.ico | 1BAF4243147D5EADB6B0EFD24B6C7E1B7324F6FBA1E6AD8ACD8AD3C92EDE269E |
+| touch-icon-180.png | AA70D01D7CD0E2459F64D2128ED4C4E60669AD8C498E524A0FA308EA87FA19F5 |
+
+The ZIP is ignored for case variants, including HorseLane-brand.zip/HorseLane-Brand.zip, and remains outside public roots. Pack README, preview, redundant raster wordmarks/monograms, unused app-icon sizes and design/source material are not extracted into runtime assets or committed. Selected SVGs were inspected for executable/event/external-resource content; only the supplied self-contained vector artwork is used. No image-generation/editing or external icon service is needed.
+
+### 15.3 Organisation branding and review gate
+
+HorseLane platform branding is managed by shared components independently of fictional organisation display names/initials and public content. Preserve §6's limited organisation branding provision: later approved organisation logos/accessible accents can occupy their own scoped public-page context, while the HorseLane platform identity stays visible and platform controls/status meanings remain consistent. No organisation-branding settings, uploads, custom CSS, permissions or commercial workflows are implemented here.
+
+See M1_REVIEW.md §§15–16 for executed regression/browser observations, limitations and formal owner acceptance. The design-system reference at `https://app.horselane.test/index.php/design-system` (identity examples at `#brand`) is the **canonical visual reference for future development**. Reuse its components and approved identity; keep it development-only. Continue browser/accessibility checks as components and workflows change. Carried-forward checks remain outstanding, not passed. Merge/main publication requires successful automated checks and no unresolved conflicts; no hosted deployment or M2 authority follows from M1 acceptance.
