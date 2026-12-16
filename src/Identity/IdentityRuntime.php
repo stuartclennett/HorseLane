@@ -10,7 +10,7 @@ use RuntimeException;
 
 final readonly class IdentityRuntime
 {
-    public function __construct(public IdentityService $identity, public OrganisationService $organisations) {}
+    public function __construct(public IdentityService $identity, public OrganisationService $organisations,public \HorseLane\Horses\HorseService $horses) {}
     public static function load(Config $config): self
     {
         $path=realpath($config->identityConfig??'');$root=(string)realpath(dirname(__DIR__,2));
@@ -26,6 +26,7 @@ final readonly class IdentityRuntime
         $key=file_get_contents($keyFile);if(!is_string($key)||strlen($key)!==32){throw new RuntimeException('Private identity key unavailable.');}
         $transport=new FileSyntheticDelivery($delivery,$config->environment);
         $identity=new IdentityService($pdo,$transport,$key);
-        return new self($identity,new OrganisationService($pdo,$identity,$transport));
+        $organisations=new OrganisationService($pdo,$identity,$transport);
+        return new self($identity,$organisations,new \HorseLane\Horses\HorseService($pdo,$identity,$organisations));
     }
 }

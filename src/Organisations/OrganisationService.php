@@ -37,7 +37,7 @@ final readonly class OrganisationService
     public function organisations(string $reference, string $surface = 'app'): array
     {
         return $this->identity->asActor($reference, $surface, function ($actor): array {
-            $q = $this->pdo->prepare("SELECT DISTINCT o.id,o.name,o.state FROM organisations o JOIN organisation_access_assignments g ON g.organisation_id=o.id JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) ORDER BY o.id");
+            $q = $this->pdo->prepare("SELECT DISTINCT o.id,o.name,o.state FROM organisations o JOIN organisation_access_assignments g ON g.organisation_id=o.id JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) ORDER BY o.id FOR UPDATE");
             $q->execute([$actor['account_id'], $this->date(), $this->date()]); return $q->fetchAll();
         });
     }
@@ -46,7 +46,7 @@ final readonly class OrganisationService
     {
         return $this->identity->asActor($reference, 'app', function ($actor) use ($org): array {
             $row = $this->lockOrganisation($org);
-            $grants = $this->pdo->prepare("SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.organisation_id=? AND g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?)");
+            $grants = $this->pdo->prepare("SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.organisation_id=? AND g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) FOR UPDATE");
             $grants->execute([$org, $actor['account_id'], $this->date(), $this->date()]);
             if (!$grants->fetch()) { throw new DomainException('Access denied.'); }
             $out = ['organisation' => ['id'=>$org,'name'=>$row['name'],'timezone'=>$row['timezone'],'state'=>$row['state']], 'locations'=>[], 'facilities'=>[], 'activities'=>[], 'contacts'=>[], 'invitations'=>[], 'staff'=>[]];
@@ -168,6 +168,11 @@ final readonly class OrganisationService
             $this->identity->deliver('invitation',$address->address,$code);$this->audit($org,$actor,'invitation.issue',$contact);
         });
     }
+    public static function contactRevision(array $row):string{return hash('sha256',json_encode([$row['name'],$row['email'],(int)$row['independent_claim_allowed']],JSON_THROW_ON_ERROR));}
+    public function editContact(string $reference,int $org,int $contact,string $name,string $email,bool $independent,string $revision):void{
+        $name=$this->name($name);$email=$email===''?null:(new LoginEmail($email))->address;
+        $this->write($reference,$org,'contact.manage',null,function($actor)use($org,$contact,$name,$email,$independent,$revision):void{$row=$this->resource('contacts',$org,$contact);if(!hash_equals(self::contactRevision($row),$revision)){throw new DomainException('Contact changed; reload before retrying.');}$this->pdo->prepare('UPDATE contacts SET name=?,email=?,independent_claim_allowed=? WHERE organisation_id=? AND id=?')->execute([$name,$email,(int)$independent,$org,$contact]);$this->audit($org,$actor,'contact.edit',$contact);});
+    }
 
     public function consent(string $reference,string $surface,mixed $code,bool $link,bool $grant): bool
     {
@@ -257,12 +262,16 @@ final readonly class OrganisationService
         });
     }
 
-    private function write(string $reference,int $org,string $cap,?int $location,Closure $operation): mixed
-    { return $this->identity->asActor($reference,'app',function($actor) use($org,$cap,$location,$operation){$this->lockOrganisation($org);$this->requireCapability($org,$actor['account_id'],$cap,$location);return $operation($actor['account_id']);}); }
+    public function inScope(string $reference,int $org,string $cap,?int $location,Closure $operation,array $related=[]): mixed
+    {return $this->write($reference,$org,$cap,$location,$operation,$related);}
+    public function assertInTransaction(int $org,int $actor,string $cap,int $location):void
+    {if(!$this->pdo->inTransaction()){throw new \RuntimeException('A scoped transaction is required.');}$this->requireCapability($org,$actor,$cap,$location);}
+    private function write(string $reference,int $org,string $cap,?int $location,Closure $operation,array $related=[]): mixed
+    { return $this->identity->asActor($reference,'app',function($actor) use($org,$cap,$location,$operation){$this->lockOrganisation($org);$this->requireCapability($org,$actor['account_id'],$cap,$location);return $operation($actor['account_id']);},$related); }
     private function lockOrganisation(int $org): array { $q=$this->pdo->prepare('SELECT * FROM organisations WHERE id=? FOR UPDATE');$q->execute([$org]);return $q->fetch()?:throw new DomainException('Access denied.'); }
     private function allowed(int $org,int $actor,string $cap,?int $location=null): bool
     {
-        $q=$this->pdo->prepare('SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id JOIN accounts a ON a.id=g.account_id WHERE g.organisation_id=? AND g.account_id=? AND c.capability=? AND a.status=\'active\' AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) AND (g.location_id IS NULL OR g.location_id=?) LIMIT 1');$q->execute([$org,$actor,$cap,$this->date(),$this->date(),$location]);return (bool)$q->fetchColumn();
+        $q=$this->pdo->prepare('SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id JOIN accounts a ON a.id=g.account_id WHERE g.organisation_id=? AND g.account_id=? AND c.capability=? AND a.status=\'active\' AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) AND (g.location_id IS NULL OR g.location_id=?) LIMIT 1 FOR UPDATE');$q->execute([$org,$actor,$cap,$this->date(),$this->date(),$location]);return (bool)$q->fetchColumn();
     }
     private function requireCapability(int $org,int $actor,string $cap,?int $location=null): void { if(!$this->allowed($org,$actor,$cap,$location)){throw new DomainException('Access denied.');} }
     private function resource(string $table,int $org,int $id): array { $this->table($table);$q=$this->pdo->prepare('SELECT * FROM '.$table.' WHERE organisation_id=? AND id=? FOR UPDATE');$q->execute([$org,$id]);return $q->fetch()?:throw new DomainException('Resource unavailable.'); }
@@ -271,8 +280,9 @@ final readonly class OrganisationService
     private function grant(int $org,int $account,string $role,?int $location,int $grantor): void
     {
         $q=$this->pdo->prepare('SELECT id FROM organisation_access_assignments WHERE organisation_id=? AND account_id=? AND role_code=? AND location_id <=> ? AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)');$q->execute([$org,$account,$role,$location,$this->date(),$this->date()]);if($q->fetchColumn()){return;}
-        $this->pdo->prepare('INSERT INTO organisation_access_assignments(organisation_id,account_id,role_code,role_version,location_id,starts_at,granted_by) VALUES (?,?,?,1,?,?,?)')->execute([$org,$account,$role,$location,$this->date(),$grantor]);$id=(int)$this->pdo->lastInsertId();
-        $this->pdo->prepare('INSERT INTO assignment_capabilities SELECT ?,?,capability FROM role_template_capabilities WHERE role_code=? AND role_version=1')->execute([$org,$id,$role]);
+        $q=$this->pdo->prepare('SELECT MAX(version) FROM role_templates WHERE code=?');$q->execute([$role]);$version=(int)$q->fetchColumn();
+        $this->pdo->prepare('INSERT INTO organisation_access_assignments(organisation_id,account_id,role_code,role_version,location_id,starts_at,granted_by) VALUES (?,?,?,?,?,?,?)')->execute([$org,$account,$role,$version,$location,$this->date(),$grantor]);$id=(int)$this->pdo->lastInsertId();
+        $this->pdo->prepare('INSERT INTO assignment_capabilities SELECT ?,?,capability FROM role_template_capabilities WHERE role_code=? AND role_version=?')->execute([$org,$id,$role,$version]);
     }
     private function once(int $org,int $actor,string $key,array $payload,Closure $operation): mixed
     {

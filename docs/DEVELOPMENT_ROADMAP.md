@@ -90,3 +90,7 @@ Implementation of the approved slice now includes reviewed migrations, standalon
 ## M2 acceptance / M3 current authority — F50
 
 Owner successfully tested M2 UAT and formally accepted local M2. Temporary synthetic mail/basic layouts and outstanding accessibility/browser/security/logging checks carry forward. Merge accepted passing M2 to main and verify main CI, then local M3 is explicitly authorised under F48. Deliver working personal/tenant horse/location/association/shared-loan/residency/package/admission/departure journeys; resolve genuinely open policy as one concise request while progressing independent approved scope. No M3 main merge, M4, real data/live billing/mail/payment or hosting authorised. M0-B remains mandatory before deployment.
+
+## Current M3 delivery — F51
+
+The consolidated authority/capacity/package policy is owner-approved with amendments recorded in DECISIONS.md F51. M2 was accepted/merged and main CI passed before M3 began. Basic personal/tenant horse journeys, private locations, consented sharing/linking, canonical identity, one primary residency, zero-cost quota, versioned weekly/monthly package terms and admissions/departures/transfers are delivered locally on codex/m3-horses-livery for UAT. See M3_REVIEW.md for exact executed evidence and remaining verification. This does not authorise M3 main merge, M4, real data/billing/mail/payment or hosting; M0-B and carried privacy/accessibility/security gates persist.

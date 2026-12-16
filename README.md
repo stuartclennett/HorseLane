@@ -83,7 +83,7 @@ Approved HorseLane identity sources are the seven runtime files under `assets/br
 
 Deploy `public/marketing` alone to any static host for the corporate site, independently of Composer/PHP/databases/configuration. This is capability documentation, **not deployment authorisation**. Fictional examples do not approve product policies, prices or subscriptions. No mail/payment adapter, authentication/onboarding workflow or M2 schema exists in M1.
 
-## Current M2 scope
+## Accepted M2 foundation
 
 One immutable account identity, unique verified email login, independent registration from age 16, 60-minute idle / 12-hour absolute host-specific sessions, optional organisation associations and approved synthetic M2 slice. Standalone My Horse/private or non-HorseLane locations are later-milestone requirements without organisation dependency. No real data/mail/payment/deployment or direct main merge/push authority. F48 authorises routine branch publication and reviewed local dev/test migrations. See [M2 decisions](docs/M2_DECISIONS.md), [schema review](docs/M2_SCHEMA_REVIEW.md) and [logging package](docs/M2_LOGGING_APPROVAL.md) for actual prerequisites and status; approval is not an implemented feature/test pass.
 
@@ -128,3 +128,16 @@ php bin/synthetic-mail.php --email=customer@m2-uat.example --purpose=invitation
 Choose registration, recovery, email-change or invitation as appropriate. This prints only the latest specifically selected private synthetic delivery to the owner's console, not an HTTP response or diagnostic log. It does not establish that an expired/consumed code is still valid. Do not redirect its output into repository files/logs. Invitation review now shows the intended organisation/contact/role/location before explicit consent; the owner separately confirms. Existing canonical contact identity is preserved when staff access is ended and later renewed through fresh two-party consent.
 
 UAT: independently register a fresh fictional email and verify/sign in; open personal home with no organisation; switch the owner's two organisations and resume/add drafts; add activities/sites/facilities and rename facilities; compare North-only manager and read-only reader; accept the customer's invitation then confirm as owner; revoke/reinvite staff and check personal history survives. Also check narrow layout, keyboard/200% zoom, focus and announcements manually. M2_REVIEW.md §18 contains current evidence/remaining gates. No real data/mail/payment, hosting, main merge or M3.
+
+## Current M3 UAT
+
+[M3_REVIEW.md](docs/M3_REVIEW.md) is the current implementation/evidence record. M2 is owner-accepted and merged to passing main; M3 remains a separate UAT branch. Open https://my.horselane.test/index.php/account/horses for personal horses and https://app.horselane.test/index.php/account/livery after selecting an organisation. All screens use the existing account authentication, Country Estate components and fixed-page private-code workflows.
+
+`php bin/seed-m3-uat.php --create` adds only local synthetic dev fixtures and preserves them/passwords on rerun. Four accounts at @m3-uat.example (owner, personal, borrower, manager) have passwords only in protected runtime/dev/m3-uat-accounts.private.json. Oakbrook has North/South sites, an occupied zero-cost package and a weekly DIY admission; Rivergate has a pending association for that same physical horse and an empty zero-cost package. The personal account has Willow's authorised Oakbrook history and Juniper at an independent non-HorseLane yard; borrower has an explicit pending Juniper loan offer; manager is North-only. Existing M2 UAT fixtures remain untouched.
+
+Select one private delivery in the owner's console (never redirect into Git/logs):
+```text
+php bin/synthetic-mail.php --email=borrower@m3-uat.example --purpose=horse-sharing
+php bin/synthetic-mail.php --email=personal@m3-uat.example --purpose=horse-link
+```
+The second code is Rivergate's pending invitation; Oakbrook was already associated by both synthetic actors. Preview the offer in My horses before consent, then confirm Rivergate as owner. Admission remains blocked until Oakbrook explicitly records departure. Linkage itself neither moves the horse nor shares private profiles/expenses. Package edits create future versions; existing admissions keep their original terms, including zero pricing. Physical-resource capacity, live billing, legal ownership disputes/transfers, uploads and commercial My Horse limits remain deferred. Times/history use server UTC; legal ownership is not verified by record creation.
