@@ -110,9 +110,9 @@ final class AccountViewTest extends TestCase
         self::assertSame(1,$x->query('//header//a[@href="/index.php/account/settings"]')->length);
         self::assertSame(0,$x->query('//aside//a[@href="/index.php/account/password" or @href="/index.php/account/email"]')->length);
         self::assertSame(1,$x->query('//aside[contains(@class,"offcanvas-lg")]')->length);
-        self::assertSame(1,$x->query('//aside//section[@aria-label="Development tools"]')->length);
+        self::assertSame(0,$x->query('//aside//section[@aria-label="Development tools"]')->length);self::assertSame(0,$x->query('//main//*[@class="hl-reference-notice mb-4"]')->length);
         $html=$this->page('settings');
-        self::assertStringContainsString('Change password',$html);self::assertStringContainsString('Change login email',$html);
+        self::assertStringContainsString('Design reference',$html);self::assertStringContainsString('Change password',$html);self::assertStringContainsString('Change login email',$html);
         $html=$this->page('password',['surface'=>'app','data'=>['navigation_organisation'=>['id'=>1,'name'=>'Fictional yard']]]);
         @$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);
         self::assertSame('/index.php/account/settings',$x->evaluate('string(//aside//a[@aria-current="page"]/@href)'));

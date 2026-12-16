@@ -31,7 +31,7 @@ HorseLane should feel like modern British countryside meets professional busines
 | Rendering | Server-rendered PHP templates and reusable partials |
 | Interactivity | Vanilla JavaScript and Bootstrap's official JS bundle; progressive enhancement where practical |
 | Styling | Shared HorseLane theme CSS, semantic CSS custom properties and Bootstrap component overrides |
-| Fonts | Locally hosted Lora and Inter, with system fallbacks |
+| Fonts | Locally hosted Lora candidate, with Georgia and generic serif fallbacks; owner visual review pending |
 | Build | No mandatory Node.js, Sass compilation or frontend framework on the production server |
 | Browser targets | Current mainstream desktop and mobile browsers; verify Android Chrome and iOS Safari as well as desktop browsers |
 
@@ -130,7 +130,7 @@ Illustrative CSS, not production code or a complete theme:
   --bs-primary-rgb: 36, 76, 60;
   --bs-link-color: var(--hl-primary);
   --bs-link-hover-color: var(--hl-primary-hover);
-  --bs-body-font-family: Inter, system-ui, sans-serif;
+  --bs-body-font-family: Lora, Georgia, serif;
 }
 .btn-primary {
   --bs-btn-color: #fff;
@@ -152,16 +152,17 @@ Complete the outline, disabled, validation, focus, link, form and other componen
 
 | Use | Recommended treatment |
 |---|---|
-| Brand wordmark and editorial/marketing headings | Lora, serif fallback Georgia |
-| Application headings | Inter semibold |
-| Body, forms, labels, tables | Inter, system sans-serif fallback |
-| Money and numeric columns | Inter with `font-variant-numeric: tabular-nums` |
-| Base text | 16px / 1.5 line height (respect browser zoom) |
+| HorseLane wordmark | Approved outlined artwork, unchanged; never recreated with a font |
+| Editorial/marketing headings | Lora medium (500), Georgia, serif |
+| Application headings | Lora semibold (600), Georgia, serif |
+| Body, forms, labels, tables, cards and navigation | Lora regular (400); medium controls (500); Georgia, serif fallbacks |
+| Money and numeric columns | Lora with lining/tabular numeric feature requests, exact decimal values and clear alignment |
+| Base text | 16px / 1.65 line height (respect browser zoom); Lora candidate pending visual approval |
 | Page heading | 24–32px depending on viewport |
 | Section heading | 18–22px |
 | Secondary metadata | 14px normally; avoid tiny text for operational information |
 
-Use actual heading hierarchy and form labels, not just visual bold text. Use normal sentence case. Avoid all-caps except short optional section labels. The final HorseLane logo/wordmark is not yet designed; use a text wordmark initially without pretending it is a finished logo. Confirm redistribution licences for font files and vendor assets.
+Use actual heading hierarchy and form labels, not just visual bold text. Use normal sentence case. Avoid all-caps except short optional section labels. Retain the approved HorseLane wordmark artwork unchanged; application typography must never retype or replace its outlined lettering. Confirm redistribution licences for font files and vendor assets.
 
 Prefer Bootstrap's existing spacing scale (4, 8, 16, 24, 48px at the default root size). Use 12px where compact grouping calls for it. Use restrained 6–8px corners, fine borders and little or no shadow; reserve stronger elevation for overlays. White cards on ivory backgrounds; pale sage sidebar; forest top bar. Maintain clear whitespace between sections. Avoid nesting cards unnecessarily.
 
@@ -342,7 +343,7 @@ Implemented theme snapshots use Bootstrap 5.3.9, Bootstrap Icons 1.13.1, Inter a
 
 **Authority (F40/F41):** The owner approved the supplied HorseLane-brand.zip, authorised integration on codex/m1-baseline, subsequently approved the integration/visual design and formally accepted M1 on 16 December 2026. Branding/docs commit/push and a CI-gated merge/main push are authorised. Hosting, system configuration and M2 are not authorised.
 
-The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Inter and Lora remain locally hosted application/editorial fonts, not replacements for the approved outlined wordmark. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
+The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Application/editorial typography is independent of the approved outlined wordmark; the M3 Lora candidate below changes interface fonts only. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
 
 ### 15.1 Variants and accessible placement
 
@@ -426,10 +427,15 @@ These standards apply during the current M3 refinement and every subsequent mile
 - Group sidebar links logically, placing everyday operational tasks first. Clearly mark the active item with the Country Estate palette, a visible non-colour cue and `aria-current`. Record/create/edit tasks highlight their parent collection.
 - Consolidate password, login email and other account-management choices under **Account settings**. Show the signed-in identity consistently in the application header, rather than repeating it on individual pages.
 - Use one principal page heading, with meaningful record/task context and no redundant repetition. Use subordinate headings only for genuine subsections.
-- Use available screen width with comfortable responsive spacing. Keep development-only navigation/notifications visibly labelled and distinct from ordinary application functionality.
+- Use available screen width with comfortable responsive spacing. Avoid persistent development reminders in operational layouts. Keep design-reference access under Account settings and retain its development-only route restrictions.
 - Personal and organisation portals reuse shared header, sidebar/offcanvas and page-heading components. These standards apply to current refinement and subsequent work without expanding milestone scope.
 
 ### Direct, secure sign-out and purposeful steps
 
 - Selecting **Sign out** immediately submits the existing secure, CSRF-protected POST workflow, terminates only the current portal session and redirects to sign-in. Do not present an intermediate sign-out page or perform logout through GET. Retain **Sign out everywhere** as a separate protected action under Account settings.
 - Avoid intermediate pages and confirmation steps that serve no meaningful user purpose. Preserve meaningful security, authorisation, consent and consequential-action checks; this rule does not waive them.
+### M3 typography candidate and overflow review — awaiting owner visual approval
+
+The shared theme now uses the existing locally hosted Lora variable font (400/500/600), with Georgia and generic serif fallbacks, throughout body text, navigation, headings, controls, buttons, cards and tables. Shared editorial headings use medium weight; operational headings/emphasis use semibold. Body/control spacing and lining/tabular numeric feature requests support reading operational data. The design-system reference shows the candidate and numerical samples. This is an implemented candidate for visual review, **not a final owner-approved typography decision**; earlier Inter/Lora M1 snapshots remain historical evidence. No external font requests or new dependencies. The original outlined HorseLane wordmark, palette and Bootstrap conventions remain unchanged.
+
+Remove the operational Development only sidebar reminder and synthetic-development banner rather than hiding their overflow. Retain a plain Design reference link under Account settings; no access-control or production-route restriction is changed. Shared flex children have shrinkable minimum widths and long text wraps; page-level overflow must not be hidden/clipped as a substitute for a working layout. Information-dense tables may scroll inside their responsive container without widening the page. Verify actual page/menu widths at mobile and desktop sizes and record manual/native zoom/accessibility limitations honestly.
