@@ -1,7 +1,7 @@
 # HorseLane — M2 implementation evidence
 
 **Date:** 16 December 2026  
-**Status:** Ready for practical local synthetic UAT, **not owner-accepted**. §18 is the current checkpoint; earlier sections preserve prior evidence and outstanding verification. No main merge, hosted deployment or later milestone.
+**Status:** Formally owner-accepted for local development; §19 records acceptance and conditional local M3 authority. Earlier sections preserve executed evidence and outstanding checks. No hosted readiness is implied.
 
 ## 1. Authority and scope of this checkpoint
 
@@ -245,3 +245,9 @@ Final test follow-up **6aee6c6fbe1869cd1bfa7e9c5080dbab2e515618** passed [Founda
 **Short UAT sequence:** (1) register a fresh .example identity, verify in the same browser and sign in to personal; (2) owner signs into app, switches the two drafts, adds an activity/site/facilities and edits names; (3) North manager sees/edits North only, reader has no mutation forms; (4) customer reviews invitation in personal, explicitly consents, owner confirms, customer sees personal link but no app staff access; (5) revoke/reinvite staff using current verified email and retain the one personal link/history; (6) inspect narrow layout, 200% zoom, keyboard/focus and assistive announcements. Convenient email links remain deferred behind logging privacy; no real delivery, horses or billing.
 
 **Completion verification:** full `php -d xdebug.mode=off -d xdebug.log= vendor/bin/phpunit`: **83 tests / 468 assertions**, passed; lint **85 files**, assets consistent; Composer strict/platform/advisory checks passed with no advisories. Trusted local `verify-http.php` **235/235**, `verify-access-logs.php` **48/48**, updated test-only `verify-m2.php` **111/111**. These completion checks ran once after the application edits; targeted checks were used during development. Test accounts/orgs zero after cleanup; private environment restored to local/no pending test state. UAT fixture rerun preserved the five accounts/passwords; selected private mail-console lookup succeeded without printing its code into evidence. Reviewed 16 candidate files: zero database/UAT credential matches or private/runtime findings, all eleven vendor hashes unchanged. No schema/public/assets/Composer or original M0/M1 report changes. Main unchanged. Actual remote CI is recorded after execution; M2 remains awaiting practical UAT, not formally accepted.
+
+## 19. Formal M2 acceptance and M3 authorisation
+
+The owner successfully completed the supplied practical UAT scenarios and formally accepted **M2 for local development**. Synthetic email delivery is temporary; basic operational layouts will be refined as the product develops. Outstanding accessibility/browser/security coverage and logging privacy checks remain requirements, not passing results. M0-B remains mandatory before hosting; no real data/mail/payment or deployment authorised.
+
+The owner authorises committing acceptance documentation, merging the passing codex/m2-identity branch to main and verifying main CI. Only after main passes, proceed with local M3 under F48: standalone horses/private and non-HorseLane locations, tenant/customer/horse records, explicit authorised associations, shared ownership/loans, horse-specific residency, custom versioned packages and admissions/departures/history. Consolidate unresolved product/authority policies; implement independent approved work meanwhile. No physical Computer Use, M4, live billing or hosting. Acceptance is owner-reported UAT, distinct from earlier executed automated evidence.

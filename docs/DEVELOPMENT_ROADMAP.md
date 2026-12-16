@@ -86,3 +86,7 @@ Local M2 implementation is **authorised** under M2_DECISIONS.md §10, with uniqu
 ## Current local M2 checkpoint — F49/F48
 
 Implementation of the approved slice now includes reviewed migrations, standalone identity/recovery/email-change, tenant grants/contact confirmation, draft onboarding, synthetic entitlements and shared screens. M2_REVIEW.md records completed automated evidence and remaining acceptance tests; M2 is not formally accepted. F49 approved only the revised limited logging system package; native diagnostics remain and URL secrets/real data remain gated. Continue to review/finish M2 under F48, with no main merge/direct push, M3 or hosting. Earlier M1/pending-M2 statements in the chronological record do not supersede F41/F47–F49.
+
+## M2 acceptance / M3 current authority — F50
+
+Owner successfully tested M2 UAT and formally accepted local M2. Temporary synthetic mail/basic layouts and outstanding accessibility/browser/security/logging checks carry forward. Merge accepted passing M2 to main and verify main CI, then local M3 is explicitly authorised under F48. Deliver working personal/tenant horse/location/association/shared-loan/residency/package/admission/departure journeys; resolve genuinely open policy as one concise request while progressing independent approved scope. No M3 main merge, M4, real data/live billing/mail/payment or hosting authorised. M0-B remains mandatory before deployment.
