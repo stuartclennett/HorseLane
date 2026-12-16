@@ -10,12 +10,12 @@
 <?php else: ?>
 <label class="form-label" for="<?= H::escape($id) ?>"><?= H::escape($field['label']) ?><?= $required?' <span class="hl-muted">(required)</span>':'' ?></label>
 <?php if($type==='select'): ?>
-<select class="form-select<?= $invalid?' is-invalid':'' ?>" id="<?= H::escape($id) ?>" name="<?= H::escape($key) ?>"<?= $required?' required':'' ?> aria-describedby="<?= H::escape($id) ?>-help<?= $invalid?' '.H::escape($id).'-error':'' ?>"<?= $invalid?' aria-invalid="true"':'' ?>><?php foreach($field['options'] as $value=>$label): ?><option value="<?= H::escape($value) ?>"><?= H::escape($label) ?></option><?php endforeach; ?></select>
+<select class="form-select<?= $invalid?' is-invalid':'' ?>" id="<?= H::escape($id) ?>" name="<?= H::escape($key) ?>"<?= $required?' required':'' ?> aria-describedby="<?= H::escape($id) ?>-help<?= $invalid?' '.H::escape($id).'-error':'' ?>"<?= $invalid?' aria-invalid="true"':'' ?>><?php foreach($field['options'] as $value=>$label): ?><option value="<?= H::escape($value) ?>"<?= isset($field['value'])&&(string)$field['value']===(string)$value?' selected':'' ?>><?= H::escape($label) ?></option><?php endforeach; ?></select>
 <?php else: ?>
 <input class="form-control<?= $invalid?' is-invalid':'' ?>" type="<?= H::escape($type) ?>" id="<?= H::escape($id) ?>" name="<?= H::escape($key) ?>"<?= $required?' required':'' ?><?= $type==='password'?' maxlength="512"':'' ?><?= isset($field['value'])&&$type!=='password'?' value="'.H::escape($field['value']).'"':'' ?><?= isset($field['autocomplete'])?' autocomplete="'.H::escape($field['autocomplete']).'"':'' ?><?= $invalid?' aria-invalid="true"':'' ?> aria-describedby="<?= H::escape($id) ?>-help<?= $invalid?' '.H::escape($id).'-error':'' ?>">
 <?php endif; ?>
 <?php endif; ?>
-<div class="form-text" id="<?= H::escape($id) ?>-help"><?= H::escape($field['help']??($required?'Complete this field.':'Optional.')) ?></div>
+<div class="form-text" id="<?= H::escape($id) ?>-help"><?= H::escape($field['help']??($required?'Required.':'Optional.')) ?></div>
 <?php if($invalid): ?><div class="invalid-feedback d-block" id="<?= H::escape($id) ?>-error"><?= H::escape($invalid) ?></div><?php endif; ?>
 </div>
 <?php endforeach; ?><button class="btn btn-primary" type="submit"><?= H::escape($button??'Save') ?></button>

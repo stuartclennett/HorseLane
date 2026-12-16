@@ -23,7 +23,7 @@ final readonly class FileSyntheticDelivery implements SyntheticDelivery
         $address=new LoginEmail($email);
         if(!str_ends_with($address->key,'.example')||!in_array($purpose,['registration','recovery','email-change','invitation','password-changed','email-change-notice','email-changed'],true)
             ||($code!==''&&!preg_match('/\A[0-9a-f]{64}\z/D',$code))){throw new RuntimeException('Only fictional .example delivery is enabled locally.');}
-        $payload=json_encode(['purpose'=>$purpose,'recipient'=>$address->address,'code'=>$code,'created_at'=>gmdate('c')],JSON_THROW_ON_ERROR);
+        $payload=json_encode(['purpose'=>$purpose,'recipient'=>$address->address,'code'=>$code,'created_at'=>(new \DateTimeImmutable('now',new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.u\Z')],JSON_THROW_ON_ERROR);
         $mask=umask(0077);
         try{
             $path=$this->directory.'/'.bin2hex(random_bytes(16)).'.json';$file=fopen($path,'xb');

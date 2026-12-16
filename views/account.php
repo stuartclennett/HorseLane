@@ -7,10 +7,12 @@ $password=$text('Password',['type'=>'password','autocomplete'=>'new-password','h
 $code=$text('Verification code',['autocomplete'=>'one-time-code','help'=>'Paste the code from the private synthetic mailbox. Codes are never placed in URLs.']);
 $types=$text('Activity type',['type'=>'select','options'=>['livery'=>'Livery','club'=>'Riding club','venue'=>'Venue']]);
 $timezone=$text('Time zone',['value'=>'Europe/London']);
-$form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error):void{
+$values=$values??[];
+$form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error,$values):void{
     $formId=$formId!==''?$formId:($target==='organisation'?($hidden['action']??'organisation'):$target);
     if(isset($hidden['operation'])){$hidden['operation']=hash('sha256',$hidden['operation'].'|'.$formId);}
     $active=$error!==null&&($page!=='organisation'||$formId===$postedAction);
+    if($active||($error===null&&in_array($page,['verify','login'],true))){foreach($fields as $key=>&$field){if(isset($values[$key])&&!in_array($field['type']??'text',['password','checkbox'],true)){$field['value']=$values[$key];}}unset($field);}
     echo $this->render('components/account-form',compact('legend','target','fields','hidden','button','formId','csrf','fieldErrors','active'));
 };
 ?>
@@ -42,10 +44,16 @@ case 'email-confirm':$form('Confirm new login address','email-confirm',['code'=>
 case 'logout': ?>
 <p>Ordinary sign-out ends this portal session. Signing out everywhere also revokes your other portal sessions.</p>
 <?php $form('Sign out','logout',['everywhere'=>$text('Sign out everywhere',['type'=>'checkbox','required'=>false])],[],'Sign out');break;
-case 'invitation':$form('Consent to a specific invitation','invitation',['code'=>$code,'link_consent'=>$text('I consent to linking the intended contact to my existing personal identity.',['type'=>'checkbox']),'grant_consent'=>$text('I accept the offered staff access, if this invitation includes it.',['type'=>'checkbox','required'=>false])],[],'Record consent'); ?>
-<p>The organisation must separately verify and confirm you. Consent alone grants no contact history or staff permissions.</p><?php break;
+case 'invitation':
+    $offer=$data['offer']??null;
+    if($offer){ ?><section class="hl-panel p-3 mb-4"><h2 class="h4">Invitation from <?= H::escape($offer['organisation']) ?></h2><p>Intended contact: <strong><?= H::escape($offer['contact']) ?></strong>.</p><p>Staff access: <strong><?= H::escape(['reader'=>'Organisation reader','location_manager'=>'Location manager'][$offer['role_code']]??'None — contact link only') ?></strong><?= $offer['location']?' at '.H::escape($offer['location']):'' ?>.</p></section><?php
+        $form('Your explicit consent','invitation',['link_consent'=>$text('I confirm this is my contact record and consent to its association with my existing identity.',['type'=>'checkbox']),...($offer['role_code']!==null?['grant_consent'=>$text('I accept the staff role and location scope shown above.',['type'=>'checkbox'])]:[])],['action'=>'consent','invitation_id'=>$offer['id']],'Record consent','invitation-consent');
+    }
+    $form('Review an invitation code','invitation',['code'=>$code],['action'=>'review'],'Review invitation'); ?>
+<p>The organisation must separately verify and confirm you. Consent alone grants no contact history or staff permissions. If you have not registered yet, sign out and register independently with the invited address first.</p><?php break;
 case 'home': ?>
 <section class="hl-panel p-4 mb-4"><h2 class="h4">Your independent personal account</h2><p>Organisation associations are optional. This account remains yours when joining or leaving organisations. Horse profiles, private/non-HorseLane locations and full My Horse are later-milestone features.</p></section>
+<?php if($surface==='app'): ?><a class="btn btn-primary mb-4" href="/index.php/account/organisations">Open or create an organisation</a><?php endif; ?>
 <section class="hl-panel p-4"><h2 class="h4">Authorised organisation contact links</h2><?php if(empty($data['links'])): ?><p>No confirmed contact links. You can use this personal account without one.</p><?php else: ?><ul><?php foreach($data['links'] as $link): ?><li><?= H::escape($link['organisation']) ?> — <?= H::escape($link['contact']) ?></li><?php endforeach; ?></ul><?php endif; ?></section>
 <?php break;
 case 'organisations':
@@ -56,29 +64,35 @@ case 'organisation':
     $tenant=$data['tenant']??null;
     if(!$tenant){ ?><p>Choose an organisation from your authorised list first.</p><?php break; }
     $org=$tenant['organisation'];$hidden=['organisation_id'=>$org['id'],'operation'=>$operation];
-    ?><h2><?= H::escape($org['name']) ?></h2><p>Draft configuration — no commercial activation, publication or billing.</p>
+    ?><h2><?= H::escape($org['name']) ?></h2><p>Draft configuration — no commercial activation, publication or billing.</p><nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Organisation sections"><a href="#business">Activities</a><a href="#locations">Locations and facilities</a><?php if($tenant['can_manage']): ?><a href="#people">Customers and staff</a><?php endif; ?><a href="/index.php/account/organisations">Create another organisation</a></nav>
     <div class="row g-4"><?php foreach(['activities'=>'Activities','locations'=>'Locations','facilities'=>'Facilities','contacts'=>'People & contacts'] as $section=>$label): ?><section class="col-12 col-md-6"><div class="hl-panel p-3 h-100"><h3 class="h5"><?= H::escape($label) ?></h3><?php if(empty($tenant[$section])): ?><p class="hl-muted">No accessible records.</p><?php else: ?><ul><?php foreach($tenant[$section] as $record): ?><li><?= H::escape($record['name']??$record['type']) ?></li><?php endforeach; ?></ul><?php endif; ?></div></section><?php endforeach; ?></div>
     <?php
-    $locations=[];foreach($tenant['locations'] as $record){$locations[$record['id']]=$record['name'];}
+    $locations=[];$facilityLocations=[];foreach($tenant['locations'] as $record){$locations[$record['id']]=$record['name'];if($record['can_manage_facilities']){$facilityLocations[$record['id']]=$record['name'];}}
     $activities=[];foreach($tenant['activities'] as $record){$activities[$record['id']]=$record['name'];}
     $locationField=$text('Location',['type'=>'select','options'=>$locations]);$activityField=$text('Activity',['type'=>'select','options'=>$activities]);
-    foreach($tenant['locations'] as $location){$form('Rename location','organisation',['name'=>$text('Location name',['value'=>$location['name']])],[...$hidden,'action'=>'rename','location_id'=>$location['id'],'version'=>$location['version']],'Save location','rename-'.$location['id']);}
+    ?><section id="locations" class="mt-4"><h3>Locations and facilities</h3><?php
+    foreach($tenant['locations'] as $location){if($location['can_manage']){$form('Rename '.$location['name'],'organisation',['name'=>$text('Location name',['value'=>$location['name']])],[...$hidden,'action'=>'rename','location_id'=>$location['id'],'version'=>$location['version']],'Save location','rename-'.$location['id']);}}
+    foreach($tenant['facilities'] as $facility){if($facility['can_manage']){$form('Facility at '.($locations[$facility['location_id']]??'location'),'organisation',['name'=>$text('Facility name',['value'=>$facility['name']])],[...$hidden,'action'=>'rename-facility','facility_id'=>$facility['id'],'version'=>$facility['version']],'Save facility name','rename-facility-'.$facility['id']);}}
     if($tenant['can_manage']){
         ?><p class="mt-4">A premises-free club can keep zero locations. Adding a location creates no activity or subscription.</p><?php
         $form('Add a location','organisation',['name'=>$text('Location name'),'timezone'=>$timezone],[...$hidden,'action'=>'location']);
-        $form('Add another activity','organisation',['type'=>$types,'name'=>$text('Activity name')],[...$hidden,'action'=>'activity']);
-        $form('Create a local contact','organisation',['name'=>$text('Contact name'),'email'=>[...$email,'required'=>false],'independent'=>$text('Eligible for independent contact linking (16 or over)',['type'=>'checkbox','required'=>false])],[...$hidden,'action'=>'contact']);
     }
-    if($locations){$form('Configure individual facilities','organisation',['location_id'=>$locationField,'type'=>$text('Facility type',['type'=>'select','options'=>['indoor_arena'=>'Indoor arena','outdoor_school'=>'Outdoor school','horse_shower'=>'Horse shower']]),'quantity'=>$text('Quantity (0–50)',['type'=>'number','value'=>'1'])],[...$hidden,'action'=>'facilities']);}
+    if($facilityLocations){$form('Add individual facilities','organisation',['location_id'=>$text('Location',['type'=>'select','options'=>$facilityLocations]),'type'=>$text('Facility type',['type'=>'select','options'=>['indoor_arena'=>'Indoor arena','outdoor_school'=>'Outdoor school','horse_shower'=>'Horse shower']]),'quantity'=>$text('Quantity (0–50)',['type'=>'number','value'=>'1'])],[...$hidden,'action'=>'facilities']);}
+    ?></section><section id="business" class="mt-4"><h3>Business activities</h3><ul><?php foreach($tenant['activities'] as $activity): ?><li><?= H::escape($activity['name']) ?> (<?= H::escape($activity['type']) ?>) — <?= H::escape($activity['state']) ?><?php foreach($tenant['associations'] as $association){if($association['activity_id']===$activity['id']){echo ' · '.H::escape($locations[$association['location_id']]??'');}} ?></li><?php endforeach; ?></ul><?php
+    if($tenant['can_manage']){$form('Add another activity','organisation',['type'=>$types,'name'=>$text('Activity name')],[...$hidden,'action'=>'activity']);}
     if($tenant['can_manage']&&$locations&&$activities){$form('Associate an existing location with an activity','organisation',['location_id'=>$locationField,'activity_id'=>$activityField],[...$hidden,'action'=>'associate']);}
     if($tenant['can_manage']&&$activities){$form('Check synthetic operational readiness','organisation',['activity_id'=>$activityField],[...$hidden,'action'=>'enable'],'Check entitlement and permission');}
+    ?></section><?php if($tenant['can_manage']): ?><section id="people" class="mt-4"><h3>Customers and staff</h3><p>Customer records can exist without an account. Sharing an email never links two people automatically.</p><ul><?php foreach($tenant['contacts'] as $contact): ?><li><?= H::escape($contact['name']) ?> — <?= H::escape($contact['email']??'No email recorded') ?> · <?= $contact['active_link_id']!==null?'Confirmed account link':'Not linked to an account' ?></li><?php endforeach; ?></ul><?php
+        $form('Create a customer/contact record','organisation',['name'=>$text('Contact name'),'email'=>[...$email,'required'=>false],'independent'=>$text('Eligible for independent contact linking (16 or over)',['type'=>'checkbox','required'=>false])],[...$hidden,'action'=>'contact']);
+    endif;
     if($tenant['can_manage']&&!empty($tenant['contacts'])){
         $contacts=[];foreach($tenant['contacts'] as $record){$contacts[$record['id']]=$record['name'];}
         $form('Invite a specific contact','organisation',['contact_id'=>$text('Contact',['type'=>'select','options'=>$contacts]),'email'=>$email,'role'=>$text('Optional staff scope',['type'=>'select','required'=>false,'options'=>[''=>'Contact link only','reader'=>'Organisation reader',...($locations?['location_manager'=>'Location manager']:[])]]),...($locations?['location_id'=>$locationField]:[])],[...$hidden,'action'=>'invite'],'Issue private synthetic invitation');
     }
     if($tenant['can_manage']){
-        foreach($tenant['invitations'] as $invite){if($invite['state']==='consented'){$form('Confirm the intended individual','organisation',['evidence'=>$text('I verified this claimant through our existing relationship and checked the invitation scope.',['type'=>'checkbox'])],[...$hidden,'action'=>'confirm','invitation_id'=>$invite['id']],'Confirm link and accepted scope','confirm-'.$invite['id']);}}
-        foreach($tenant['staff'] as $assignment){if($assignment['role_code']!=='owner'&&$assignment['revoked_at']===null){$form('End staff access ('.$assignment['role_code'].')','organisation',[],[...$hidden,'action'=>'revoke','assignment_id'=>$assignment['id']],'Revoke access','revoke-'.$assignment['id']);}}
+        ?><h4>Invitations</h4><?php foreach($tenant['invitations'] as $invite){ ?><p><?= H::escape($invite['contact_name']) ?> · <?= H::escape($invite['role_code']??'contact link only') ?><?= $invite['location_id']?' · '.H::escape($locations[$invite['location_id']]??'restricted location'):'' ?> · <?= H::escape($invite['state']) ?></p><?php if($invite['state']==='consented'){$form('Confirm '.$invite['contact_name'],'organisation',['evidence'=>$text('I verified this claimant through our existing relationship and checked the invitation scope above.',['type'=>'checkbox'])],[...$hidden,'action'=>'confirm','invitation_id'=>$invite['id']],'Confirm link and accepted scope','confirm-'.$invite['id']);}}
+        ?><h4>Staff access</h4><?php foreach($tenant['staff'] as $assignment){ ?><p><?= H::escape($assignment['display_name']) ?> · <?= H::escape($assignment['role_code']) ?> · <?= H::escape($assignment['location_id']!==null?($locations[$assignment['location_id']]??'Restricted location'):'All organisation locations') ?> · <?= $assignment['revoked_at']!==null?'Ended':'Current' ?></p><?php if($assignment['role_code']!=='owner'&&$assignment['revoked_at']===null){$form('End access for '.$assignment['display_name'],'organisation',[],[...$hidden,'action'=>'revoke','assignment_id'=>$assignment['id']],'Revoke access','revoke-'.$assignment['id']);}}
+        ?></section><?php
     }
     if(!$tenant['can_manage']){$form('Leave staff access','organisation',[],[...$hidden,'action'=>'leave'],'Leave staff access');?><p>Ends your operational access only. Personal contact identity/history and real-world contracts remain separate.</p><?php }
     break;

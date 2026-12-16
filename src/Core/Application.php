@@ -64,9 +64,11 @@ final readonly class Application
                     $headers['Allow'] = 'GET, HEAD' . ($request->path === '/design-system' ? ', POST' : '');
                 }
             } elseif ($routeName === 'home') {
-                $response = $this->config->allowsDevelopment($request->peer)
+                $response = $this->config->allowsIdentity($request->peer)&&in_array($surface,['my','app'],true)
+                    ? new Response('',302,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')])
+                    : ($this->config->allowsDevelopment($request->peer)
                     ? new Response('', 302, ['Location' => $surface === 'app' ? '/index.php/design-system' : '/index.php/preview'])
-                    : $this->error($renderer, 403, $id);
+                    : $this->error($renderer, 403, $id));
             } elseif ($routeName === 'protected') {
                 // No identity, role, tenant or entitlement is fabricated in M1.
                 $response = $this->error($renderer, 403, $id);

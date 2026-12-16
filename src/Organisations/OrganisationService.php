@@ -51,15 +51,26 @@ final readonly class OrganisationService
             if (!$grants->fetch()) { throw new DomainException('Access denied.'); }
             $out = ['organisation' => ['id'=>$org,'name'=>$row['name'],'timezone'=>$row['timezone'],'state'=>$row['state']], 'locations'=>[], 'facilities'=>[], 'activities'=>[], 'contacts'=>[], 'invitations'=>[], 'staff'=>[]];
             foreach ($this->rows('locations', $org) as $location) {
-                if ($this->allowed($org, $actor['account_id'], 'location.read', (int) $location['id'])) { $out['locations'][] = $location; }
+                if ($this->allowed($org, $actor['account_id'], 'location.read', (int) $location['id'])) {
+                    $location['can_manage']=$this->allowed($org,$actor['account_id'],'location.manage',(int)$location['id']);
+                    $location['can_manage_facilities']=$this->allowed($org,$actor['account_id'],'facility.manage',(int)$location['id']);
+                    $out['locations'][] = $location;
+                }
             }
             foreach ($this->rows('facilities', $org) as $facility) {
-                if ($this->allowed($org, $actor['account_id'], 'facility.read', (int) $facility['location_id'])) { $out['facilities'][] = $facility; }
+                if ($this->allowed($org, $actor['account_id'], 'facility.read', (int) $facility['location_id'])) {
+                    $facility['can_manage']=$this->allowed($org,$actor['account_id'],'facility.manage',(int)$facility['location_id']);
+                    $out['facilities'][] = $facility;
+                }
             }
             foreach (['activity.read'=>'activities','contact.read'=>'contacts','staff.read'=>'staff','contact_link.approve'=>'invitations'] as $cap=>$key) {
                 if ($this->allowed($org, $actor['account_id'], $cap)) { $out[$key] = $this->rows(['activities'=>'organisation_activities','contacts'=>'contacts','staff'=>'organisation_access_assignments','invitations'=>'invitations'][$key], $org); }
             }
             $out['can_manage'] = $this->allowed($org, $actor['account_id'], 'organisation.manage');
+            foreach($out['staff'] as &$staff){$q=$this->pdo->prepare('SELECT p.display_name FROM accounts a JOIN persons p ON p.id=a.person_id WHERE a.id=?');$q->execute([$staff['account_id']]);$staff['display_name']=$q->fetchColumn();}unset($staff);
+            foreach($out['invitations'] as &$invitation){$q=$this->pdo->prepare('SELECT name FROM contacts WHERE organisation_id=? AND id=?');$q->execute([$org,$invitation['contact_id']]);$invitation['contact_name']=$q->fetchColumn();}unset($invitation);
+            $out['associations']=[];
+            if($this->allowed($org,$actor['account_id'],'activity.read')){$q=$this->pdo->prepare('SELECT a.activity_id,a.location_id FROM activity_locations a WHERE a.organisation_id=?');$q->execute([$org]);$visible=array_column($out['locations'],'id');foreach($q->fetchAll() as $association){if(in_array($association['location_id'],$visible,true)){$out['associations'][]=$association;}}}
             return $out;
         });
     }
@@ -107,6 +118,18 @@ final readonly class OrganisationService
         });
     }
 
+    public function renameFacility(string $reference,int $org,int $facility,string $name,int $version): void
+    {
+        $name=$this->name($name);
+        $this->identity->asActor($reference,'app',function($actor)use($org,$facility,$name,$version):void{
+            $this->lockOrganisation($org);$row=$this->resource('facilities',$org,$facility);
+            $this->requireCapability($org,$actor['account_id'],'facility.manage',(int)$row['location_id']);
+            $q=$this->pdo->prepare("UPDATE facilities SET name=?,version=version+1 WHERE organisation_id=? AND id=? AND version=? AND state='active'");$q->execute([$name,$org,$facility,$version]);
+            if($q->rowCount()!==1){throw new DomainException('Facility changed or is unavailable. Reload before retrying.');}
+            $this->audit($org,$actor['account_id'],'facility.rename',$facility);
+        });
+    }
+
     public function associate(string $reference,int $org,int $activity,int $location): void
     {
         $this->write($reference,$org,'activity.manage',null,function($actor) use($org,$activity,$location): void {
@@ -133,7 +156,11 @@ final readonly class OrganisationService
         if(!$this->identity->reserveSyntheticDelivery($address->key,$source)){throw new DomainException('Please try this invitation later.');}
         $this->write($reference,$org,'staff.invite',null,function($actor) use($org,$contact,$address,$role,$location): void {
             $row=$this->resource('contacts',$org,$contact);
-            if(!(bool)$row['independent_claim_allowed']||$row['active_link_id']!==null){throw new DomainException('This claim requires review.');}
+            if(!(bool)$row['independent_claim_allowed']){throw new DomainException('This claim requires review.');}
+            if($row['active_link_id']!==null){
+                $q=$this->pdo->prepare("SELECT 1 FROM contact_links l JOIN accounts a ON a.person_id=l.person_id WHERE l.organisation_id=? AND l.contact_id=? AND l.id=? AND l.ends_at IS NULL AND a.login_email_key=? AND a.status='active' AND a.verified_at IS NOT NULL");
+                $q->execute([$org,$contact,$row['active_link_id'],$address->key]);if(!$q->fetchColumn()){throw new DomainException('This claim requires review.');}
+            }
             if($location!==null){$this->resource('locations',$org,$location);}
             $this->pdo->prepare("UPDATE invitations SET state='revoked' WHERE organisation_id=? AND contact_id=? AND state IN ('issued','consented')")->execute([$org,$contact]);
             $code=bin2hex(random_bytes(32));
@@ -148,12 +175,23 @@ final readonly class OrganisationService
         return $this->identity->asActor($reference,$surface,function($actor) use($code,$link,$grant): bool {
             $q=$this->pdo->prepare('SELECT * FROM invitations WHERE code_hash=?');$q->execute([hash('sha256',$code)]);$row=$q->fetch();
             if(!$row){return false;}$org=(int)$row['organisation_id'];$this->lockOrganisation($org);
-            $this->resource('contacts',$org,(int)$row['contact_id']);
+            $contact=$this->resource('contacts',$org,(int)$row['contact_id']);
+            if(!$contact['independent_claim_allowed']){return false;}
+            if($contact['active_link_id']!==null){$q=$this->pdo->prepare('SELECT 1 FROM contact_links WHERE organisation_id=? AND contact_id=? AND id=? AND person_id=? AND ends_at IS NULL');$q->execute([$org,$contact['id'],$contact['active_link_id'],$actor['person_id']]);if(!$q->fetchColumn()){return false;}}
             $row=$this->resource('invitations',$org,(int)$row['id']);
             $email=$this->pdo->prepare('SELECT login_email_key FROM accounts WHERE id=?');$email->execute([$actor['account_id']]);
             if($row['state']!=='issued'||$row['expires_at']<=$this->date()||!hash_equals($row['recipient_email_key'],$email->fetchColumn())||!$link||($row['role_code']!==null&&!$grant)){return false;}
             $this->pdo->prepare("UPDATE invitations SET claimant_account_id=?,link_consent=1,grant_consent=?,state='consented' WHERE organisation_id=? AND id=?")->execute([$actor['account_id'],(int)$grant,$org,$row['id']]);
             $this->audit($org,$actor['account_id'],'invitation.consent',(int)$row['id']);return true;
+        });
+    }
+
+    public function invitationOffer(string $reference,string $surface,mixed $code): ?array
+    {
+        if(!is_string($code)||!preg_match('/\A[0-9a-f]{64}\z/D',$code)){return null;}
+        return $this->identity->asActor($reference,$surface,function($actor)use($code):?array{
+            $q=$this->pdo->prepare("SELECT i.id,o.name AS organisation,c.name AS contact,i.role_code,l.name AS location FROM invitations i JOIN organisations o ON o.id=i.organisation_id JOIN contacts c ON c.organisation_id=i.organisation_id AND c.id=i.contact_id JOIN accounts a ON a.id=? LEFT JOIN locations l ON l.organisation_id=i.organisation_id AND l.id=i.location_id LEFT JOIN contact_links cl ON cl.organisation_id=c.organisation_id AND cl.contact_id=c.id AND cl.id=c.active_link_id WHERE i.code_hash=? AND i.recipient_email_key=a.login_email_key AND i.state='issued' AND i.expires_at>? AND c.independent_claim_allowed=1 AND (c.active_link_id IS NULL OR (cl.person_id=a.person_id AND cl.ends_at IS NULL))");
+            $q->execute([$actor['account_id'],hash('sha256',$code),$this->date()]);return $q->fetch()?:null;
         });
     }
 
@@ -165,12 +203,16 @@ final readonly class OrganisationService
             $this->lockOrganisation($org);$this->requireCapability($org,$actor['account_id'],'contact_link.approve');
             $peek=$this->resource('invitations',$org,$invitation);$contact=$this->resource('contacts',$org,(int)$peek['contact_id']);
             $row=$this->resource('invitations',$org,$invitation);
-            if($row['state']!=='consented'||$row['expires_at']<=$this->date()||!$row['link_consent']||!$row['claimant_account_id']||$contact['active_link_id']!==null||!$contact['independent_claim_allowed']){throw new DomainException('Claim unavailable or requires review.');}
+            if($row['state']!=='consented'||$row['expires_at']<=$this->date()||!$row['link_consent']||!$row['claimant_account_id']||!$contact['independent_claim_allowed']){throw new DomainException('Claim unavailable or requires review.');}
             $this->requireCapability($org,(int)$row['issuer_account_id'],'staff.invite');
             $account=$this->pdo->prepare("SELECT person_id,login_email_key FROM accounts WHERE id=? AND status='active' AND verified_at IS NOT NULL");$account->execute([$row['claimant_account_id']]);$person=$account->fetch();
             if(!$person||!hash_equals($row['recipient_email_key'],$person['login_email_key'])){throw new DomainException('Claim requires review.');}
-            $this->pdo->prepare('INSERT INTO contact_links(organisation_id,contact_id,person_id,consented_by,confirmed_by,starts_at) VALUES (?,?,?,?,?,?)')->execute([$org,$contact['id'],$person['person_id'],$row['claimant_account_id'],$actor['account_id'],$this->date()]);$link=(int)$this->pdo->lastInsertId();
-            $this->pdo->prepare('UPDATE contacts SET active_link_id=? WHERE organisation_id=? AND id=?')->execute([$link,$org,$contact['id']]);
+            if($contact['active_link_id']===null){
+                $this->pdo->prepare('INSERT INTO contact_links(organisation_id,contact_id,person_id,consented_by,confirmed_by,starts_at) VALUES (?,?,?,?,?,?)')->execute([$org,$contact['id'],$person['person_id'],$row['claimant_account_id'],$actor['account_id'],$this->date()]);$link=(int)$this->pdo->lastInsertId();
+                $this->pdo->prepare('UPDATE contacts SET active_link_id=? WHERE organisation_id=? AND id=?')->execute([$link,$org,$contact['id']]);
+            }else{
+                $q=$this->pdo->prepare('SELECT 1 FROM contact_links WHERE organisation_id=? AND contact_id=? AND id=? AND person_id=? AND ends_at IS NULL');$q->execute([$org,$contact['id'],$contact['active_link_id'],$person['person_id']]);if(!$q->fetchColumn()){throw new DomainException('Claim requires review.');}
+            }
             if($row['role_code']!==null){if(!$row['grant_consent']){throw new DomainException('Staff consent required.');}$this->requireCapability($org,$actor['account_id'],'staff.grant');$this->grant($org,(int)$row['claimant_account_id'],$row['role_code'],$row['location_id']===null?null:(int)$row['location_id'],$actor['account_id']);}
             $this->pdo->prepare("UPDATE invitations SET state='confirmed',confirmed_at=? WHERE organisation_id=? AND id=?")->execute([$this->date(),$org,$invitation]);$this->audit($org,$actor['account_id'],'invitation.confirm.known',$invitation);
         },$related);
@@ -228,6 +270,7 @@ final readonly class OrganisationService
     private function table(string $table): void { if(!in_array($table,['locations','facilities','contacts','organisation_activities','organisation_access_assignments','invitations'],true)){throw new \RuntimeException('Invalid repository table.');} }
     private function grant(int $org,int $account,string $role,?int $location,int $grantor): void
     {
+        $q=$this->pdo->prepare('SELECT id FROM organisation_access_assignments WHERE organisation_id=? AND account_id=? AND role_code=? AND location_id <=> ? AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)');$q->execute([$org,$account,$role,$location,$this->date(),$this->date()]);if($q->fetchColumn()){return;}
         $this->pdo->prepare('INSERT INTO organisation_access_assignments(organisation_id,account_id,role_code,role_version,location_id,starts_at,granted_by) VALUES (?,?,?,1,?,?,?)')->execute([$org,$account,$role,$location,$this->date(),$grantor]);$id=(int)$this->pdo->lastInsertId();
         $this->pdo->prepare('INSERT INTO assignment_capabilities SELECT ?,?,capability FROM role_template_capabilities WHERE role_code=? AND role_version=1')->execute([$org,$id,$role]);
     }

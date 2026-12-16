@@ -22,8 +22,8 @@ final readonly class AccountPortal
         if(!in_array($request->method,['GET','HEAD','POST'],true)){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD, POST']);}
         $identity=$this->runtime->identity;$organisations=$this->runtime->organisations;$csrf=new Csrf();$error=null;$status=200;$fieldErrors=[];
         $postedAction=is_string($request->input['action']??null)?$request->input['action']:'';
-        if(in_array($postedAction,['rename','confirm','revoke'],true)){
-            $recordKey=['rename'=>'location_id','confirm'=>'invitation_id','revoke'=>'assignment_id'][$postedAction];
+        if(in_array($postedAction,['rename','rename-facility','confirm','revoke'],true)){
+            $recordKey=['rename'=>'location_id','rename-facility'=>'facility_id','confirm'=>'invitation_id','revoke'=>'assignment_id'][$postedAction];
             $record=filter_var($request->input[$recordKey]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if($record!==false){$postedAction.='-'.$record;}
         }
@@ -33,7 +33,7 @@ final readonly class AccountPortal
         }
         $reference=is_string($session['identity_reference']??null)?$session['identity_reference']:'';
         $actor=$reference===''?null:$identity->accountForSession($reference,$surface);
-        if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/home']);}
+        if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')]);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){return new Response('',303,['Location'=>'/index.php/account/login']);}
         if($request->method==='POST'){
@@ -56,15 +56,17 @@ final readonly class AccountPortal
                 $destination='home';$message='Saved.';
                 switch($page){
                     case 'register':
+                        if(($input['age']??'')!=='1'){throw new FormError('age','Confirm that you are at least 16 and registering your own account.');}
                         $session['registration_flow']=$identity->requestRegistration($value('email'),$value('password'),$value('name'),($input['age']??'')==='1',$request->peer);
+                        $session['verification_email']=$value('email');
                         $destination='verify';$message='If eligible, a verification code is in the private synthetic mailbox. Continue in this browser.';break;
                     case 'verify':
                         if(!$identity->verifyRegistration($value('email'),$value('code'),$session['registration_flow']??null,$request->peer)){throw new InvalidArgumentException('The code or verification request is unavailable. Request a new code.');}
-                        unset($session['registration_flow']);$destination='login';$message='Email verified. Sign in to your personal account.';break;
+                        $session['login_email']=$value('email');unset($session['registration_flow'],$session['verification_email']);$destination='login';$message='Email verified. Sign in to your personal account.';break;
                     case 'login':
                         $token=$identity->authenticate($value('email'),$value('password'),$surface,$request->peer);
                         if($token===null){throw new InvalidArgumentException('Sign-in unsuccessful. Check your details or try again later.');}
-                        $session['identity_reference']=$token;Session::rotate($session);$message='Signed in.';break;
+                        $session['identity_reference']=$token;unset($session['login_email']);Session::rotate($session);$destination=$surface==='app'?'organisations':'home';$message='Signed in.';break;
                     case 'logout':
                         $identity->logout($reference,$surface,($input['everywhere']??'')==='1');$session=[];Session::rotate($session);$destination='login';$message='Signed out as requested.';break;
                     case 'recovery':$identity->requestRecovery($value('email'),$request->peer);$destination='reset';$message='If eligible, a recovery code is in the private synthetic mailbox.';break;
@@ -90,6 +92,7 @@ final readonly class AccountPortal
                             case 'select':$organisations->view($reference,$org);break;
                             case 'location':$organisations->addLocation($reference,$org,$value('name'),$value('timezone'),$value('operation'));break;
                             case 'rename':$organisations->renameLocation($reference,$org,$number('location_id'),$value('name'),$number('version'));break;
+                            case 'rename-facility':$organisations->renameFacility($reference,$org,$number('facility_id'),$value('name'),$number('version'));break;
                             case 'activity':$organisations->addActivity($reference,$org,$value('type'),$value('name'),$value('operation'));break;
                             case 'facilities':$qty=filter_var($input['quantity']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>50]]);if($qty===false){throw new InvalidArgumentException('Choose 0 to 50 facilities.');}$organisations->facilities($reference,$org,$number('location_id'),$value('type'),$qty,$value('operation'));break;
                             case 'associate':$organisations->associate($reference,$org,$number('activity_id'),$number('location_id'));break;
@@ -102,20 +105,34 @@ final readonly class AccountPortal
                             default:throw new InvalidArgumentException('Choose an available action.');
                         }
                         if($op!=='leave'){$session['organisation_id']=$org;}break;
-                    case 'invitation':if(!$organisations->consent($reference,$surface,$value('code'),($input['link_consent']??'')==='1',($input['grant_consent']??'')==='1')){throw new InvalidArgumentException('Invitation unavailable or needs review.');}$message='Consent recorded. The organisation must confirm before access is granted.';break;
+                    case 'invitation':
+                        if(($input['action']??'')==='review'){
+                            $code=$value('code');if($organisations->invitationOffer($reference,$surface,$code)===null){throw new FormError('code','Invitation unavailable or needs review.');}
+                            $session['invitation_offer_code']=$code;$destination='invitation';$message='Review the organisation and scope before consenting.';break;
+                        }
+                        $code=$input['code']??($session['invitation_offer_code']??null);
+                        if(($input['action']??'')==='consent'){
+                            $offer=$organisations->invitationOffer($reference,$surface,$code);
+                            if($offer===null||(int)$offer['id']!==$number('invitation_id')){throw new InvalidArgumentException('Invitation changed or expired. Review its code again.');}
+                        }
+                        if(!$organisations->consent($reference,$surface,$code,($input['link_consent']??'')==='1',($input['grant_consent']??'')==='1')){throw new InvalidArgumentException('Invitation unavailable or needs review.');}
+                        unset($session['invitation_offer_code']);$message='Consent recorded. The organisation must confirm before access is granted.';break;
                     default:throw new InvalidArgumentException('No action is available on this page.');
                 }
                 $session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$destination]);
-            }catch(InvalidArgumentException $e){$error=$e->getMessage();if($e instanceof FormError){$fieldErrors[$e->field]=$error;}$status=422;}catch(DomainException){$error='This action is unavailable for your current permissions or record state.';$status=403;}
+            }catch(InvalidArgumentException $e){$error=$e->getMessage();if($e instanceof FormError){$fieldErrors[$e->field]=$error;}$status=422;}catch(DomainException $e){$error=in_array($e->getMessage(),['Location changed or is unavailable. Reload before retrying.','Facility changed or is unavailable. Reload before retrying.','Synthetic activity entitlement required. Draft configuration remains available.'],true)?$e->getMessage():'This action is unavailable for your current permissions or record state.';$status=403;}
         }
         $notice=$session['account_notice']??null;unset($session['account_notice']);$data=[];
         if($actor!==null){
             if(in_array($page,['home','organisations','organisation'],true)){$data['organisations']=$organisations->organisations($reference,$surface);}
             if($page==='home'){$data['links']=$organisations->personalLinks($reference,$surface);}
+            if($page==='invitation'&&isset($session['invitation_offer_code'])){$data['offer']=$organisations->invitationOffer($reference,$surface,$session['invitation_offer_code']);}
             if($page==='organisation'&&$surface==='app'&&isset($session['organisation_id'])){
                 try{$data['tenant']=$organisations->view($reference,(int)$session['organisation_id']);}catch(DomainException){$error='Organisation access is no longer available.';$status=403;}
             }
         }
-        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
+        $values=[];foreach(['name','email','timezone','type','quantity','location_id','activity_id','contact_id','organisation_id','role'] as $key){if(is_string($request->input[$key]??null)&&strlen($request->input[$key])<=512){$values[$key]=$request->input[$key];}}
+        if($request->method!=='POST'){$values['email']=$page==='verify'?($session['verification_email']??''):($page==='login'?($session['login_email']??''):'');}
+        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
     }
 }

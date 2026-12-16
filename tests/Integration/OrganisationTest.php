@@ -64,6 +64,25 @@ final class OrganisationTest extends DatabaseTestCase
     private function operation(): string {return bin2hex(random_bytes(16));}
     private function denied(callable $operation): void {try{$operation();self::fail('Unauthorised operation succeeded.');}catch(DomainException){self::assertTrue(true);}}
 
+    public function testInvitationPreviewRegrantAndNamedFacilitiesKeepCanonicalIdentityAndScope(): void
+    {
+        $owner=$this->actor();$staff=$this->actor();$other=$this->actor();$org=$this->organisations->create($owner['app'],'M2 fixture UAT','Europe/London','livery',$this->operation());
+        $site=$this->organisations->addLocation($owner['app'],$org,'M2 fixture north','Europe/London',$this->operation());$south=$this->organisations->addLocation($owner['app'],$org,'M2 fixture south','Europe/London',$this->operation());
+        $facility=$this->organisations->facilities($owner['app'],$org,$site,'outdoor_school',1,$this->operation())[0];$restricted=$this->organisations->facilities($owner['app'],$org,$south,'outdoor_school',1,$this->operation())[0];
+        $contact=$this->organisations->contact($owner['app'],$org,'M2 fixture staff',null,true,$this->operation());
+        $this->organisations->invite($owner['app'],$org,$contact,$staff['email'],'location_manager',$site);$code=$this->delivery->messages[array_key_last($this->delivery->messages)]['code'];
+        self::assertNull($this->organisations->invitationOffer($other['my'],'my',$code));$offer=$this->organisations->invitationOffer($staff['my'],'my',$code);self::assertSame('M2 fixture north',$offer['location']);self::assertSame('location_manager',$offer['role_code']);self::assertArrayNotHasKey('code_hash',$offer);
+        self::assertTrue($this->organisations->consent($staff['my'],'my',$code,true,true));$this->organisations->confirm($owner['app'],$org,(int)$offer['id']);
+        $view=$this->organisations->view($owner['app'],$org);$assignment=null;foreach($view['staff'] as $grant){if((int)$grant['account_id']===$staff['id']){$assignment=(int)$grant['id'];}}
+        $this->organisations->renameFacility($staff['app'],$org,$facility,'M2 fixture named school',1);$this->denied(fn()=>$this->organisations->renameFacility($staff['app'],$org,$facility,'Stale name',1));$this->denied(fn()=>$this->organisations->renameFacility($staff['app'],$org,$restricted,'Forbidden',1));
+        $this->organisations->revoke($owner['app'],$org,$assignment);$this->denied(fn()=>$this->organisations->renameFacility($staff['app'],$org,$facility,'Revoked',2));
+        $this->denied(fn()=>$this->organisations->invite($owner['app'],$org,$contact,$other['email'],'reader',null));
+        $this->organisations->invite($owner['app'],$org,$contact,$staff['email'],'location_manager',$site);$code=$this->delivery->messages[array_key_last($this->delivery->messages)]['code'];$offer=$this->organisations->invitationOffer($staff['my'],'my',$code);
+        self::assertTrue($this->organisations->consent($staff['my'],'my',$code,true,true));$this->organisations->confirm($owner['app'],$org,(int)$offer['id']);$this->organisations->renameFacility($staff['app'],$org,$facility,'M2 fixture restored access',2);
+        self::assertCount(1,$this->organisations->personalLinks($staff['my']));$q=self::$pdo->prepare('SELECT COUNT(*) FROM contact_links WHERE organisation_id=? AND contact_id=?');$q->execute([$org,$contact]);self::assertSame(1,(int)$q->fetchColumn());
+        self::assertNull($this->organisations->invitationOffer($staff['my'],'my',$code));$view=$this->organisations->view($owner['app'],$org);self::assertSame('Fictional actor',$view['staff'][0]['display_name']);
+    }
+
     private function race(array $commands): array
     {
         $workers=[];$results=[];

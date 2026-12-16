@@ -12,7 +12,7 @@
 
 - PHP, MariaDB, Bootstrap, GitHub and initial shared hosting are fixed. Preserve migration to AWS/RDS for MariaDB without rewriting business logic. Do not introduce a new framework, mandatory service, production build tool or paid dependency without approval.
 - Work on the requested milestone only. For substantial work, state scope, dependencies, migration impact, security risks, acceptance tests and proposed assumptions first. Do not start the entire product at once.
-- Inspect existing code, schema and repository status before editing; preserve unrelated changes. Keep stable filenames; Git is the revision history. Do not create numbered copies of specifications or commit secrets, customer data, dumps or uploaded files.
+- Inspect repository status and only the code/schema relevant to the task before editing; preserve unrelated changes. Keep stable filenames; Git is the revision history. Do not create numbered copies of specifications or commit secrets, customer data, dumps or uploaded files.
 - Prefer small, coherent changes; reuse shared domain services and UI components. Follow existing conventions, or the approved architecture for new code. Document new configuration/dependencies. Use the standing authorisation below for routine milestone work; preserve unrelated owner changes and never expose secrets.
 - Add versioned migrations and appropriate tests for changed behaviour. Use real MariaDB for database integration and concurrency tests, not SQLite as a substitute. Every HorseLane table migration, including infrastructure tables, must explicitly specify ENGINE=InnoDB regardless of server defaults. Run the relevant checks and report exact commands, results and anything not run. Do not claim passing tests without execution.
 
@@ -37,6 +37,52 @@ Explicit **human owner approval remains mandatory** for:
 Automatic tool approval/sandbox escalation is **not owner approval** for a restricted action. Do not change Codex's own permission configuration. Consolidate related restricted changes into one concrete scoped proposal with impact, backup/recovery and verification, rather than ask for each command. Continue unaffected authorised work while approval is pending; no elapsed time or preselected answer counts as approval.
 
 Report concise meaningful checkpoints or genuine blockers; keep detailed commands/results/failures/manual limitations in the relevant milestone review. Preserve historical reports/acceptance records. Standing authority supersedes older routine commit/push/migration-confirmation holds in active workflow documents; it does not waive product decisions, testing, application security, system-change gates or hosted readiness.
+
+## Permanent working practices — efficient use of the usage allowance
+
+These instructions supplement all existing project requirements. Conserve the limited ChatGPT Plus allowance through focused work, without compromising code quality, security, reliability or required verification. Routine browser-check authority above does not authorise desktop control.
+
+### Computer use
+
+- Do not take control of the owner's desktop, mouse or keyboard unless explicitly requested by the owner.
+- Prefer command-line tools, scripts, HTTP requests and headless browser automation.
+- When manual visual verification is necessary, provide concise instructions and let the owner perform it. Retain the distinction between owner-reported and independently executed checks.
+- Do not repeatedly attempt unsuccessful browser automation; investigate a reasonable alternative or report the blocker.
+
+### Focused development
+
+- Work only on the current authorised milestone or task. Read only relevant documentation and source files; the authorities listed above identify applicable requirements, not a requirement to reread every specification for each small task.
+- Reuse established project patterns and infrastructure. Avoid unrelated exploration/refactoring, speculative improvements and premature optimisation.
+- Do not create additional work beyond the agreed specification without discussing it with the owner first. Routine engineering decisions within approved scope remain authorised.
+
+### Testing and verification
+
+- During development, run targeted tests appropriate to the changes. Avoid repeating the entire regression suite after individual minor changes.
+- Run the complete applicable verification suite at milestone completion, or earlier when the changes warrant it.
+- Do not repeat successful checks unless subsequent changes could invalidate their results. Do not reduce test coverage simply to conserve usage.
+- Preserve all security, data-isolation, accessibility and acceptance requirements. Report actual results and unexecuted checks accurately.
+
+### Documentation and session continuity
+
+- Keep documentation accurate, concise and proportionate; consolidate updates where practical.
+- Avoid repeatedly rewriting existing documentation or generating lengthy reports that duplicate recorded information. Preserve historical reports and acceptance records.
+- Maintain enough current project state in the repository for a new Codex session to resume without extensive investigation: current branch/milestone, implemented scope, relevant evidence, outstanding issues and next authorised work.
+
+### Handling problems
+
+- If an approach repeatedly fails, stop retrying it and investigate a reasonable alternative.
+- Avoid lengthy troubleshooting loops without meaningful progress. If still blocked, report the specific problem, recommended solution and any owner decision required.
+
+### Communication
+
+- Keep progress updates and completion summaries concise: changes, test results, outstanding issues and decisions required.
+- Do not reproduce lengthy command output unless relevant to a failure or requested by the owner. Keep necessary detailed evidence in the appropriate repository record without duplicating it.
+
+### Milestone management
+
+- Architecture, requirements and milestone planning remain separate from implementation. Codex primarily implements, technically reviews and verifies work against the agreed requirements.
+- Flag architectural concerns or specification inconsistencies before implementing affected functionality.
+- Never automatically start the next milestone; explicit owner authorisation is required. Preserve every existing safety, security, deployment and project-specific restriction.
 
 ## Product invariants
 
@@ -80,7 +126,7 @@ Acceptance criteria are met; tenant and permission boundary tests cover negative
 - Use isolated horselane_dev, horselane_test and horselane_demo schemas and dedicated credentials. Tests receive only a test-scoped account and cannot modify dev/demo through that account; never supply root/dev/demo secrets to automated tests.
 - Local MariaDB 11.8.10 and hosted 11.8.9 remain within the approved 11.8 target; verify actual hosting compatibility in M0-B. Always select the verified local MariaDB port 3307 explicitly rather than the alternate service on 3306.
 - M1/branding were formally accepted (F41) and merged to main after verified CI. That one-time main merge approval does not grant future main publication. Local M2 authority is F47/F48. Keep the five approved HTTPS access-log protections and strict Origin/CSRF/cookie/TLS controls; remaining logging privacy work precedes URL-secret workflows.
-- Outstanding M1-AC-05 browser/accessibility requirements carry forward as tests, never invented passes. Continue native/assistive/browser verification against the canonical development-only design-system reference. Original acceptance/checkpoint records remain in M1_REVIEW.md.
+- Outstanding M1-AC-05 browser/accessibility requirements carry forward as tests, never invented passes. Continue assistive/browser verification against the canonical development-only design-system reference using permitted automation or concise owner-led manual checks; desktop control requires an explicit owner request. Original acceptance/checkpoint records remain in M1_REVIEW.md.
 - Approved HorseLane marks remain unchanged in centrally published assets/branding; exclude original archive/unused design exports. UI_Design.md §15 governs variants and future limited organisation branding. No system configuration or hosting authority is inferred from branding approval.
 
 ## Current M2 authority — supersedes earlier M2 holds
