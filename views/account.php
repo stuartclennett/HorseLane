@@ -8,7 +8,9 @@ $code=$text('Verification code',['autocomplete'=>'one-time-code','help'=>'Paste 
 $types=$text('Activity type',['type'=>'select','options'=>['livery'=>'Livery','club'=>'Riding club','venue'=>'Venue']]);
 $timezone=$text('Time zone',['value'=>'Europe/London']);
 $values=$values??[];
-$form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error,$values):void{
+$screen=$screen??($page==='horses'?'list':'overview');$entity=$entity??null;$siteFilter=$siteFilter??null;$invitationKind=$invitationKind??'share';
+$form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error,$values,$screen,$entity,$siteFilter,$invitationKind):void{
+    if(in_array($target,['horses','livery'],true)){$hidden+=['_screen'=>$screen,'_kind'=>$invitationKind];if($entity!==null){$hidden+=['_entity'=>$entity];}if($siteFilter!==null){$hidden+=['_location'=>$siteFilter];}}
     $formId=$formId!==''?$formId:(in_array($target,['organisation','horses','livery'],true)?($hidden['action']??$target):$target);
     if(isset($hidden['operation'])){$hidden['operation']=hash('sha256',$hidden['operation'].'|'.$formId);}
     $active=$error!==null&&(!in_array($page,['organisation','horses','livery'],true)||$formId===$postedAction);
@@ -22,7 +24,9 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 <aside class="offcanvas-lg offcanvas-start hl-sidebar" tabindex="-1" id="account-menu" aria-labelledby="account-nav-title"><div class="offcanvas-header"><h2 class="h5" id="account-nav-title">HorseLane account</h2><button class="btn-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#account-menu" aria-label="Close navigation"></button></div><div class="offcanvas-body"><nav class="nav flex-column" aria-label="Account navigation">
 <?php foreach($actor?['home'=>'Home','organisations'=>'Organisations','invitation'=>'Invitations','password'=>'Password','email'=>'Login email','logout'=>'Sign out']:['login'=>'Sign in','register'=>'Register independently','recovery'=>'Recover account'] as $path=>$label): ?><a class="nav-link" href="/index.php/account/<?= H::escape($path) ?>"<?= $page===$path?' aria-current="page"':'' ?>><?= H::escape($label) ?></a><?php endforeach; ?>
 <?php if($actor): ?><a class="nav-link" href="<?= $surface==='my'?'https://app.horselane.test/index.php/account/login':'https://my.horselane.test/index.php/account/login' ?>">Open <?= $surface==='my'?'organisation':'personal' ?> portal (separate sign-in)</a><?php endif; ?>
-<?php if($actor): ?><a class="nav-link" href="/index.php/account/<?= $surface==='my'?'horses':'livery' ?>"><?= $surface==='my'?'My horses':'Horses and livery' ?></a><?php endif; ?>
+<?php if($actor): ?><a class="nav-link" href="/index.php/account/<?= $surface==='my'?'horses':'livery'.(isset($data['tenant']['organisation']['id'])?'?organisation='.H::escape($data['tenant']['organisation']['id']):'') ?>"><?= $surface==='my'?'My horses':'Horses and livery' ?></a><?php endif; ?>
+<?php if($actor&&$surface==='my'): ?><a class="nav-link" href="/index.php/account/horses?view=locations">My locations</a><a class="nav-link" href="/index.php/account/horses?view=shared">Shared with me</a><a class="nav-link" href="/index.php/account/horses?view=invitations">Horse invitations</a><?php endif; ?>
+<?php if($actor&&$surface==='app'&&isset($data['tenant'])): foreach(['horses'=>'Horse records','packages'=>'Livery packages','admissions'=>'Admissions & history','customers'=>'Customers','associations'=>'Horse associations'] as $view=>$label): ?><a class="nav-link" href="/index.php/account/livery?<?= H::escape(http_build_query(['organisation'=>$data['tenant']['organisation']['id'],'view'=>$view])) ?>"><?= H::escape($label) ?></a><?php endforeach;endif; ?>
 <a class="nav-link" href="https://app.horselane.test/index.php/design-system">Design reference</a></nav></div></aside>
 <main id="main" class="hl-workspace"><div class="hl-page-width">
 <div class="hl-reference-notice mb-4" data-hl-environment="<?= H::escape($environment) ?>">Local synthetic <?= $environment==='test'?'test':'development' ?> only. Use fictional data. No live email, payment or publishing is enabled.</div>
@@ -34,10 +38,10 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 switch($page){
 case 'horses':
     if($surface!=='my'){ ?><p>Use the personal portal for private horse records.</p><?php break; }
-    echo $this->render('horses',['records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
+    echo $this->render('horses',['records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'screen'=>$screen,'entity'=>$entity,'kind'=>$invitationKind,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
 case 'livery':
     if($surface!=='app'||!isset($data['livery'],$data['tenant'])){ ?><p>Choose an organisation first.</p><a href="/index.php/account/organisations">Open organisations</a><?php break; }
-    echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
+    echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
 case 'register': ?>
 <p>Your personal identity is independent of any yard or club. No organisation invitation or subscription is required to register. Personal horse management will follow in its own milestone.</p>
 <?php $form('Independent registration','register',['name'=>$text('Display name',['autocomplete'=>'name']),'email'=>$email,'password'=>$password,'age'=>$text('I am at least 16 and am registering my own account.',['type'=>'checkbox','help'=>'Younger participants use an authorised adult representation workflow when available.'])],[],'Request verification code');break;

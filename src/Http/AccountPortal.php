@@ -22,12 +22,17 @@ final readonly class AccountPortal
         if(!in_array($request->method,['GET','HEAD','POST'],true)){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD, POST']);}
         $identity=$this->runtime->identity;$organisations=$this->runtime->organisations;$csrf=new Csrf();$error=null;$status=200;$fieldErrors=[];
         $postedAction=is_string($request->input['action']??null)?$request->input['action']:'';
+        $screens=['list','detail','new','edit','locations','location-new','placement','placement-end','sharing','share-new','shared','invitations','overview','horses','horse-new','horse','horse-edit','packages','package','package-new','package-edit','admissions','admit','residency','transfer','depart','customers','customer','customer-new','customer-edit','customer-invite','associations'];
+        $screen=$request->method==='POST'?($request->input['_screen']??'') :($request->query['view']??'');
+        $screen=is_string($screen)&&in_array($screen,$screens,true)?$screen:($page==='horses'?'list':'overview');
+        $entity=filter_var(($request->method==='POST'?$request->input['_entity']??null:$request->query['id']??null),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);$entity=$entity===false?null:$entity;
+        $siteFilter=filter_var(($request->method==='POST'?$request->input['_location']??null:$request->query['location']??null),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);$siteFilter=$siteFilter===false?null:$siteFilter;
         if(in_array($postedAction,['rename','rename-facility','confirm','revoke'],true)){
             $recordKey=['rename'=>'location_id','rename-facility'=>'facility_id','confirm'=>'invitation_id','revoke'=>'assignment_id'][$postedAction];
             $record=filter_var($request->input[$recordKey]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if($record!==false){$postedAction.='-'.$record;}
         }
-        $formRecord=['horse-edit'=>'horse_id','org-horse-edit'=>'horse_id','contact-edit'=>'contact_id','place'=>'horse_id','end-place'=>'horse_id','share'=>'horse_id','end-share'=>'share_id','package-update'=>'package_id','depart'=>'residency_id','transfer'=>'residency_id','confirm-horse'=>'link_id'];
+        $formRecord=['horse-edit'=>'horse_id','org-horse-edit'=>'horse_id','contact-edit'=>'contact_id','customer-edit'=>'contact_id','customer-invite'=>'contact_id','place'=>'horse_id','end-place'=>'horse_id','share'=>'horse_id','end-share'=>'share_id','package-update'=>'package_id','depart'=>'residency_id','transfer'=>'residency_id','confirm-horse'=>'link_id'];
         if(isset($formRecord[$postedAction])){$record=filter_var($request->input[$formRecord[$postedAction]]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($record!==false){$postedAction.='-'.$record;}}
         if($request->method==='POST'){
             if(!(new RateLimiter($this->config->privateRoot.'/logs'))->allow('account:'.$this->config->environment.':'.$surface.':'.$request->peer,time(),30,60)){return new Response('Please try again later.',429,['Retry-After'=>'60']);}
@@ -37,7 +42,10 @@ final readonly class AccountPortal
         $actor=$reference===''?null:$identity->accountForSession($reference,$surface);
         if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')]);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
-        if(!$public&&$actor===null){return new Response('',303,['Location'=>'/index.php/account/login']);}
+        if(!$public&&$actor===null){
+            if($request->method==='GET'&&in_array($page,['horses','livery'],true)){$return=['view'=>$screen];if($entity!==null){$return['id']=$entity;}if($siteFilter!==null){$return['location']=$siteFilter;}$org=filter_var($request->query['organisation']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($org!==false){$return['organisation']=$org;}if(($request->query['kind']??'')==='link'){$return['kind']='link';}$session['after_login']=['page'=>$page,'query'=>$return];}
+            return new Response('',303,['Location'=>'/index.php/account/login']);
+        }
         if($request->method==='POST'){
             try{
                 $input=$request->input;
@@ -56,13 +64,13 @@ final readonly class AccountPortal
                 };
                 $number=static function(string $key)use($input):int {$n=filter_var($input[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($n===false){throw new InvalidArgumentException('Choose a valid record.');}return $n;};
                 $optional=static fn(string $key):string=>is_string($input[$key]??null)?$input[$key]:'';
-                $destination='home';$message='Saved.';
+                $destination='home';$message='Saved.';$nextScreen=null;$nextEntity=null;$nextOrg=null;$nextKind=null;
                 switch($page){
                     case 'horses':
                         if($surface!=='my'){throw new DomainException('Use the personal portal for private horses.');}$horses=$this->runtime->horses;$op=$value('action');$destination='horses';
                         switch($op){
-                            case 'review-share':case 'review-link':$purpose=$op==='review-share'?'share':'link';$code=$value('code');if($horses->offer($reference,$purpose,$code)===null){throw new FormError('code','Offer unavailable for this verified account.');}$session['horse_offer_'.$purpose]=$code;break;
-                            case 'horse-add':$horses->createPersonal($reference,$value('name'),$value('operation'));break;
+                            case 'review-share':case 'review-link':$purpose=$op==='review-share'?'share':'link';$code=$value('code');if($horses->offer($reference,$purpose,$code)===null){throw new FormError('code','Offer unavailable for this verified account.');}$session['horse_offer_'.$purpose]=$code;$nextScreen='invitations';$nextKind=$purpose;break;
+                            case 'horse-add':$nextEntity=$horses->createPersonal($reference,$value('name'),$value('operation'));$nextScreen='detail';break;
                             case 'horse-edit':$year=$optional('birth_year');if($year!==''&&!preg_match('/\A[0-9]{4}\z/D',$year)){throw new FormError('birth_year','Enter a four-digit year or leave blank.');}$horses->editPersonal($reference,$number('horse_id'),$value('name'),$optional('breed'),$value('sex'),$year===''?null:(int)$year,$number('version'));break;
                             case 'location-add':$horses->addPersonalLocation($reference,$value('name'),$value('kind'),$value('operation'));break;
                             case 'place':case 'end-place':$horses->placePersonal($reference,$number('horse_id'),$op==='place'?$number('location_id'):null,$value('operation'));break;
@@ -71,12 +79,19 @@ final readonly class AccountPortal
                             case 'end-share':$horses->endShare($reference,$number('share_id'));break;
                             case 'link-consent':$code=$optional('code');if($code===''){$code=$session['horse_offer_link']??null;$offer=$horses->offer($reference,'link',$code);if(!$offer||(int)$offer['id']!==$number('offer_id')){throw new InvalidArgumentException('Offer changed or expired; review again.');}}if(($input['consent']??'')!=='1'||!$horses->consentLink($reference,$number('horse_id'),$code)){throw new InvalidArgumentException('Association code unavailable or consent missing.');}unset($session['horse_offer_link']);$message='Consent recorded. The organisation owner must confirm; no placement or private access is granted.';break;
                             default:throw new InvalidArgumentException('Choose an available horse action.');
-                        }break;
+                        }
+                        if($nextScreen===null){$nextScreen=match($op){'location-add'=>'locations','share','end-share'=>'sharing','accept-share'=>'shared','link-consent'=>'invitations',default=>'detail'};$nextEntity=isset($input['horse_id'])?$number('horse_id'):$entity;}
+                        if($op==='end-share'&&($input['_screen']??'')==='shared'){$nextScreen='shared';$nextEntity=null;}
+                        break;
                     case 'livery':
                         if($surface!=='app'){throw new DomainException('Use the organisation portal for livery.');}$horses=$this->runtime->horses;$org=$number('organisation_id');$op=$value('action');$destination='livery';
                         switch($op){
                             case 'org-horse':$contact=filter_var($input['contact_id']??'0',FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);if($contact===false){throw new InvalidArgumentException('Choose a customer.');}$horses->createOrganisationHorse($reference,$org,$number('location_id'),$contact,$optional('customer_name'),$value('name'),$value('operation'));break;
                             case 'org-horse-edit':$horses->editOrganisationHorse($reference,$org,$number('location_id'),$number('horse_id'),$value('name'),$number('version'));break;
+                            case 'site-add':$organisations->addLocation($reference,$org,$value('name'),$value('timezone'),$value('operation'));break;
+                            case 'customer-add':$nextEntity=$organisations->contact($reference,$org,$value('name'),$optional('email'),($input['independent']??'')==='1',$value('operation'));break;
+                            case 'customer-edit':$organisations->editContact($reference,$org,$number('contact_id'),$value('name'),$optional('email'),($input['independent']??'')==='1',$value('revision'));break;
+                            case 'customer-invite':$organisations->invite($reference,$org,$number('contact_id'),$value('email'),null,null,$request->peer);break;
                             case 'package':case 'package-update':$capacity=filter_var($input['capacity']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>10000]]);if($capacity===false){throw new FormError('capacity','Enter 0 to 10000 places.');}$horses->package($reference,$org,$number('location_id'),$op==='package'?null:$number('package_id'),$value('name'),$value('price'),$value('frequency'),$optional('included_services'),$capacity,$value('operation'));break;
                             case 'admit':$horses->admit($reference,$org,$number('location_id'),$number('horse_id'),$number('package_id'),$value('operation'));break;
                             case 'depart':$horses->depart($reference,$org,$number('location_id'),$number('residency_id'));break;
@@ -84,7 +99,9 @@ final readonly class AccountPortal
                             case 'invite-horse':$horses->inviteLink($reference,$org,$number('horse_id'),$value('email'),$request->peer);break;
                             case 'confirm-horse':if(($input['consent']??'')!=='1'){throw new InvalidArgumentException('Confirm that you checked the horse identities and authority.');}$horses->confirmLink($reference,$org,$number('link_id'));break;
                             default:throw new InvalidArgumentException('Choose an available livery action.');
-                        }$session['organisation_id']=$org;break;
+                        }$session['organisation_id']=$org;$nextOrg=$org;
+                        $nextScreen=match($op){'org-horse'=>'horses','org-horse-edit'=>'horse','site-add'=>'overview','customer-add','customer-edit','customer-invite'=>'customer','package'=>'packages','package-update'=>'package','admit','depart','transfer'=>'admissions','invite-horse','confirm-horse'=>'associations',default=>'overview'};
+                        $nextEntity??=match($op){'org-horse-edit'=>$number('horse_id'),'package-update'=>$number('package_id'),'customer-edit','customer-invite'=>$number('contact_id'),default=>null};break;
                     case 'register':
                         if(($input['age']??'')!=='1'){throw new FormError('age','Confirm that you are at least 16 and registering your own account.');}
                         $session['registration_flow']=$identity->requestRegistration($value('email'),$value('password'),$value('name'),($input['age']??'')==='1',$request->peer);
@@ -96,7 +113,8 @@ final readonly class AccountPortal
                     case 'login':
                         $token=$identity->authenticate($value('email'),$value('password'),$surface,$request->peer);
                         if($token===null){throw new InvalidArgumentException('Sign-in unsuccessful. Check your details or try again later.');}
-                        $session['identity_reference']=$token;unset($session['login_email']);Session::rotate($session);$destination=$surface==='app'?'organisations':'home';$message='Signed in.';break;
+                        $session['identity_reference']=$token;unset($session['login_email']);Session::rotate($session);$destination=$surface==='app'?'organisations':'home';$message='Signed in.';
+                        $return=$session['after_login']??null;unset($session['after_login']);if(is_array($return)&&in_array($return['page']??null,['horses','livery'],true)&&is_array($return['query']??null)){$session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$return['page'].'?'.http_build_query($return['query'],'','&',PHP_QUERY_RFC3986)]);}break;
                     case 'logout':
                         $identity->logout($reference,$surface,($input['everywhere']??'')==='1');$session=[];Session::rotate($session);$destination='login';$message='Signed out as requested.';break;
                     case 'recovery':$identity->requestRecovery($value('email'),$request->peer);$destination='reset';$message='If eligible, a recovery code is in the private synthetic mailbox.';break;
@@ -119,7 +137,7 @@ final readonly class AccountPortal
                         if($surface!=='app'){throw new DomainException('Use the organisation portal for this action.');}
                         $org=$number('organisation_id');$op=$value('action');$destination='organisation';
                         switch($op){
-                            case 'select':$organisations->view($reference,$org);break;
+                            case 'select':$organisations->view($reference,$org);$destination='livery';$nextOrg=$org;$nextScreen='overview';break;
                             case 'location':$organisations->addLocation($reference,$org,$value('name'),$value('timezone'),$value('operation'));break;
                             case 'rename':$organisations->renameLocation($reference,$org,$number('location_id'),$value('name'),$number('version'));break;
                             case 'rename-facility':$organisations->renameFacility($reference,$org,$number('facility_id'),$value('name'),$number('version'));break;
@@ -150,15 +168,18 @@ final readonly class AccountPortal
                         unset($session['invitation_offer_code']);$message='Consent recorded. The organisation must confirm before access is granted.';break;
                     default:throw new InvalidArgumentException('No action is available on this page.');
                 }
-                $session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$destination]);
+                $session['account_notice']=$message;$query=[];if($nextScreen!==null){$query['view']=$nextScreen;}if($nextEntity!==null){$query['id']=$nextEntity;}if($nextOrg!==null){$query['organisation']=$nextOrg;}
+                if($nextKind!==null){$query['kind']=$nextKind;}
+                return new Response('',303,['Location'=>'/index.php/account/'.$destination.($query?'?'.http_build_query($query,'','&',PHP_QUERY_RFC3986):'')]);
             }catch(InvalidArgumentException $e){$error=$e->getMessage();if($e instanceof FormError){$fieldErrors[$e->field]=$error;}$status=422;}catch(DomainException $e){$error=(in_array($page,['horses','livery'],true)&&!in_array($e->getMessage(),['Record unavailable.','Access denied.','Authentication required.'],true))||in_array($e->getMessage(),['Location changed or is unavailable. Reload before retrying.','Facility changed or is unavailable. Reload before retrying.','Synthetic activity entitlement required. Draft configuration remains available.'],true)?$e->getMessage():'This action is unavailable for your current permissions or record state.';$status=403;}
         }
         $notice=$session['account_notice']??null;unset($session['account_notice']);$data=[];
         if($actor!==null){
-            if(in_array($page,['home','organisations','organisation'],true)){$data['organisations']=$organisations->organisations($reference,$surface);}
+            if(in_array($page,['home','organisations','organisation','livery'],true)){$data['organisations']=$organisations->organisations($reference,$surface);}
             if($page==='home'){$data['links']=$organisations->personalLinks($reference,$surface);}
             if($page==='horses'&&$surface==='my'){$data['horses']=$this->runtime->horses->personal($reference);foreach(['share','link'] as $purpose){if(isset($session['horse_offer_'.$purpose])){$data['horse_offers'][$purpose]=$this->runtime->horses->offer($reference,$purpose,$session['horse_offer_'.$purpose]);}}}
-            if($page==='livery'&&$surface==='app'&&isset($session['organisation_id'])){try{$data['tenant']=$organisations->view($reference,(int)$session['organisation_id']);$data['livery']=$this->runtime->horses->organisation($reference,(int)$session['organisation_id']);}catch(DomainException){$error='Organisation access unavailable.';$status=403;}}
+            $contextOrg=filter_var($request->method==='POST'&&$page==='livery'?($request->input['organisation_id']??null):($request->query['organisation']??($session['organisation_id']??null)),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if($page==='livery'&&$surface==='app'&&$contextOrg!==false){try{$data['tenant']=$organisations->view($reference,$contextOrg);$data['livery']=$this->runtime->horses->organisation($reference,$contextOrg);}catch(DomainException){$error='Organisation access unavailable.';$status=403;}}
             if($page==='invitation'&&isset($session['invitation_offer_code'])){$data['offer']=$organisations->invitationOffer($reference,$surface,$session['invitation_offer_code']);}
             if($page==='organisation'&&$surface==='app'&&isset($session['organisation_id'])){
                 try{$data['tenant']=$organisations->view($reference,(int)$session['organisation_id']);}catch(DomainException){$error='Organisation access is no longer available.';$status=403;}
@@ -166,6 +187,7 @@ final readonly class AccountPortal
         }
         $values=[];foreach(['name','email','timezone','type','quantity','location_id','activity_id','contact_id','organisation_id','role','breed','sex','birth_year','kind','party_name','starts_on','ends_on','price','capacity','frequency'] as $key){if(is_string($request->input[$key]??null)&&strlen($request->input[$key])<=512){$values[$key]=$request->input[$key];}}
         if($request->method!=='POST'){$values['email']=$page==='verify'?($session['verification_email']??''):($page==='login'?($session['login_email']??''):'');}
-        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
+        $kind=$request->method==='POST'?($request->input['_kind']??'share'):($request->query['kind']??'share');$kind=$kind==='link'?'link':'share';
+        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'invitationKind'=>$kind,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
     }
 }

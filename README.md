@@ -131,13 +131,15 @@ UAT: independently register a fresh fictional email and verify/sign in; open per
 
 ## Current M3 UAT
 
-[M3_REVIEW.md](docs/M3_REVIEW.md) is the current implementation/evidence record. M2 is owner-accepted and merged to passing main; M3 remains a separate UAT branch. Open https://my.horselane.test/index.php/account/horses for personal horses and https://app.horselane.test/index.php/account/livery after selecting an organisation. All screens use the existing account authentication, Country Estate components and fixed-page private-code workflows.
+M2 is accepted on main. M3 remains unmerged and unaccepted on `codex/m3-horses-livery`; see [M3_REVIEW.md](docs/M3_REVIEW.md) §7 for the current usability revision and actual evidence. No M4 or hosted deployment.
 
-`php bin/seed-m3-uat.php --create` adds only local synthetic dev fixtures and preserves them/passwords on rerun. Four accounts at @m3-uat.example (owner, personal, borrower, manager) have passwords only in protected runtime/dev/m3-uat-accounts.private.json. Oakbrook has North/South sites, an occupied zero-cost package and a weekly DIY admission; Rivergate has a pending association for that same physical horse and an empty zero-cost package. The personal account has Willow's authorised Oakbrook history and Juniper at an independent non-HorseLane yard; borrower has an explicit pending Juniper loan offer; manager is North-only. Existing M2 UAT fixtures remain untouched.
+Open the **protected offline UAT desk**, `C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m3-uat-desk.html`. It contains the four exact synthetic account emails/passwords, direct scenario URLs, navigation, expected results and current unused invitation codes. It is outside every public root and Git; never upload/share/commit it. No public mailbox or token URL is introduced. my/app use the same account with separate sign-in; direct task links safely resume after login.
 
-Select one private delivery in the owner's console (never redirect into Git/logs):
 ```text
-php bin/synthetic-mail.php --email=borrower@m3-uat.example --purpose=horse-sharing
-php bin/synthetic-mail.php --email=personal@m3-uat.example --purpose=horse-link
+php bin/prepare-m3-uat.php --create
+php bin/prepare-m3-uat.php --desk
 ```
-The second code is Rivergate's pending invitation; Oakbrook was already associated by both synthetic actors. Preview the offer in My horses before consent, then confirm Rivergate as owner. Admission remains blocked until Oakbrook explicitly records departure. Linkage itself neither moves the horse nor shares private profiles/expenses. Package edits create future versions; existing admissions keep their original terms, including zero pricing. Physical-resource capacity, live billing, legal ownership disputes/transfers, uploads and commercial My Horse limits remain deferred. Times/history use server UTC; legal ownership is not verified by record creation.
+
+First use adds independent dev-only fixtures alongside existing M3 data; reruns preserve records/passwords and owner changes. `--desk` only refreshes the offline guide/current unexpired codes. Used/expired cases are not silently reset; arrange a scoped renewal when needed. Original fixtures remain available through `bin/seed-m3-uat.php`; M3_REVIEW.md §5 preserves the initial, now superseded walkthrough.
+
+Human UAT concerns clarity, task/context navigation, useful errors and browser/accessibility judgement. Automated security, concurrency and regression suites are developer verification, not an owner checklist. Retained privacy/accessibility/security/hosting gates and deferred functionality remain unchanged. The design-system reference is the canonical visual authority.

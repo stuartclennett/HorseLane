@@ -6,6 +6,37 @@ use PHPUnit\Framework\TestCase;
 
 final class AccountViewTest extends TestCase
 {
+    public function testHorseWorkspaceSeparatesListsDetailsAndEditing():void
+    {
+        $horse=['id'=>7,'name'=>'Willow <fictional>','breed'=>'Cob','sex'=>'mare','birth_year'=>2015,'version'=>1,'canonical_id'=>7,'stays'=>[],'yard_history'=>[],'arrangements'=>[]];
+        $data=['horses'=>['horses'=>[$horse],'shared'=>[],'locations'=>[],'received'=>[]]];
+        $list=$this->page('horses',['screen'=>'list','data'=>$data]);
+        self::assertStringContainsString('view=detail&amp;id=7',$list);
+        self::assertStringNotContainsString('name="horse_id"',$list);
+        $detail=$this->page('horses',['screen'=>'detail','entity'=>7,'data'=>$data]);
+        self::assertStringContainsString('Willow &lt;fictional&gt;',$detail);
+        self::assertStringContainsString('No current primary placement',$detail);
+        self::assertStringNotContainsString('name="horse_id"',$detail);
+        $edit=$this->page('horses',['screen'=>'edit','entity'=>7,'data'=>$data]);
+        self::assertStringContainsString('Save profile',$edit);
+        self::assertStringContainsString('name="_entity" value="7"',$edit);
+        self::assertStringNotContainsString('Manage placement',$edit);
+        $missing=$this->page('horses',['screen'=>'detail','entity'=>8,'data'=>$data]);
+        self::assertStringContainsString('unavailable in your current account',$missing);
+        self::assertStringNotContainsString('Willow &lt;fictional&gt;',$missing);
+    }
+    public function testOrganisationWorkspaceKeepsContextAndRejectsUnscopedLocation():void
+    {
+        $records=['horses'=>[],'packages'=>[],'residencies'=>[],'contacts'=>[],'locations'=>[['id'=>2,'name'=>'North <yard>']],'links'=>[],'can_link'=>true];
+        $data=['tenant'=>['organisation'=>['id'=>1,'name'=>'Oakbrook fictional']],'livery'=>$records,'organisations'=>[['id'=>1,'name'=>'Oakbrook fictional']]];
+        $html=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>2,'data'=>$data]);
+        self::assertStringContainsString('Oakbrook fictional',$html);
+        self::assertStringContainsString('North &lt;yard&gt;',$html);
+        self::assertStringContainsString('Register horse',$html);
+        self::assertStringNotContainsString('name="customer_name"',$html);
+        $html=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>99,'data'=>$data]);
+        self::assertStringContainsString('unavailable in your current scope',$html);
+    }
     private function page(string $page,array $changes=[]):string
     {
         return (new Renderer(dirname(__DIR__,2).'/views'))->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
