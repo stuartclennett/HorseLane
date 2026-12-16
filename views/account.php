@@ -24,7 +24,7 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 <?= $this->render('layouts/head',['title'=>$titles[$page]]) ?>
 <?= $this->render('components/topbar',['context'=>$surface==='my'?'Personal portal':'Organisation portal','mobileTarget'=>'account-menu','brandHref'=>'/index.php/account/home','identity'=>$actor,'accountLayout'=>true]) ?>
 <div class="hl-shell hl-account-shell">
-<?= $this->render('components/account-sidebar',compact('actor','surface','page','screen','data','invitationKind')) ?>
+<?= $this->render('components/account-sidebar',compact('actor','surface','page','screen','data','invitationKind','csrf')) ?>
 <main id="main" class="hl-workspace"><div class="hl-page-width">
 <div class="hl-reference-notice mb-4" data-hl-environment="<?= H::escape($environment) ?>">Local synthetic <?= $environment==='test'?'test':'development' ?> only. Use fictional data. No live email, payment or publishing is enabled.</div>
 <?= $this->render('components/account-heading',compact('titles','page','screen','entity','data')) ?>
@@ -40,7 +40,7 @@ case 'livery':
     if($surface!=='app'||!isset($data['livery'],$data['tenant'])){ ?><p>Choose an organisation first.</p><a href="/index.php/account/organisations">Open organisations</a><?php break; }
     echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
 case 'settings': ?>
-<p>Manage this HorseLane identity across your separate secure portal sessions.</p><ul class="list-group"><li class="list-group-item"><a href="/index.php/account/password">Change password</a></li><li class="list-group-item"><a href="/index.php/account/email">Change login email</a></li><li class="list-group-item"><a href="/index.php/account/logout">Sign out / revoke sessions</a></li><li class="list-group-item"><a href="<?= $surface==='my'?'https://app.horselane.test/index.php/account/login':'https://my.horselane.test/index.php/account/login' ?>">Open <?= $surface==='my'?'organisation':'personal' ?> portal (same account, separate sign-in)</a></li></ul><?php break;
+<p>Manage this HorseLane identity across your separate secure portal sessions.</p><ul class="list-group"><li class="list-group-item"><a href="/index.php/account/password">Change password</a></li><li class="list-group-item"><a href="/index.php/account/email">Change login email</a></li><li class="list-group-item"><?= $this->render('components/signout-button',['csrf'=>$csrf,'everywhere'=>true]) ?><p class="small mb-0 mt-2">Ends all your HorseLane portal sessions.</p></li><li class="list-group-item"><a href="<?= $surface==='my'?'https://app.horselane.test/index.php/account/login':'https://my.horselane.test/index.php/account/login' ?>">Open <?= $surface==='my'?'organisation':'personal' ?> portal (same account, separate sign-in)</a></li></ul><?php break;
 case 'register': ?>
 <p>Your personal identity is independent of any yard or club. No organisation invitation or subscription is required to register. Personal horse management will follow in its own milestone.</p>
 <?php $form('Independent registration','register',['name'=>$text('Display name',['autocomplete'=>'name']),'email'=>$email,'password'=>$password,'age'=>$text('I am at least 16 and am registering my own account.',['type'=>'checkbox','help'=>'Younger participants use an authorised adult representation workflow when available.'])],[],'Request verification code');break;
@@ -51,9 +51,6 @@ case 'reset':$form('Choose a new password','reset',['email'=>$email,'code'=>$cod
 case 'password':$form('Reauthenticate and change password','password',['current_password'=>$text('Current password',['type'=>'password','autocomplete'=>'current-password']),'password'=>$password],[],'Change password and revoke sessions');break;
 case 'email':$form('Verify a new login address','email',['email'=>$email,'current_password'=>$text('Current password',['type'=>'password','autocomplete'=>'current-password'])],[],'Request new-address code');break;
 case 'email-confirm':$form('Confirm new login address','email-confirm',['code'=>$code,'current_password'=>$text('Current password',['type'=>'password','autocomplete'=>'current-password'])],[],'Confirm email and revoke sessions');break;
-case 'logout': ?>
-<p>Ordinary sign-out ends this portal session. Signing out everywhere also revokes your other portal sessions.</p>
-<?php $form('Sign out','logout',['everywhere'=>$text('Sign out everywhere',['type'=>'checkbox','required'=>false])],[],'Sign out');break;
 case 'invitation':
     $offer=$data['offer']??null;
     if($offer){ ?><section class="hl-panel p-3 mb-4"><h2 class="h4">Invitation from <?= H::escape($offer['organisation']) ?></h2><p>Intended contact: <strong><?= H::escape($offer['contact']) ?></strong>.</p><p>Staff access: <strong><?= H::escape(['reader'=>'Organisation reader','location_manager'=>'Location manager'][$offer['role_code']]??'None — contact link only') ?></strong><?= $offer['location']?' at '.H::escape($offer['location']):'' ?>.</p></section><?php

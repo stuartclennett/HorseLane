@@ -47,6 +47,7 @@ final readonly class AccountPortal
             if($request->method==='GET'&&in_array($page,['horses','livery'],true)){$return=['view'=>$screen];if($entity!==null){$return['id']=$entity;}if($siteFilter!==null){$return['location']=$siteFilter;}if($packageFilter!==null){$return['package']=$packageFilter;}$org=filter_var($request->query['organisation']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($org!==false){$return['organisation']=$org;}if(($request->query['kind']??'')==='link'){$return['kind']='link';}$session['after_login']=['page'=>$page,'query'=>$return];}
             return new Response('',303,['Location'=>'/index.php/account/login']);
         }
+        if($page==='logout'&&$request->method!=='POST'){return new Response('',303,['Location'=>'/index.php/account/settings']);}
         if($request->method==='POST'){
             try{
                 $input=$request->input;

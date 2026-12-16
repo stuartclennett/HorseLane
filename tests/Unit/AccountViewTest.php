@@ -51,7 +51,7 @@ final class AccountViewTest extends TestCase
         self::assertStringContainsString('Agreed zero-cost package',$all);
         self::assertStringContainsString('view=customer&amp;id=5',$all);
         self::assertStringNotContainsString('view=customer&amp;id=6',$all);
-        self::assertStringNotContainsString('method="post"',$all);
+        $this->assertNoEditingFormsInMain($all);
         $filtered=$this->page('livery',['surface'=>'app','screen'=>'horses','packageFilter'=>9,'data'=>$data]);
         self::assertStringContainsString('Resident &lt;horse&gt;',$filtered);
         self::assertStringNotContainsString('Unadmitted horse',$filtered);
@@ -67,7 +67,7 @@ final class AccountViewTest extends TestCase
         $records=['horses'=>[$horse],'shared'=>[],'received'=>[],'locations'=>[]];
         $list=$this->page('horses',['screen'=>'sharing','entity'=>7,'data'=>['horses'=>$records]]);
         self::assertStringContainsString('view=arrangement&amp;id=11',$list);
-        self::assertStringNotContainsString('method="post"',$list);
+        $this->assertNoEditingFormsInMain($list);
         $end=$this->page('horses',['screen'=>'arrangement-end','entity'=>11,'data'=>['horses'=>$records]]);
         self::assertStringContainsString('End this grant',$end);
         self::assertStringContainsString('>Cancel</a>',$end);
@@ -79,6 +79,22 @@ final class AccountViewTest extends TestCase
     private function page(string $page,array $changes=[]):string
     {
         return (new Renderer(dirname(__DIR__,2).'/views'))->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
+    }
+    private function assertNoEditingFormsInMain(string $html):void
+    {
+        $dom=new \DOMDocument();@$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);self::assertSame(0,$x->query('//main//form[@method="post"]')->length);
+    }
+    public function testSignoutUsesDirectProtectedFormsOnBothPortals():void
+    {
+        foreach(['my','app'] as $surface){
+            $dom=new \DOMDocument();@$dom->loadHTML($this->page('settings',['surface'=>$surface]),LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);
+            self::assertSame(0,$x->query('//a[@href="/index.php/account/logout"]')->length);
+            self::assertSame(1,$x->query('//aside//form[@method="post" and @action="/index.php/account/logout"]')->length);
+            self::assertSame(str_repeat('a',64),$x->evaluate('string(//aside//form/input[@name="_csrf"]/@value)'));
+            self::assertSame(0,$x->query('//aside//form/input[@name="everywhere"]')->length);
+            self::assertSame('1',$x->evaluate('string(//main//form[@action="/index.php/account/logout"]/input[@name="everywhere"]/@value)'));
+            self::assertStringContainsString('Sign out everywhere',$x->evaluate('string(//main)'));
+        }
     }
     public function testSharedPortalNavigationAndHeaderHaveOnePrincipalHeading():void
     {

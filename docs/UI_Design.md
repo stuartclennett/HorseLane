@@ -428,3 +428,8 @@ These standards apply during the current M3 refinement and every subsequent mile
 - Use one principal page heading, with meaningful record/task context and no redundant repetition. Use subordinate headings only for genuine subsections.
 - Use available screen width with comfortable responsive spacing. Keep development-only navigation/notifications visibly labelled and distinct from ordinary application functionality.
 - Personal and organisation portals reuse shared header, sidebar/offcanvas and page-heading components. These standards apply to current refinement and subsequent work without expanding milestone scope.
+
+### Direct, secure sign-out and purposeful steps
+
+- Selecting **Sign out** immediately submits the existing secure, CSRF-protected POST workflow, terminates only the current portal session and redirects to sign-in. Do not present an intermediate sign-out page or perform logout through GET. Retain **Sign out everywhere** as a separate protected action under Account settings.
+- Avoid intermediate pages and confirmation steps that serve no meaningful user purpose. Preserve meaningful security, authorisation, consent and consequential-action checks; this rule does not waive them.
