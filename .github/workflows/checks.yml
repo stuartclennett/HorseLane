@@ -18,7 +18,8 @@ jobs:
         mariadb: ['11.8.9', '11.8.10']
     services:
       mariadb:
-        image: mariadb:${{ matrix.mariadb }}
+        # Same Docker Official Image/version; avoids Docker Hub runner authentication failures.
+        image: public.ecr.aws/docker/library/mariadb:${{ matrix.mariadb }}
         env:
           # Disposable service only; not a production or user credential.
           MARIADB_ROOT_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
