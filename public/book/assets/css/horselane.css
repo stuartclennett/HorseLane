@@ -45,3 +45,11 @@ h1,h2,h3,h4,h5,h6,strong,b{font-weight:600}.hl-intro h1,.hl-editorial-heading,.h
 .table{font-size:.9375rem;line-height:1.6}.form-control,.form-select{line-height:1.6}
 .hl-header-identity,.hl-account-nav-group,.hl-reference-footer>*{min-width:0;overflow-wrap:anywhere}
 .hl-sidebar .offcanvas-body{max-width:100%}
+
+/* Flexible fieldsets/actions fix confirmation overflow; do not clip the page. */
+fieldset{min-inline-size:0;max-inline-size:100%}legend{overflow-wrap:anywhere}
+.hl-form-actions{max-inline-size:100%}.hl-form-actions>*{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.form-check{display:flex;align-items:flex-start;gap:.55rem;padding-inline-start:0}
+.form-check .form-check-input{float:none;flex:0 0 1.15rem;margin:.25rem 0 0}
+.form-check.form-switch .form-check-input{flex-basis:2rem}
+.form-check .form-check-label{flex:1;min-inline-size:0;margin:0;cursor:pointer;overflow-wrap:anywhere}

@@ -1,6 +1,6 @@
 <?php use HorseLane\Support\Html as H; ?>
 <form action="/index.php/account/<?= H::escape($target) ?>" method="post" class="hl-panel p-3 p-md-4 mb-4" id="form-<?= H::escape($formId) ?>" novalidate>
-<fieldset><legend class="h4"><?= H::escape($legend) ?></legend>
+<fieldset><legend class="<?= ($hideLegend??false)?'visually-hidden':'h5' ?>"><?= H::escape($legend) ?></legend>
 <input type="hidden" name="_csrf" value="<?= H::escape($csrf) ?>">
 <?php foreach($hidden as $key=>$value): ?><input type="hidden" name="<?= H::escape($key) ?>" value="<?= H::escape($value) ?>"><?php endforeach; ?>
 <?php foreach($fields as $key=>$field): $type=$field['type']??'text';$id='form-'.$formId.'-'.$key;$invalid=$active?($fieldErrors[$key]??null):null;$required=$field['required']??true; ?>
@@ -20,5 +20,5 @@
 <div class="form-text" id="<?= H::escape($id) ?>-help"><?= H::escape($field['help']??($required?'Required.':'Optional.')) ?></div>
 <?php if($invalid): ?><div class="invalid-feedback d-block" id="<?= H::escape($id) ?>-error"><?= H::escape($invalid) ?></div><?php endif; ?>
 </div>
-<?php endforeach; ?><div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit"><?= H::escape($button??'Save') ?></button><?php if(($cancelHref??null)!==null): ?><a class="btn btn-outline-secondary" href="<?= H::escape($cancelHref) ?>">Cancel</a><?php endif; ?></div>
+<?php endforeach; ?><div class="hl-form-actions d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit"><?= H::escape($button??'Save') ?></button><?php if(($cancelHref??null)!==null): ?><a class="btn btn-outline-secondary" href="<?= H::escape($cancelHref) ?>">Cancel</a><?php endif; ?></div>
 </fieldset></form>

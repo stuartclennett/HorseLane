@@ -94,3 +94,17 @@ Owner successfully tested M2 UAT and formally accepted local M2. Temporary synth
 ## Current M3 delivery — F51
 
 The consolidated authority/capacity/package policy is owner-approved with amendments recorded in DECISIONS.md F51. M2 was accepted/merged and main CI passed before M3 began. Basic personal/tenant horse journeys, private locations, consented sharing/linking, canonical identity, one primary residency, zero-cost quota, versioned weekly/monthly package terms and admissions/departures/transfers are delivered locally on codex/m3-horses-livery for UAT. See M3_REVIEW.md for exact executed evidence and remaining verification. This does not authorise M3 main merge, M4, real data/billing/mail/payment or hosting; M0-B and carried privacy/accessibility/security gates persist.
+
+## Fundamentals-first sequencing review — owner review before any subsequent milestone
+
+The original sequence places identity/organisation setup in M2, horse/livery foundations in M3 and operational finance in M4, but it does not explicitly gate later complexity on usable core record management. Owner reports all ten functional M3 scenarios passed; formal M3 acceptance is still pending refinement. Current M3 adds stable/registered names and scoped search, detail-first routine actions, contextual secondary relationships and shared presentation/form fixes. No subsequent milestone is started.
+
+Recommended sequence before finance/advanced operations:
+
+1. Finish/review the present M3 refinements, preserve functional/security/capacity/history tests and complete the targeted owner usability check.
+2. Authorise a bounded **core-record management pass** before M4: personal locations currently have create/list/placement but lack dedicated detail/edit; organisation location/facility changes remain concentrated in setup rather than complete list/detail/edit flows; customer/person search and consistent contact management need review. Organisation horse details currently have less basic profile coverage than personal horses. Define required fields and authorised archive/deactivation behaviour before adding it; do not infer deletion/ownership-transfer authority.
+3. Resolve the existing horse-photography delivery/security decision and implement approved basic photography when authorised; cards remain placeholders meanwhile. Do not postpone this foundational visual identification requirement to an unrelated advanced module.
+4. Establish these routine workflows and usability acceptance before layering finance, booking, richer relationship/delegation or care automation onto them. Retain implemented sharing/loans/connections as secondary record actions, not replacement navigation for core management.
+5. Schedule a concise care/health specification discussion (farrier, dental, veterinary, vaccination, worming and other care records, facts/providers/dates/visibility/history/reminders). This does not move care implementation into M3 or authorise M8 early.
+
+These are reported gaps and sequencing recommendations for owner review, **not approval to expand M3 further, start M4 or rename/reorder existing milestone identifiers silently**. M0-B, privacy, security, accessibility and deployment gates remain mandatory. Sticky-footer work is recorded in UI_Design.md's backlog rather than silently added to this scope.

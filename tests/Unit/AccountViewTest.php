@@ -18,7 +18,7 @@ final class AccountViewTest extends TestCase
         self::assertStringContainsString('No current primary placement',$detail);
         self::assertStringNotContainsString('name="horse_id"',$detail);
         $edit=$this->page('horses',['screen'=>'edit','entity'=>7,'data'=>$data]);
-        self::assertStringContainsString('Save profile',$edit);
+        self::assertStringContainsString('Save horse',$edit);
         self::assertStringContainsString('name="_entity" value="7"',$edit);
         self::assertStringNotContainsString('Manage placement',$edit);
         $missing=$this->page('horses',['screen'=>'detail','entity'=>8,'data'=>$data]);
@@ -80,6 +80,15 @@ final class AccountViewTest extends TestCase
     {
         return (new Renderer(dirname(__DIR__,2).'/views'))->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
     }
+    public function testStableRegisteredNamesAndContextualHorseActions():void
+    {
+        $horse=['id'=>7,'name'=>'Willow','registered_name'=>'Oakbrook Summer Breeze','breed'=>'Cob','sex'=>'mare','birth_year'=>2015,'version'=>1,'stays'=>[],'yard_history'=>[],'arrangements'=>[]];
+        $data=['horses'=>['horses'=>[$horse],'shared'=>[],'received'=>[],'locations'=>[]]];
+        $list=$this->page('horses',['screen'=>'list','search'=>'summer','data'=>$data]);self::assertStringContainsString('Willow',$list);self::assertStringContainsString('Oakbrook Summer Breeze',$list);
+        $list=$this->page('horses',['screen'=>'list','search'=>'unknown name','data'=>$data]);self::assertStringNotContainsString('Oakbrook Summer Breeze',$list);
+        $detail=$this->page('horses',['screen'=>'detail','entity'=>7,'data'=>$data]);self::assertStringContainsString('Stable name',$detail);self::assertStringContainsString('Registered name',$detail);self::assertStringContainsString('view=share-new&amp;id=7',$detail);self::assertStringContainsString('<summary>Sharing and loans</summary>',$detail);self::assertStringNotContainsString('canonical identity',$detail);
+        $edit=$this->page('horses',['screen'=>'edit','entity'=>7,'data'=>$data]);self::assertStringContainsString('name="registered_name"',$edit);
+    }
     private function assertNoEditingFormsInMain(string $html):void
     {
         $dom=new \DOMDocument();@$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);self::assertSame(0,$x->query('//main//form[@method="post"]')->length);
@@ -123,6 +132,11 @@ final class AccountViewTest extends TestCase
         $html=$this->page('invitation',['data'=>['offer'=>['id'=>42,'organisation'=>'Estate <synthetic>','contact'=>'Fictional customer','role_code'=>'location_manager','location'=>'North Yard']]]);
         self::assertStringContainsString('Estate &lt;synthetic&gt;',$html);self::assertStringContainsString('Location manager',$html);self::assertStringContainsString('North Yard',$html);
         $dom=new \DOMDocument();@$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$xpath=new \DOMXPath($dom);$ids=[];foreach($xpath->query('//*[@id]') as $node){$ids[]=$node->getAttribute('id');}self::assertSame(count($ids),count(array_unique($ids)));self::assertSame(1,$xpath->query('//input[@name="code"]')->length);self::assertSame('', $xpath->evaluate('string(//input[@name="code"]/@value)'));
+    }
+    public function testCustomerOnlyInvitationShowsConsentWithoutStaffGrant():void
+    {
+        $html=$this->page('invitation',['data'=>['offer'=>['id'=>42,'organisation'=>'Oakbrook','contact'=>'Emma Carter','role_code'=>null,'location'=>null]]]);
+        self::assertStringContainsString('name="invitation_id" value="42"',$html);self::assertStringNotContainsString('name="grant_consent"',$html);
     }
     public function testReadonlyStaffSeeRecordsWithoutMutationControls():void
     {

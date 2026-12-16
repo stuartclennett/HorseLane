@@ -8,17 +8,18 @@ $code=$text('Verification code',['autocomplete'=>'one-time-code','help'=>'Paste 
 $types=$text('Activity type',['type'=>'select','options'=>['livery'=>'Livery','club'=>'Riding club','venue'=>'Venue']]);
 $timezone=$text('Time zone',['value'=>'Europe/London']);
 $values=$values??[];
-$screen=$screen??($page==='horses'?'list':'overview');$entity=$entity??null;$siteFilter=$siteFilter??null;$packageFilter=$packageFilter??null;$invitationKind=$invitationKind??'share';
-$form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error,$values,$screen,$entity,$siteFilter,$invitationKind):void{
+$selectedCustomer=$selectedCustomer??null;$search=$search??'';$screen=$screen??($page==='horses'?'list':'overview');$entity=$entity??null;$siteFilter=$siteFilter??null;$packageFilter=$packageFilter??null;$invitationKind=$invitationKind??'share';
+$form=function(string $legend,string $target,array $fields,array $hidden=[],?string $button=null,string $formId='')use($csrf,$fieldErrors,$postedAction,$page,$error,$values,$screen,$entity,$siteFilter,$invitationKind,$data):void{
     if(in_array($target,['horses','livery'],true)){$hidden+=['_screen'=>$screen,'_kind'=>$invitationKind];if($entity!==null){$hidden+=['_entity'=>$entity];}if($siteFilter!==null){$hidden+=['_location'=>$siteFilter];}}
     $formId=$formId!==''?$formId:(in_array($target,['organisation','horses','livery'],true)?($hidden['action']??$target):$target);
     if(isset($hidden['operation'])){$hidden['operation']=hash('sha256',$hidden['operation'].'|'.$formId);}
     $active=$error!==null&&(!in_array($page,['organisation','horses','livery'],true)||$formId===$postedAction);
     if($active||($error===null&&in_array($page,['verify','login'],true))){foreach($fields as $key=>&$field){if(isset($values[$key])&&!in_array($field['type']??'text',['password','checkbox'],true)){$field['value']=$values[$key];}}unset($field);}
     $cancelHref=null;
-    if($target==='horses'){$back=match($screen){'edit','placement','placement-end'=>'detail','share-new'=>'sharing','arrangement-end'=>'arrangement','location-new'=>'locations',default=>'list'};$cancelHref='/index.php/account/horses?'.http_build_query(array_filter(['view'=>$back,'id'=>in_array($back,['detail','sharing','arrangement'],true)?$entity:null],static fn($v)=>$v!==null));}
-    if($target==='livery'){$back=match($screen){'horse-edit','admit'=>'horse','package-edit'=>'package','customer-edit','customer-invite'=>'customer','transfer','depart'=>'residency','association-confirm'=>'association','association-new'=>'associations','horse-new'=>'horses','package-new'=>'packages','customer-new'=>'customers',default=>'overview'};$cancelHref='/index.php/account/livery?'.http_build_query(array_filter(['organisation'=>$hidden['organisation_id']??null,'view'=>$back,'id'=>in_array($back,['horse','package','customer','residency','association'],true)?$entity:null,'location'=>$siteFilter],static fn($v)=>$v!==null));}
-    echo $this->render('components/account-form',compact('legend','target','fields','hidden','button','formId','csrf','fieldErrors','active','cancelHref'));
+    if($target==='horses'){$back=match($screen){'edit','placement','placement-end'=>'detail','share-new'=>'detail','arrangement-end'=>'arrangement','location-new'=>'locations',default=>'list'};$cancelHref='/index.php/account/horses?'.http_build_query(array_filter(['view'=>$back,'id'=>in_array($back,['detail','sharing','arrangement'],true)?$entity:null],static fn($v)=>$v!==null));}
+    if($target==='livery'){$back=match($screen){'horse-edit','admit'=>'horse','package-edit'=>'package','customer-edit','customer-invite'=>'customer','transfer','depart'=>'residency','association-confirm'=>'association','association-new'=>'associations','customer'=>'customer','horse-new'=>'horses','package-new'=>'packages','customer-new'=>'customers',default=>'overview'};$backId=$entity;if(in_array($screen,['transfer','depart'],true)){foreach($data['livery']['residencies']??[] as $period){if((int)$period['id']===$entity){$back='horse';$backId=(int)$period['horse_id'];break;}}}$cancelHref='/index.php/account/livery?'.http_build_query(array_filter(['organisation'=>$hidden['organisation_id']??null,'view'=>$back,'id'=>in_array($back,['horse','package','customer','residency','association'],true)?$backId:null,'location'=>$siteFilter],static fn($v)=>$v!==null));}
+    $hideLegend=in_array($screen,['depart','transfer','admit','association','association-confirm','placement-end','arrangement','arrangement-end'],true);
+    echo $this->render('components/account-form',compact('legend','target','fields','hidden','button','formId','csrf','fieldErrors','active','cancelHref','hideLegend'));
 };
 ?>
 <?= $this->render('layouts/head',['title'=>$titles[$page]]) ?>
@@ -34,10 +35,10 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 switch($page){
 case 'horses':
     if($surface!=='my'){ ?><p>Use the personal portal for private horse records.</p><?php break; }
-    echo $this->render('horses',['records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'screen'=>$screen,'entity'=>$entity,'kind'=>$invitationKind,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
+    echo $this->render('horses',['records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'screen'=>$screen,'entity'=>$entity,'kind'=>$invitationKind,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation,'search'=>$search]);break;
 case 'livery':
     if($surface!=='app'||!isset($data['livery'],$data['tenant'])){ ?><p>Choose an organisation first.</p><a href="/index.php/account/organisations">Open organisations</a><?php break; }
-    echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation]);break;
+    echo $this->render('livery',['records'=>$data['livery'],'tenant'=>$data['tenant'],'organisations'=>$data['organisations']??[],'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'selectedCustomer'=>$selectedCustomer,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation,'search'=>$search]);break;
 case 'settings': ?>
 <p>Manage this HorseLane identity across your separate secure portal sessions.</p><ul class="list-group"><li class="list-group-item"><a href="https://app.horselane.test/index.php/design-system">Design reference</a></li><li class="list-group-item"><a href="/index.php/account/password">Change password</a></li><li class="list-group-item"><a href="/index.php/account/email">Change login email</a></li><li class="list-group-item"><?= $this->render('components/signout-button',['csrf'=>$csrf,'everywhere'=>true]) ?><p class="small mb-0 mt-2">Ends all your HorseLane portal sessions.</p></li><li class="list-group-item"><a href="<?= $surface==='my'?'https://app.horselane.test/index.php/account/login':'https://my.horselane.test/index.php/account/login' ?>">Open <?= $surface==='my'?'organisation':'personal' ?> portal (same account, separate sign-in)</a></li></ul><?php break;
 case 'register': ?>
@@ -52,7 +53,7 @@ case 'email':$form('Verify a new login address','email',['email'=>$email,'curren
 case 'email-confirm':$form('Confirm new login address','email-confirm',['code'=>$code,'current_password'=>$text('Current password',['type'=>'password','autocomplete'=>'current-password'])],[],'Confirm email and revoke sessions');break;
 case 'invitation':
     $offer=$data['offer']??null;
-    if($offer){ ?><section class="hl-panel p-3 mb-4"><h2 class="h4">Invitation from <?= H::escape($offer['organisation']) ?></h2><p>Intended contact: <strong><?= H::escape($offer['contact']) ?></strong>.</p><p>Staff access: <strong><?= H::escape(['reader'=>'Organisation reader','location_manager'=>'Location manager'][$offer['role_code']]??'None — contact link only') ?></strong><?= $offer['location']?' at '.H::escape($offer['location']):'' ?>.</p></section><?php
+    if($offer){ ?><section class="hl-panel p-3 mb-4"><h2 class="h4">Invitation from <?= H::escape($offer['organisation']) ?></h2><p>Intended contact: <strong><?= H::escape($offer['contact']) ?></strong>.</p><p>Staff access: <strong><?= H::escape(['reader'=>'Organisation reader','location_manager'=>'Location manager'][(string)($offer['role_code']??'')]??'None — contact link only') ?></strong><?= $offer['location']?' at '.H::escape($offer['location']):'' ?>.</p></section><?php
         $form('Your explicit consent','invitation',['link_consent'=>$text('I confirm this is my contact record and consent to its association with my existing identity.',['type'=>'checkbox']),...($offer['role_code']!==null?['grant_consent'=>$text('I accept the staff role and location scope shown above.',['type'=>'checkbox'])]:[])],['action'=>'consent','invitation_id'=>$offer['id']],'Record consent','invitation-consent');
     }
     $form('Review an invitation code','invitation',['code'=>$code],['action'=>'review'],'Review invitation'); ?>
@@ -60,7 +61,7 @@ case 'invitation':
 case 'home': ?>
 <section class="hl-panel p-4 mb-4"><h2 class="h4">Your independent personal account</h2><p>Organisation associations are optional. This account remains yours when joining or leaving organisations. You can keep personal horses and independent locations without one.</p><?php if($surface==='my'): ?><a class="btn btn-primary" href="/index.php/account/horses">Manage my horses</a><?php endif; ?></section>
 <?php if($surface==='app'): ?><a class="btn btn-primary mb-4" href="/index.php/account/organisations">Open or create an organisation</a><?php endif; ?>
-<section class="hl-panel p-4"><h2 class="h4">Authorised organisation contact links</h2><?php if(empty($data['links'])): ?><p>No confirmed contact links. You can use this personal account without one.</p><?php else: ?><ul><?php foreach($data['links'] as $link): ?><li><?= H::escape($link['organisation']) ?> — <?= H::escape($link['contact']) ?></li><?php endforeach; ?></ul><?php endif; ?></section>
+<section class="hl-panel p-4"><h2 class="h4">Your connected organisations</h2><?php if(empty($data['links'])): ?><p>No confirmed contact links. You can use this personal account without one.</p><?php else: ?><ul><?php foreach($data['links'] as $link): ?><li><?= H::escape($link['organisation']) ?> — <?= H::escape($link['contact']) ?></li><?php endforeach; ?></ul><?php endif; ?></section>
 <?php break;
 case 'organisations':
 case 'organisation':

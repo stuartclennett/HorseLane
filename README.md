@@ -131,9 +131,9 @@ UAT: independently register a fresh fictional email and verify/sign in; open per
 
 ## Current M3 UAT
 
-M2 is accepted on main. M3 remains unmerged and unaccepted on `codex/m3-horses-livery`; see [M3_REVIEW.md](docs/M3_REVIEW.md) §7 for the current usability revision and actual evidence. No M4 or hosted deployment.
+M2 is accepted on main. M3 remains unmerged and unaccepted on `codex/m3-horses-livery`; see [M3_REVIEW.md](docs/M3_REVIEW.md) for the current usability revision and actual evidence. No M4 or hosted deployment.
 
-Open the **protected offline UAT desk**, `C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m3-uat-desk.html`. It contains the four exact synthetic account emails/passwords, direct scenario URLs, navigation, expected results and current unused invitation codes. It is outside every public root and Git; never upload/share/commit it. No public mailbox or token URL is introduced. my/app use the same account with separate sign-in; direct task links safely resume after login.
+Open the **protected offline UAT desk**, `C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m3-uat-desk.html`. It contains the four exact synthetic account emails/passwords, four focused follow-up checks for the current refinement, direct URLs and available unused invitation codes. All ten original functional scenarios are recorded as owner-passed; there is no need to repeat the automated regression/security suite. It is outside every public root and Git; never upload/share/commit it. No public mailbox or token URL is introduced. my/app use the same account with separate sign-in; direct task links safely resume after login.
 
 ```text
 php bin/prepare-m3-uat.php --create

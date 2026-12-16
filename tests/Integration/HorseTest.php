@@ -33,6 +33,21 @@ final class HorseTest extends DatabaseTestCase
         self::$pdo->prepare('DELETE FROM identity_audit_events WHERE id>?')->execute([$this->auditStart]);foreach($actors as $a){foreach(['account_challenges','authentication_sessions'] as $table){self::$pdo->prepare('DELETE FROM '.$table.' WHERE account_id=?')->execute([$a['id']]);}self::$pdo->prepare('DELETE FROM accounts WHERE id=?')->execute([$a['id']]);self::$pdo->prepare('DELETE FROM persons WHERE id=?')->execute([$a['person_id']]);}self::$pdo->exec("DELETE FROM registration_requests WHERE email_key LIKE 'm3-horse-%@m3-fixture.example'");foreach(self::$pdo->query('SELECT bucket_key FROM authentication_rate_buckets')->fetchAll(PDO::FETCH_COLUMN) as $key){if(!in_array($key,$this->buckets,true)){self::$pdo->prepare('DELETE FROM authentication_rate_buckets WHERE bucket_key=?')->execute([$key]);}}
     }
     private function query(string $sql,array $params):array{$q=self::$pdo->prepare($sql);$q->execute($params);return $q->fetchAll();}
+    public function testStableAndRegisteredNamesRemainScopedAndVersioned():void
+    {
+        $owner=$this->actor();$other=$this->actor();$id=$this->horses->createPersonal($owner['my'],'Willow',$this->key(),'Oakbrook Summer Breeze');
+        $h=$this->horses->personal($owner['my'])['horses'][0];self::assertSame('Willow',$h['name']);self::assertSame('Oakbrook Summer Breeze',$h['registered_name']);
+        self::assertSame([],$this->horses->personal($other['my'])['horses']);
+        $this->denied(fn()=>$this->horses->editPersonal($other['my'],$id,'Stolen','','unknown',null,1,'Private formal name'));
+        $this->horses->editPersonal($owner['my'],$id,'Willow','','mare',2015,1,'Oakbrook Summer Star');
+        self::assertSame('Oakbrook Summer Star',$this->horses->personal($owner['my'])['horses'][0]['registered_name']);
+        $this->denied(fn()=>$this->horses->editPersonal($owner['my'],$id,'Old update','','mare',2015,1,'Old registered name'));
+        $org=$this->org->create($owner['app'],'Oakbrook','Europe/London','livery',$this->key());$site=$this->org->addLocation($owner['app'],$org,'North Yard','Europe/London',$this->key());
+        $local=$this->horses->createOrganisationHorse($owner['app'],$org,$site,0,'Emily Carter','Jasper',$this->key(),'Oakbrook Golden Light');
+        self::assertSame('Oakbrook Golden Light',$this->horses->organisation($owner['app'],$org)['horses'][0]['registered_name']);
+        $this->horses->editOrganisationHorse($owner['app'],$org,$site,$local,'Jasper',1,'');self::assertNull($this->horses->organisation($owner['app'],$org)['horses'][0]['registered_name']);
+        try{$this->horses->createPersonal($owner['my'],' ',$this->key());self::fail('Empty stable name accepted.');}catch(\InvalidArgumentException){self::assertTrue(true);}
+    }
     private function actor():array{$email='m3-horse-'.bin2hex(random_bytes(6)).'@m3-fixture.example';$pw='Fictional M3 horse passphrase 2033.';$flow=$this->identity->requestRegistration($email,$pw,'Fictional M3 person',true,'127.0.0.1');self::assertTrue($this->identity->verifyRegistration($email,$this->code('registration'),$flow,'127.0.0.1'));return ['email'=>$email,'my'=>$this->identity->authenticate($email,$pw,'my','127.0.0.1'),'app'=>$this->identity->authenticate($email,$pw,'app','127.0.0.1')];}
     private function code(string $purpose):string{foreach(array_reverse($this->mail->messages) as $m){if($m['purpose']===$purpose){return $m['code'];}}throw new \RuntimeException();}
     private function key():string{return bin2hex(random_bytes(16));}

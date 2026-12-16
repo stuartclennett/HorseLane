@@ -13,6 +13,15 @@ final class MigrationTest extends DatabaseTestCase
     {
         return Migration::catalogue(dirname(__DIR__, 2) . '/database/migrations');
     }
+    public function testRegisteredNameMigrationPreservesExistingStableNames():void
+    {
+        $tables=['personal_horses'=>'name_probe_personal','organisation_horses'=>'name_probe_organisation'];
+        try{
+            foreach($tables as $table){self::$pdo->exec('CREATE TABLE '.$table.' (id INT PRIMARY KEY,name VARCHAR(120) NOT NULL) ENGINE=InnoDB');self::$pdo->prepare('INSERT INTO '.$table.' VALUES (?,?)')->execute([42,'Willow']);}
+            foreach(require dirname(__DIR__,2).'/database/migrations/0006_horse_registered_names.php' as $sql){self::$pdo->exec(str_replace(array_keys($tables),array_values($tables),$sql));}
+            foreach($tables as $table){$row=self::$pdo->query('SELECT * FROM '.$table)->fetch();self::assertSame(42,$row['id']);self::assertSame('Willow',$row['name']);self::assertNull($row['registered_name']);}
+        }finally{foreach($tables as $table){self::$pdo->exec('DROP TABLE IF EXISTS '.$table);}}
+    }
 
     public function testMigrationHistoryIsInnoDbAndRerunIsIdempotent(): void
     {
