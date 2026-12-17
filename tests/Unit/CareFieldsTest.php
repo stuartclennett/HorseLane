@@ -5,6 +5,12 @@ use HorseLane\Care\{CareFields as C,PrivateDocuments};
 use PHPUnit\Framework\TestCase;
 final class CareFieldsTest extends TestCase
 {
+    public function testNewOrganisationDocumentsDefaultPrivateWithoutChangingClinicalFactDefaults():void
+    {
+        $renderer=new \HorseLane\View\Renderer(dirname(__DIR__,2).'/views');$horse=['id'=>1,'name'=>'Maple'];$base=['surface'=>'app','actor'=>['display_name'=>'Helen Morris'],'org'=>1,'site'=>null,'horse'=>1,'id'=>null,'mode'=>'new','row'=>null,'data'=>['organisation'=>['id'=>1,'name'=>'Westfield Livery'],'horses'=>[$horse],'selected'=>$horse,'providers'=>[],'locations'=>[],'can_write'=>true],'input'=>[],'url'=>static fn($q=[])=>'/index.php/account/care?'.http_build_query($q),'error'=>null,'notice'=>null,'csrf'=>'synthetic','values'=>null];
+        $document=$renderer->render('care',$base+['kind'=>'document','section'=>'documents']);self::assertMatchesRegularExpression('/id="care-visibility"[^>]*>\s*<option value="private" selected/s',$document);
+        $care=$renderer->render('care',$base+['kind'=>'record','section'=>'history']);self::assertMatchesRegularExpression('/value="operational" selected/',$care);
+    }
     public function testCalendarRetainsOneSourceAndShowsLocalSpanningDates():void
     {
         $entries=\HorseLane\Care\Calendar::entries(['appointments'=>[['id'=>42,'kind'=>'event','title'=>'External clinic','category'=>'Clinic','status'=>'scheduled','starts_at'=>'2027-03-28 08:00:00','ends_at'=>'2027-03-29 16:00:00','timezone'=>'Europe/London','all_day'=>0]]]);
