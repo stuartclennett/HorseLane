@@ -174,4 +174,4 @@ The owner accepted M4, authorised its merge and approved M5_HORSE_CARE.md comple
 
 Implement one package on codex/m5-horse-care under F48; review additive migrations, preserve manual records, provide practical private UAT and M5_REVIEW.md, and stop before merge/M6. Carry centred approximately 1440px workspace content (wider calendars/tables allowed) and better personal-location summaries into M5. All security/privacy/accessibility/browser and M0-B launch gates remain; no live mail/data/payments/deployment or restricted system changes.
 
-M5 implementation checkpoint: complete local package on codex/m5-horse-care, both MariaDB CI jobs passed (50096926051), private six-scenario UAT and M5_REVIEW.md ready. Stop for owner acceptance before M5 merge/M6; unexecuted manual/launch requirements remain open.
+M5 implementation checkpoint: complete local package on codex/m5-horse-care, both MariaDB CI jobs passed (50098619399; 136 tests/973 assertions each), private six-scenario UAT and M5_REVIEW.md ready. Stop for owner acceptance before M5 merge/M6; unexecuted manual/launch requirements remain open.

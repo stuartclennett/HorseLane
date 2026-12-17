@@ -50,7 +50,7 @@ Future Plesk integration: after M0-B and explicit deployment/production transpor
 
 | Check | Actual result |
 |---|---|
-| Consolidated local real-MariaDB regression | 128 tests / 933 assertions passed at the consolidated checkpoint. Later final M5 cases were verified with targeted tests; complete CI passed 135 tests / 971 assertions on each supported MariaDB patch. |
+| Consolidated local real-MariaDB regression | 128 tests / 933 assertions passed at the consolidated checkpoint. Later final M5 cases were verified with targeted tests; final complete CI passed 136 tests / 973 assertions on each supported MariaDB patch. |
 | Final targeted M5 suite | 19 tests / 165 assertions passed; final no-horse event/default venue case then passed 1 test / 8 assertions. |
 | Existing HTTPS regression | M2: 111 checks; M3: 87; M4: 131, all passed in separate guarded test windows. |
 | Final M5 HTTPS | 1 end-to-end test / 128 assertions passed: actual forms, PDF multipart/original download, privacy, strict Origin/CSRF, calendar, partial outcomes, rota and returning to care after sign-in. |
@@ -80,3 +80,5 @@ Implementation 25dff26 passed [CI 50096504369](https://github.com/stuartclennett
 Initial 64-file publication review found zero actual protected database/M4/M5 credential literal matches and no private configuration, runtime uploads/mailboxes/backups/certificates or owner Reference material. Subsequent privacy/state/evidence changes were reviewed separately. Tracked changes are committed to the M5 branch; unrelated Reference material remains untouched/untracked. Main remains accepted M4 4a2549d; M5 is not merged, no deployment/system change occurred and M6 was not started.
 
 Final date-boundary correction: care defaults/overdue cutoffs and calendar Today use the Europe/London civil day, avoiding the UTC-date mismatch around summer midnight. The dedicated regression covers summer and winter (2 assertions); the complete CareFields suite passed 10 tests / 36 assertions. Source dates remain entered dates, not clinical calculations. This correction is included in the final branch verification; earlier CI counts above remain the recorded completed checkpoints.
+
+Final code 62d0e963c6f79747e1f92abb0cfddd4d8420cffa passed [CI 50098619399](https://github.com/stuartclennett/HorseLane/actions/runs/50098619399): **136 tests / 973 assertions on each MariaDB target**, all 151 PHP files linted, asset/platform checks passed and locked audit found no advisories. This includes the private-document default and London civil-day corrections. Owner UAT/acceptance remains pending; no unexecuted manual check is promoted to passed.
