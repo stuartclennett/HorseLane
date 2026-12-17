@@ -1,6 +1,6 @@
 # M4 — Core Record Management implementation review
 
-**Status:** local implementation under F54/F48; owner acceptance pending. Branch `codex/m4-core-records`, from accepted M3 main `ecdb08b` (passing CI `50003711219`). No main merge, deployment or later milestone is authorised.
+**Status:** ready for local owner UAT under F54/F48; owner acceptance pending. Branch `codex/m4-core-records`, from accepted M3 main `ecdb08b` (passing CI `50003711219`). No main merge, deployment or later milestone is authorised.
 
 ## 1. Delivered scope
 
@@ -27,7 +27,8 @@ Recovery: inspect migration status/checksums before any action; MariaDB DDL impl
 
 | Check | Actual result |
 |---|---|
-| Full local PHPUnit, isolated real MariaDB 11.8.10 | `php -d xdebug.mode=off vendor/bin/phpunit`: **106 tests / 706 assertions passed**; includes M2/M3 integration/concurrency and M4 tests |
+| Local full-suite checkpoint, isolated real MariaDB 11.8.10 | `php -d xdebug.mode=off vendor/bin/phpunit`: **106 tests / 706 assertions passed**; includes M2/M3 integration/concurrency and M4 tests |
+| Final complete GitHub Actions matrix | [Run 50018156037](https://github.com/stuartclennett/HorseLane/actions/runs/50018156037), implementation commit `3494f9e`: **108 tests / 732 assertions passed on each of MariaDB 11.8.9 and 11.8.10**, with lint/platform/assets/dependency checks |
 | Focused M4 tests during development | Private/tenant scope, stale writes, exact identifiers/heights, contact/login separation, contact snapshots/withdrawal, both arrival paths, primary-home rollback, no new canonical identity, withdrawn-name privacy, image re-encode and traversal |
 | Actual M4 HTTPS/multipart | `bin/verify-m4.php` with test-only credentials/trusted CA: **81 checks passed**, including selected-site/new-location redirects, retained organisation context and both complete arrival workflows |
 | Headless Edge | `node bin/verify-layout.mjs`: **268 checks passed**, widths 320/375/768/1024/1440, M4 forms and existing shared layouts/reference; no desktop control |
@@ -36,7 +37,7 @@ Recovery: inspect migration status/checksums before any action; MariaDB DDL impl
 
 Local Composer reported the existing CLI Xdebug log-path warning; checks passed and CLI INI/system diagnostics were not changed. HTTP checks use the established guarded test-web helper, exact Origin/TLS/CSRF and test-only database credentials; its `finally` restores the exact private application configuration and cleans only recorded test-native sessions. No tests receive dev/demo database credentials.
 
-Final HTTP regressions also passed: M2 **111 checks**, M3 **87 checks**, M4 **81 checks**. Each used a fresh guarded test-web window; exact private configuration restoration completed after every suite. Source/secret review and branch CI evidence are recorded in §6.
+Final HTTP regressions passed: M2 **111 checks**, M3 **87 checks**, M4 **81 checks**. Each used a fresh guarded test-web window; exact private configuration restoration completed after every suite. Source/secret review and branch CI evidence are recorded in §6.
 
 ## 4. Acceptance mapping and remaining verification
 
@@ -72,6 +73,6 @@ Useful direct entry points: personal Horses `/index.php/account/horses`, My prof
 
 Reviewed the 54-file implementation candidate: application/services/views, additive migrations, tests/CLI helpers, shared assets and their five published copies, dependency metadata, workflow and affected specifications. The existing private baseline audit found **zero findings / zero actual database-credential matches**; all 11 existing vendor entries retain matching hashes. Separate scanning against private UAT passwords/codes found no matches. No credentials, original branding ZIP, private configuration, snapshots, logs, mailboxes, session data or uploaded media are included. Original M0_REVIEW.md SHA256 remains `1814BF49097C96051ACF2A3FE12CB0849B5E8BDA4567D5D4650658F8DEBD186F`.
 
-Implementation and follow-up CI passed on both MariaDB versions. The latest completed code checkpoint is `8564f30`, [run 50016517056](https://github.com/stuartclennett/HorseLane/actions/runs/50016517056): **108 tests / 730 assertions per version**, plus lint/platform/assets/audit. The final compatibility follow-up passes targeted contact revision/email checks (1 test / 10 assertions), complete M4 HTTPS workflows (81 checks) and headless layout checks (268). Its final matrix result is recorded after execution. Hosted image capability/limits and private-media deployment remain M0-B checks; local GD support is not hosting evidence. No main/system/hosting changes were made.
+Implementation and follow-up CI passed on both MariaDB versions. The final implementation checkpoint is `3494f9e`, [run 50018156037](https://github.com/stuartclennett/HorseLane/actions/runs/50018156037): **108 tests / 732 assertions per version**, plus lint/platform/assets/audit. The final compatibility follow-up passes targeted contact revision/email checks (1 test / 10 assertions), complete M4 HTTPS workflows (81 checks) and headless layout checks (268). That complete final matrix has passed. The subsequent evidence-only documentation commit is also checked by the same workflow; latest branch CI status is supplied in the handover. Hosted image capability/limits and private-media deployment remain M0-B checks; local GD support is not hosting evidence. No main/system/hosting changes were made.
 
 The expanded end-to-end arrival check exposed a missing shared-header input, returning a safe 500 before the owner-choice screen rendered. The input was supplied and both complete arrival paths now pass over HTTPS; no CSRF, Origin, session or TLS control was weakened. Create redirects, canonical-alias reuse, inactive-child dependencies, current-versus-retained relationship labels and legacy-contact stale-edit handling are also covered by the final focused checks. No current application failure is being carried as a passing result.
