@@ -492,3 +492,7 @@ Sidebar navigation retains Customers over the shared Directory model and Organis
 - Put Edit beside the record heading or immediately adjacent summary, using wrapping shared actions rather than extreme-right alignment. Successful login needs no redundant Signed in success banner; retain errors, security notices and header identity.
 - Organisation logos remain secondary to HorseLane branding, preserve aspect ratio and fit a responsive maximum 12rem by 6rem. Show the authorised logo on Organisation overview as well as setup. Preferred providers is a collapsible optional section.
 - Label the existing horse passport identifier Unique Life Number (UELN). Place the authorised nominated veterinary practice, telephone and emergency telephone near the beginning of both ordinary and comprehensive horse details; do not require navigating a private provider directory to read the permitted emergency projection.
+
+## Deferred UI improvement — personal location summary
+
+Owner feedback: personal/independent location detail pages lack a useful summary. Add a concise summary of existing authorised location information and context in a future UI refinement, reusing shared detail components. This cosmetic improvement is non-blocking for M5 and must not delay it; it does not authorise additional location functionality or commencement of M5.

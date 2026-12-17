@@ -1,6 +1,6 @@
 # M4 — Core Record Management implementation review
 
-**Status:** ready for focused owner follow-up UAT under F55/F48; M4 remains unaccepted. Baseline evidence below is historical; §7 records the current refinement. Branch `codex/m4-core-records`, from accepted M3 main `ecdb08b` (passing CI `50003711219`). No main merge, deployment or later milestone is authorised.
+**Status:** formally owner-accepted for local development following final M4 UAT. F57 authorises the M4 merge/main CI verification and subsequent M5 implementation after main passes. Earlier checkpoint holds below are historical; carried unexecuted testing/privacy/hosting gates remain outstanding.
 
 ## 1. Delivered scope
 
@@ -127,3 +127,9 @@ Private changed-only walkthrough: C:/Users/Stuart/AppData/Local/HorseLane/runtim
 Final pass-2 HTTPS result: **131 checks passed**, including logo display on overview, collapsible provider nominations, both veterinary summaries, legacy customer edit forwarding, read-only live values, saved structured names and absence of redundant login success messages. The first expanded-logo rehearsal reused an existing media primary key in the synthetic fixture and correctly failed its uniqueness constraint; the test fixture was corrected to generate its own decoded image/ID. No application integrity control was weakened, and the final isolated run restored private configuration successfully. Publication review covers 35 intended files, with zero actual protected database/UAT credential literal matches and no unrelated owner reference/M5 files included.
 
 Implementation commit `12501807bfb8da90a11bf348a8893aad013c2c72` passed [GitHub Actions run 50071654303](https://github.com/stuartclennett/HorseLane/actions/runs/50071654303), including both MariaDB 11.8.9 and 11.8.10 jobs and their lint/platform/assets/dependency checks. This result is executed evidence, not owner acceptance. A following evidence-only commit records it; main remains accepted M3 `ecdb08b3bb18325511ac7886005ce775be515d32`.
+
+UAT navigation clarification: the comprehensive personal Horse details page offers Location, sharing & yard arrangements below its heading, beside Back to records. My horses already opens that operational workspace directly, so the same action is not displayed there. The private follow-up guide now explains both entry points and supplies a direct synthetic-horse workspace link. Personal-location detail summary information is recorded in the UI_Design.md backlog as a cosmetic, non-blocking future improvement; no application behaviour or milestone acceptance changed.
+
+## 9. Formal owner acceptance — F57
+
+The owner reports final M4 UAT passed and formally accepts M4. The specific owner instruction authorises recording acceptance, merging the passing M4 branch into main and verifying main CI. It authorises complete local M5 under F48 only after that accepted baseline passes. Carry the centred approximately 1440px workspace (wider calendars/tables where appropriate) and personal-location detail summary into M5. M4 acceptance does not claim unexecuted accessibility/browser/security/privacy checks passed or authorise deployment/live email/system changes. M0-B remains open.
