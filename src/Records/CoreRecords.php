@@ -62,7 +62,9 @@ final readonly class CoreRecords
         return $this->scope($reference,$surface,$kind,$org,$site,false,function($actor,$person)use($kind,$id,$org,$site){$row=$this->record($kind,$id,$org,$person,$site);$row=$this->unpack($row,$kind);$media=$this->rows('SELECT id FROM record_media WHERE record_kind=? AND record_id=?',[$kind,$id]);$row['media_id']=$media[0]['id']??null;$row['related']=$this->related($kind,$row,$org,$person,$site,$actor);$row['provider_contacts']=$this->providerContacts($kind,$row,$org,$person);if($kind==='activity'){$orgProfile=json_decode($this->record('organisation',$org,$org,null,null)['profile_json']??'{}',true);foreach(['telephone','email','website'] as $field){$row['effective_contacts'][$field]=$row['profile'][$field]??$orgProfile[$field]??'';}}return $row;});
     }
     public function assertWritable(string $reference,string $surface,string $kind,?int $id,?int $org=null,?int $site=null):void
-    {$this->scope($reference,$surface,$kind,$org,$site,true,function($actor,$person)use($kind,$id,$org,$site){if($id!==null){$this->record($kind,$id,$org,$person,$site);}});}
+    {$authorizationSite=$id===null&&$kind==='location'?null:$site;$this->scope($reference,$surface,$kind,$org,$authorizationSite,true,function($actor,$person)use($kind,$id,$org,$site){if($id!==null){$this->record($kind,$id,$org,$person,$site);}});}
+    public function assertReadable(string $reference,string $surface,string $kind,?int $org=null,?int $site=null):void
+    {$this->scope($reference,$surface,$kind,$org,$site,false,static fn()=>null);}
     private function record(string $kind,int $id,?int $org,?int $person,?int $site):array
     {[$where,$args]=$this->clause($kind,$org,$person,$site);$args[]=$id;return $this->rows('SELECT * FROM '.$this->table($kind)." WHERE $where AND id=? FOR UPDATE",$args)[0]??throw new DomainException('Record unavailable.');}
     public function save(string $reference,string $surface,string $kind,?int $id,?int $org,?int $site,array $input,int $revision):int
@@ -82,6 +84,7 @@ final readonly class CoreRecords
             if($id!==null&&$profile['inactive']){$this->checkInactive($kind,$id,$org,$person);}
             $table=$this->table($kind);$column=$kind==='person'?'display_name':'name';
             if($id===null){
+                if($kind==='location'){$this->organisations->assertInTransaction($org,$actor,'location.manage',0);}
                 if(!in_array($kind,['contact','provider','venue','personal-location','location','activity','facility'],true)){throw new InvalidArgumentException('Create this record using its existing creation workflow.');}
                 if($kind==='location'){$this->run('INSERT INTO locations(organisation_id,name,timezone) VALUES (?,?,?)',[$org,$name,'Europe/London']);}
                 elseif($kind==='activity'){$type=$input['activity_type']??'livery';if(!in_array($type,['livery','club','venue'],true)){throw new InvalidArgumentException('Choose an activity type.');}$this->run('INSERT INTO organisation_activities(organisation_id,name,type) VALUES (?,?,?)',[$org,$name,$type]);}

@@ -26,6 +26,10 @@ final readonly class RecordPortal
                 $data['organisations']=$this->runtime->organisations->organisations($reference,'app');
                 if($org===null){return new Response('',303,['Location'=>'/index.php/account/organisations']);}
                 $tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$data['record_locations']=$tenant['locations'];
+                if($site===null&&in_array($kind,['location','facility','yard-horse'],true)){
+                    try{$records->assertReadable($reference,$surface,$kind,$org);}catch(\DomainException){$site=isset($tenant['locations'][0])?(int)$tenant['locations'][0]['id']:null;}
+                    $base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));
+                }
                 $data['record_contacts']=[];try{$data['record_contacts']=$records->listing($reference,$surface,'contact',$org);}catch(\DomainException){}
             }
             if($mode==='media'){
