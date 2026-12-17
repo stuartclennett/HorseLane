@@ -1,0 +1,2 @@
+<?php use HorseLane\Support\Html as H; ?>
+<nav aria-label="Breadcrumb" class="mb-4"><ol class="breadcrumb flex-wrap"><?php foreach($items as $index=>$item): ?><li class="breadcrumb-item<?= $index===array_key_last($items)?' active':'' ?>"<?= $index===array_key_last($items)?' aria-current="page"':'' ?>><?php if(!empty($item['href'])&&$index!==array_key_last($items)): ?><a href="<?= H::escape($item['href']) ?>"><?= H::escape($item['label']) ?></a><?php else: ?><?= H::escape($item['label']) ?><?php endif; ?></li><?php endforeach; ?></ol></nav>

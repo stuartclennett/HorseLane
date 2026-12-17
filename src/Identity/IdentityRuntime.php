@@ -10,7 +10,7 @@ use RuntimeException;
 
 final readonly class IdentityRuntime
 {
-    public function __construct(public IdentityService $identity, public OrganisationService $organisations,public \HorseLane\Horses\HorseService $horses) {}
+    public function __construct(public IdentityService $identity, public OrganisationService $organisations,public \HorseLane\Horses\HorseService $horses,public ?\HorseLane\Records\CoreRecords $records=null) {}
     public static function load(Config $config): self
     {
         $path=realpath($config->identityConfig??'');$root=(string)realpath(dirname(__DIR__,2));
@@ -27,6 +27,7 @@ final readonly class IdentityRuntime
         $transport=new FileSyntheticDelivery($delivery,$config->environment);
         $identity=new IdentityService($pdo,$transport,$key);
         $organisations=new OrganisationService($pdo,$identity,$transport);
-        return new self($identity,$organisations,new \HorseLane\Horses\HorseService($pdo,$identity,$organisations));
+        $horses=new \HorseLane\Horses\HorseService($pdo,$identity,$organisations);
+        return new self($identity,$organisations,$horses,new \HorseLane\Records\CoreRecords($pdo,$identity,$organisations,$horses));
     }
 }

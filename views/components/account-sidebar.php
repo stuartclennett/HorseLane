@@ -12,12 +12,20 @@ else{
         $groups['Shared horses and invitations']=['shared'=>$link('Shared with me','/index.php/account/horses?view=shared'),'horse-invitations'=>$link('Sharing invitations','/index.php/account/horses?view=invitations'),'yard-invitations'=>$link('Yard association invitations','/index.php/account/horses?view=invitations&kind=link'),'invitation'=>$link('Organisation invitations','/index.php/account/invitation')];
         if($page==='horses'&&$screen==='invitations'&&($invitationKind??'share')==='link'){$active='yard-invitations';}
     }else{
-        if($organisation!==null){$base='/index.php/account/livery?organisation='.(int)$organisation['id'].'&view=';$groups['Daily operations']=[];foreach(['overview'=>'Overview','horses'=>'Horses','customers'=>'Customers','packages'=>'Livery packages','admissions'=>'Arrivals & history'] as $key=>$label){$groups['Daily operations'][$key]=$link($label,$base.$key);}
-            if($page==='livery'){$active=match($screen){'horse','horse-edit','horse-new','admit'=>'horses','package','package-edit','package-new'=>'packages','residency','transfer','depart'=>'admissions','customer','customer-edit','customer-new','customer-invite'=>'customers','association','association-new','association-confirm'=>'horses',default=>'overview'};}}
-        $groups['Organisation']=['organisations'=>$link('Choose / create organisation','/index.php/account/organisations'),'organisation'=>$link('Organisation setup','/index.php/account/organisation'),'invitation'=>$link('Account invitations','/index.php/account/invitation')];
+        if($organisation!==null){$base='/index.php/account/livery?organisation='.(int)$organisation['id'].'&view=';$groups['Daily operations']=[];foreach(['overview'=>'Overview','horses'=>'Horses','customers'=>'Customers','packages'=>'Livery packages','admissions'=>'Arrivals & history'] as $key=>$label){$groups['Daily operations'][$key]=$link($label,$key==='customers'?'/index.php/account/records?kind=contact&role=customer&organisation='.(int)$organisation['id']:$base.$key);}
+            if($page==='livery'){$active=match($screen){'horse','horse-edit','horse-new','admit'=>'horses','package','package-edit','package-new'=>'packages','admissions','residency','transfer','depart'=>'admissions','customer','customer-edit','customer-new','customer-invite'=>'customers','association','association-new','association-confirm'=>'horses',default=>'overview'};}}
+        $groups['Organisation']=['organisations'=>$link('Choose / create organisation','/index.php/account/organisations'),'organisation'=>$link('Organisation setup',$organisation!==null?'/index.php/account/records?kind=organisation&organisation='.(int)$organisation['id']:'/index.php/account/organisation'),'invitation'=>$link('Account invitations','/index.php/account/invitation')];
     }
+    if($surface==='my'){
+        $groups['My records']=['person'=>$link('My profile','/index.php/account/records?kind=person'),'provider'=>$link('Service providers','/index.php/account/records?kind=provider')];
+    }elseif($organisation!==null){
+        $recordsBase='/index.php/account/records?organisation='.(int)$organisation['id'].'&kind=';
+        $groups['Records']=[];foreach(['activity'=>'Activities','location'=>'Locations','facility'=>'Facilities','provider'=>'Service providers','venue'=>'External venues'] as $key=>$label){$groups['Records'][$key]=$link($label,$recordsBase.$key);}
+    }
+    if($surface==='my'){$groups['Shared horses and invitations']['arrival-requests']=$link('Arrival requests','/index.php/account/records?kind=admission');}
+    elseif($organisation!==null){$groups['Daily operations']['arrival-requests']=$link('Arrival requests','/index.php/account/records?kind=admission&organisation='.(int)$organisation['id']);}
     $groups['Account']=['settings'=>$link('Account settings','/index.php/account/settings')];
-    if(in_array($page,['settings','password','email','email-confirm','logout'],true)){$active='settings';}elseif(!in_array($page,['horses','livery'],true)){$active=$page;}
+    if(in_array($page,['settings','password','email','email-confirm','logout'],true)){$active='settings';}elseif($page==='records'){$active=match($screen){'contact'=>'customers','admission'=>'arrival-requests','horse','yard-horse'=>'horses','personal-location'=>'locations',default=>$screen};}elseif(!in_array($page,['horses','livery'],true)){$active=$page;}
 }
 ?>
 <aside class="offcanvas-lg offcanvas-start hl-sidebar hl-account-sidebar" tabindex="-1" id="account-menu" aria-labelledby="account-nav-title"><div class="offcanvas-header"><h2 class="h5" id="account-nav-title">Portal navigation</h2><button class="btn-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#account-menu" aria-label="Close navigation"></button></div><div class="offcanvas-body">

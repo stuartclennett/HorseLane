@@ -15,6 +15,7 @@ final readonly class Request
         public ?string $origin = null,
         public int $contentLength = 0,
         public array $query = [],
+        public array $files = [],
     ) {}
 
     public static function fromGlobals(): self
@@ -34,6 +35,7 @@ final readonly class Request
             isset($_SERVER['HTTP_ORIGIN']) ? (string) $_SERVER['HTTP_ORIGIN'] : null,
             (int) ($_SERVER['CONTENT_LENGTH'] ?? 0),
             $_GET,
+            $_FILES,
         );
     }
 }
