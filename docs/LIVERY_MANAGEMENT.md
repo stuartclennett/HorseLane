@@ -84,3 +84,7 @@ Apply M4_CORE_RECORDS.md to existing tenant horses, Directory/customers, separat
 ## F55 current operations refinement
 
 Customers is the single shared Directory entry. Active authorised registered-customer relationships use bounded live contact/emergency and basic eligible-horse identification, not manually updated snapshots; non-user customer records remain tenant-maintainable. Staff/site/horse/contact authority is checked on every projection/action. Owner collections default to all permitted locations with filters, while admissions/arrivals and other site operations still select/revalidate a site. Existing confirmed consent, one primary residency, immutable package agreements, quota and historical records are unchanged.
+
+## M4 current customer and emergency presentation — F56
+
+Editing an existing customer retains its tenant-local person/record context, with no unrelated customer selector or person reassignment. Current authorised registered-customer personal details are visible read-only in both view/edit, maintained by the customer; organisation metadata and intentional billing/responsibility nominations remain separate. Non-account contacts remain locally editable. Horse details show the authorised nominated vet and ordinary/emergency telephones prominently; relationship forms use the shared UI_Design.md F56 emergency/NOK lookup. Responsive organisation logos stay secondary to platform identity.

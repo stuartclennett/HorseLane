@@ -63,3 +63,6 @@ body:has(.hl-account-shell) { min-height: 100dvh; display: flex; flex-direction:
 .hl-account-shell .hl-workspace { display: flex; flex-direction: column; }
 .hl-account-shell .hl-page-width { display: flex; flex-direction: column; width: 100%; flex: 1; margin-block: 0; }
 .hl-account-shell .hl-reference-footer { margin-top: auto !important; padding-top: 1.5rem; }
+
+/* Tenant logos remain secondary to HorseLane platform identity. */
+.hl-organisation-logo { display: block; max-width: min(100%, 12rem); max-height: 6rem; width: auto; height: auto; object-fit: contain; }

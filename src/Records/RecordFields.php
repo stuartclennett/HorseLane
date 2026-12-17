@@ -5,6 +5,22 @@ namespace HorseLane\Records;
 /** Shared field catalogue: optional descriptive data is not an authority or a login identity. */
 final class RecordFields
 {
+    public const RELATIONSHIPS=['Spouse or Partner','Parent','Sibling','Child','Relative not immediate','Friend','Neighbour','Grandparent','Other'];
+
+    /** Preserve historical free text without guessing a relationship. */
+    public static function relationshipEntry(array $entry):array
+    {
+        $value=$entry['relationship']??'';
+        if($value!==''&&!in_array($value,self::RELATIONSHIPS,true)){$entry['relationship']='Other';$entry['relationship_description']=$value;}
+        return $entry;
+    }
+
+    public static function contactType(string $value):string
+    {
+        if(filter_var($value,FILTER_VALIDATE_EMAIL)){return 'email';}
+        if(preg_match('/\A\+?[0-9 ()\.\-]+(?:\s*(?:ext\.?|x)\s*[0-9]+)?\z/iD',$value)&&strlen(preg_replace('/\D/','',$value))>=7&&strlen(preg_replace('/\D/','',$value))<=20){return 'phone';}
+        throw new \InvalidArgumentException('Contact value: enter a recognisable telephone number or email address.');
+    }
     public static function groups(string $kind):array
     {
         $contacts=['telephone'=>'Telephone','email'=>'Contact email','website'=>'Website','preferred_contact_method'=>'Preferred contact method'];
@@ -12,7 +28,7 @@ final class RecordFields
         $horse=['registered_name'=>'Registered name','breed'=>'Breed / crossbreed','sex'=>'Sex','birth_date'=>'Date of birth','birth_year'=>'Known / estimated birth year','colour'=>'Colour','height'=>'Height (hands.inches, e.g. 16.2)','markings'=>'Markings'];
         $person=['title'=>'Title','first_name'=>'First name','middle_names'=>'Middle names','surname'=>'Surname','preferred_name'=>'Preferred name','birth_date'=>'Date of birth'];
         $groups=match($kind){
-            'horse','yard-horse'=>['Identification'=>$horse,'Passport'=>['passport_number'=>'Passport number','ueln'=>'UELN','issuer'=>'Passport issuer','microchip'=>'Microchip','issue_date'=>'Passport issue date','origin_country'=>'Country of origin','passport_held_by'=>'Passport held by / stored at'],'Standing care facts'=>['allergies'=>'Allergies','conditions'=>'Known conditions','diet'=>'Dietary requirements','emergency_instructions'=>'Emergency instructions']],
+            'horse','yard-horse'=>['Identification'=>$horse,'Passport'=>['passport_number'=>'Passport number','ueln'=>'Unique Life Number (UELN)','issuer'=>'Passport issuer','microchip'=>'Microchip','issue_date'=>'Passport issue date','origin_country'=>'Country of origin','passport_held_by'=>'Passport held by / stored at'],'Standing care facts'=>['allergies'=>'Allergies','conditions'=>'Known conditions','diet'=>'Dietary requirements','emergency_instructions'=>'Emergency instructions']],
             'person','contact'=>['Person'=>$person,'Contact'=>$contacts,'Address'=>$address],
             'organisation'=>['Organisation'=>['trading_name'=>'Trading name','reference'=>'Organisation reference','description'=>'Description','established_date'=>'Established date','company_name'=>'Company name','company_number'=>'Company number','vat_number'=>'VAT number'],'Contact'=>$contacts+['accounts_email'=>'Accounts email','emergency_telephone'=>'Emergency telephone','visibility'=>'Intended contact visibility'],'Address'=>$address],
             'activity'=>['Activity'=>['description'=>'Description','visibility'=>'Intended contact visibility'],'Contact overrides'=>$contacts],
@@ -68,19 +84,19 @@ final class RecordFields
         foreach(['methods','addresses','emergency'] as $set){
             if($set==='emergency'&&!in_array($kind,['person','contact'],true)){if(!empty($input[$set])){throw new \InvalidArgumentException('Personal emergency contacts belong to people, not this record.');}continue;}
             $rows=$input[$set]??[];if(!is_array($rows)||count($rows)>20){throw new \InvalidArgumentException('Too many contact entries.');}
-            $allowed=match($set){'methods'=>['label','type','value','primary'],'addresses'=>['label','purpose','line1','line2','line3','town','county','postcode','country'],default=>['name','relationship','telephone','additional_telephone','email','priority','next_of_kin','notes']};
+            $allowed=match($set){'methods'=>['label','type','value','primary'],'addresses'=>['label','purpose','line1','line2','line3','town','county','postcode','country'],default=>['name','relationship','relationship_description','telephone','additional_telephone','email','priority','next_of_kin','notes']};
             $primaries=[];
             foreach($rows as $row){if(!is_array($row)){throw new \InvalidArgumentException('Invalid contact entry.');}$clean=[];foreach($allowed as $key){$v=$row[$key]??'';if(!is_string($v)||mb_strlen($v)>2000||preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$v)){throw new \InvalidArgumentException('Invalid contact value.');}$clean[$key]=trim($v);}
-                if(count(array_filter($clean,static fn($v)=>$v!==''&&$v!=='0'))===0){continue;}
+                if(count(array_filter($clean,static fn($v)=>$v!==''&&$v!=='0'))===0||($set==='methods'&&$clean['value']===''&&$clean['label']==='')){continue;}
                 if($set==='addresses'&&$clean['country']===''){$clean['country']='United Kingdom';}
-                if($set==='methods'){if(!in_array($clean['type'],['phone','email'],true)||$clean['value']===''){throw new \InvalidArgumentException('Choose phone or email and enter its value.');}if($clean['type']==='email'&&!filter_var($clean['value'],FILTER_VALIDATE_EMAIL)){throw new \InvalidArgumentException('Invalid contact email.');}if($clean['primary']==='1'){if(isset($primaries[$clean['type']])){throw new \InvalidArgumentException('Choose only one primary contact per type.');}$primaries[$clean['type']]=true;}}
-                if($set==='emergency'){foreach(['name','relationship','telephone'] as $required){if($clean[$required]===''){throw new \InvalidArgumentException('Emergency contacts require a name, relationship and telephone.');}}if($clean['email']!==''&&!filter_var($clean['email'],FILTER_VALIDATE_EMAIL)){throw new \InvalidArgumentException('Invalid emergency contact email.');}if($clean['priority']!==''&&(!ctype_digit($clean['priority'])||(int)$clean['priority']>99)){throw new \InvalidArgumentException('Emergency priority must be 0–99.');}}
+                if($set==='methods'){$clean['type']=self::contactType($clean['value']);if($clean['primary']==='1'){if(isset($primaries[$clean['type']])){throw new \InvalidArgumentException('Choose only one primary contact per type.');}$primaries[$clean['type']]=true;}}
+                if($set==='emergency'){if($clean['relationship']!==''&&!in_array($clean['relationship'],self::RELATIONSHIPS,true)){throw new \InvalidArgumentException('Choose a listed emergency contact relationship.');}if($clean['relationship']==='Other'&&$clean['relationship_description']===''){throw new \InvalidArgumentException('Describe the relationship when choosing Other.');}if($clean['relationship']!=='Other'){$clean['relationship_description']='';}foreach(['name','relationship','telephone'] as $required){if($clean[$required]===''){throw new \InvalidArgumentException('Emergency contacts require a name, relationship and telephone.');}}if($clean['email']!==''&&!filter_var($clean['email'],FILTER_VALIDATE_EMAIL)){throw new \InvalidArgumentException('Invalid emergency contact email.');}if($clean['priority']!==''&&(!ctype_digit($clean['priority'])||(int)$clean['priority']>99)){throw new \InvalidArgumentException('Emergency priority must be 0–99.');}}
                 $result[$set][]=$clean;
             }
         }
         if(($result['birth_date']??'')!==''&&isset($result['birth_year'])&&substr($result['birth_date'],0,4)!==$result['birth_year']){throw new \InvalidArgumentException('Birth date and year disagree.');}
         foreach(['vet','farrier','dentist'] as $role){$v=$input[$role.'_provider_id']??'';if($v!==''){if(!is_string($v)||!ctype_digit($v)||(int)$v<1){throw new \InvalidArgumentException('Choose a provider.');}$result[$role.'_provider_id']=(int)$v;}}
-        if($kind==='contact'){$contacts=$input['business_contact_ids']??[];if(!is_array($contacts)||count($contacts)>20){throw new \InvalidArgumentException('Choose at most 20 business contacts.');}foreach($contacts as $id){if(!is_string($id)||!ctype_digit($id)||(int)$id<1){throw new \InvalidArgumentException('Choose a valid business contact.');}$result['business_contact_ids'][]=(int)$id;}}
+        if($kind==='contact'&&($result['contact_kind']??'person')==='business'){$contacts=$input['business_contact_ids']??[];if(!is_array($contacts)||count($contacts)>20){throw new \InvalidArgumentException('Choose at most 20 business contacts.');}foreach($contacts as $id){if(!is_string($id)||!ctype_digit($id)||(int)$id<1){throw new \InvalidArgumentException('Choose a valid business contact.');}$result['business_contact_ids'][]=(int)$id;}}
         $result['inactive']=($input['inactive']??'')==='1';
         return $result;
     }

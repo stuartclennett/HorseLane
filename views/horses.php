@@ -14,6 +14,7 @@ case 'edit':
     if(!$isOwn&&!($horse['editable']??false)){ ?><p>You have read-only access.</p><?php break; }
     $form('Horse details','horses',$profileFields($horse),['action'=>'horse-edit','horse_id'=>$entity,'version'=>$horse['version']],'Save horse','horse-edit-'.$entity);break;
 case 'detail':
+    echo $this->render('components/vet-summary',['providers'=>$providers??[]]);
     if($isOwn){ ?><div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-outline-primary" href="/index.php/account/records?kind=horse&amp;view=detail&amp;id=<?= $entity ?>">Horse details</a><a class="btn btn-outline-primary" href="/index.php/account/records?kind=admission&amp;view=new&amp;horse=<?= $entity ?>">Arrange arrival at a yard</a></div><?php }
     ?><div class="d-flex flex-wrap gap-2 my-3"><?php if($isOwn||($horse['editable']??false)): ?><a class="btn btn-primary" href="<?= H::escape($url('edit',$entity)) ?>">Edit horse</a><?php endif;if($isOwn): ?><a class="btn btn-outline-primary" href="<?= H::escape($url('placement',$entity)) ?>">Change location</a><?php endif; ?></div>
     <?= $this->render('components/record-details',['fields'=>[['type'=>'Stable name','label'=>$horse['name']],['type'=>'Registered name','label'=>$horse['registered_name']??'Not recorded'],['type'=>'Breed','label'=>$horse['breed']?:'Not recorded'],['type'=>'Sex','label'=>ucfirst($horse['sex'])],['type'=>'Birth year','label'=>$horse['birth_year']??'Not recorded']]]) ?>

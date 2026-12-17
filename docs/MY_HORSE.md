@@ -86,3 +86,7 @@ M4_CORE_RECORDS.md is the approved local extension: stable/registered identity i
 ## F55 usability and current relationships
 
 Add/Edit Horse is comprehensive with optional photograph management; private fields stay owner-controlled and limited existing shared grants do not become full-profile edit grants. My profile is the signed-in own person and manages current contact/emergency data/photo. Confirmed active customer relationships expose only the approved live contact/basic eligible-horse projection; this replaces manual snapshot update actions without sharing private horse records or changing controller/admission consent. Revoked contacts/shares stop new access; authorised history remains.
+
+## M4 profile presentation clarification — F56
+
+The existing passport ueln is labelled Unique Life Number (UELN), not a new identifier. The authorised nominated veterinary practice and ordinary/emergency telephone appear prominently on horse details, including applicable location defaults, without exposing private provider fields or widening shared-horse permissions. Person emergency/NOK relationships and additional contacts follow UI_Design.md F56; saved structured names are prepopulated and legacy display names are completed intentionally.

@@ -9,14 +9,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('input[type="search"]').forEach(input => {
         input.addEventListener('input', () => {if(input.value==='') input.form?.requestSubmit();});
     });
+    const updateRelationship=select=>{const section=select.closest('[data-repeat-row]')?.querySelector('[data-relationship-description]');if(section)section.hidden=select.value!=='Other';};
+    document.querySelectorAll('[data-relationship]').forEach(updateRelationship);
+    document.addEventListener('change',event=>{if(event.target.matches('[data-relationship]'))updateRelationship(event.target);});
     document.querySelectorAll('[data-add-row]').forEach(button => button.addEventListener('click', () => {
         const container=document.querySelector(`[data-repeater="${button.dataset.addRow}"]`);
         const template=container?.querySelector('[data-repeat-row]');if(!template)return;
         const clone=template.cloneNode(true);const index=Number(container.dataset.nextIndex||container.children.length);container.dataset.nextIndex=String(index+1);
-        clone.querySelectorAll('input').forEach(input => {input.value=input.type==='checkbox'?'1':'';input.checked=false;input.name=input.name.replace(/\[\d+\]/,`[${index}]`);const old=input.id;input.id=old.replace(/-\d+-/,`-${index}-`);clone.querySelector(`label[for="${old}"]`)?.setAttribute('for',input.id);});
-        container.appendChild(clone);clone.querySelector('input')?.focus();
+        clone.querySelectorAll('input,select,textarea').forEach(input => {input.value=input.type==='checkbox'?'1':'';input.checked=false;input.name=input.name.replace(/\[\d+\]/,`[${index}]`);const old=input.id;if(!old)return;input.id=old.replace(/-\d+-/,`-${index}-`);clone.querySelector(`label[for="${old}"]`)?.setAttribute('for',input.id);});
+        container.appendChild(clone);clone.querySelectorAll('[data-relationship]').forEach(updateRelationship);clone.querySelector('input:not([type=hidden]),select,textarea')?.focus();
     }));
-    document.addEventListener('click',event => {const button=event.target.closest('[data-remove-row]');if(button){const row=button.closest('[data-repeat-row]');const container=row.parentElement;if(container.children.length===1){row.querySelectorAll('input').forEach(input=>{if(input.type==='checkbox')input.checked=false;else input.value='';});}else row.remove();}});
+    document.addEventListener('click',event => {const button=event.target.closest('[data-remove-row]');if(button){const row=button.closest('[data-repeat-row]');const container=row.parentElement;if(container.children.length===1){row.querySelectorAll('input,select,textarea').forEach(input=>{if(input.type==='checkbox')input.checked=false;else input.value='';});row.querySelectorAll('[data-relationship]').forEach(updateRelationship);}else row.remove();}});
     const summary = document.querySelector('[data-error-summary]');
     if (summary) summary.focus();
     const toast = document.getElementById('example-toast');
