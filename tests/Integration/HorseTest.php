@@ -69,6 +69,7 @@ final class HorseTest extends DatabaseTestCase
         $this->denied(fn()=>$records->detail($b['app'],'app','contact',$id,$org));$this->denied(fn()=>$records->detail($a['my'],'my','contact',$id,$org));
         $before=self::$pdo->query('SELECT login_email FROM accounts ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
         $records->save($a['app'],'app','contact',$id,$org,null,['first_name'=>'Clara','surname'=>'Hill','email'=>'different@fiction.example'],(int)$row['profile_revision']);self::assertSame($before,self::$pdo->query('SELECT login_email FROM accounts ORDER BY id')->fetchAll(PDO::FETCH_COLUMN));
+        $current=$records->detail($a['app'],'app','contact',$id,$org);$legacy=$this->query('SELECT * FROM contacts WHERE id=?',[$id])[0];$this->org->editContact($a['app'],$org,$id,'Clara Hill','latest@fiction.example',true,OrganisationService::contactRevision($legacy));self::assertSame('latest@fiction.example',$records->detail($a['app'],'app','contact',$id,$org)['profile']['email']);$this->denied(fn()=>$records->save($a['app'],'app','contact',$id,$org,null,['first_name'=>'Clara','surname'=>'Hill','email'=>'stale@fiction.example'],(int)$current['profile_revision']));
     }
     public function testCoreRecordsExistingHorseAdmissionNeedsBothPartiesAndPreservesPrivateData():void
     {

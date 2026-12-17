@@ -26,6 +26,7 @@ final readonly class RecordPortal
                 $data['organisations']=$this->runtime->organisations->organisations($reference,'app');
                 if($org===null){return new Response('',303,['Location'=>'/index.php/account/organisations']);}
                 $tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$data['record_locations']=$tenant['locations'];
+                $session['organisation_id']=$org;
                 if($site===null&&in_array($kind,['location','facility','yard-horse'],true)){
                     try{$records->assertReadable($reference,$surface,$kind,$org);}catch(\DomainException){$site=isset($tenant['locations'][0])?(int)$tenant['locations'][0]['id']:null;}
                     $base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));
@@ -81,7 +82,7 @@ final readonly class RecordPortal
                 $session['account_notice']='Request updated.';return new Response('',303,['Location'=>'/index.php/account/records?kind=admission'.($org?'&organisation='.$org:'')]);
             }
         }catch(\InvalidArgumentException $e){$error=$e->getMessage();$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
-        try{$choices=$records->admissionChoices($reference,$surface,$org);if($surface==='my'){$horses=$this->runtime->horses->personal($reference)['horses'];}elseif($org!==null){$tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$data['record_locations']=array_column($tenant['locations'],'name','id');$packages=$this->runtime->horses->organisation($reference,$org)['packages'];}}catch(\DomainException){$error='Requests unavailable in this scope.';$status=403;}
+        try{$choices=$records->admissionChoices($reference,$surface,$org);if($surface==='my'){$horses=$this->runtime->horses->personal($reference)['horses'];}elseif($org!==null){$tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$session['organisation_id']=$org;$data['record_locations']=array_column($tenant['locations'],'name','id');$packages=$this->runtime->horses->organisation($reference,$org)['packages'];}}catch(\DomainException){$error='Requests unavailable in this scope.';$status=403;}
         $notice=$session['account_notice']??null;unset($session['account_notice']);
         return new Response($this->view->render('admission-requests',compact('surface','actor','csrf','org','data','choices','horses','packages','input','error','notice')),$status);
     }

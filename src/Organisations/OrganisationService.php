@@ -171,7 +171,7 @@ final readonly class OrganisationService
     public static function contactRevision(array $row):string{return hash('sha256',json_encode([$row['name'],$row['email'],(int)$row['independent_claim_allowed']],JSON_THROW_ON_ERROR));}
     public function editContact(string $reference,int $org,int $contact,string $name,string $email,bool $independent,string $revision):void{
         $name=$this->name($name);$email=$email===''?null:(new LoginEmail($email))->address;
-        $this->write($reference,$org,'contact.manage',null,function($actor)use($org,$contact,$name,$email,$independent,$revision):void{$row=$this->resource('contacts',$org,$contact);if(!hash_equals(self::contactRevision($row),$revision)){throw new DomainException('Contact changed; reload before retrying.');}$this->pdo->prepare('UPDATE contacts SET name=?,email=?,independent_claim_allowed=? WHERE organisation_id=? AND id=?')->execute([$name,$email,(int)$independent,$org,$contact]);$this->audit($org,$actor,'contact.edit',$contact);});
+        $this->write($reference,$org,'contact.manage',null,function($actor)use($org,$contact,$name,$email,$independent,$revision):void{$row=$this->resource('contacts',$org,$contact);if(!hash_equals(self::contactRevision($row),$revision)){throw new DomainException('Contact changed; reload before retrying.');}$this->pdo->prepare('UPDATE contacts SET name=?,email=?,independent_claim_allowed=?,profile_revision=profile_revision+1 WHERE organisation_id=? AND id=?')->execute([$name,$email,(int)$independent,$org,$contact]);$this->audit($org,$actor,'contact.edit',$contact);});
     }
 
     public function consent(string $reference,string $surface,mixed $code,bool $link,bool $grant): bool

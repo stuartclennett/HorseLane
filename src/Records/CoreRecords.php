@@ -45,7 +45,7 @@ final readonly class CoreRecords
             $roles=array_filter(array_map('trim',explode(',',$profile['roles']??'')));
             if($this->rows('SELECT id FROM organisation_horses WHERE organisation_id=? AND contact_id=? LIMIT 1',[$row['organisation_id'],$row['id']])){$roles[]='customer';}
             if($row['active_link_id']!==null&&$this->rows('SELECT g.id FROM contact_links l JOIN accounts a ON a.person_id=l.person_id JOIN organisation_access_assignments g ON g.account_id=a.id AND g.organisation_id=l.organisation_id WHERE l.id=? AND g.revoked_at IS NULL AND (g.ends_at IS NULL OR g.ends_at>UTC_TIMESTAMP(6))',[$row['active_link_id']])){$roles[]='staff';}
-            $row['profile']['roles']=implode(', ',array_unique($roles));if(in_array('customer',$roles,true)&&empty($row['profile']['customer_reference'])){$row['profile']['customer_reference']='C-'.str_pad((string)$row['id'],5,'0',STR_PAD_LEFT);}$row['profile']['email']=$profile['email']??$row['email']??'';
+            $row['profile']['roles']=implode(', ',array_unique($roles));if(in_array('customer',$roles,true)&&empty($row['profile']['customer_reference'])){$row['profile']['customer_reference']='C-'.str_pad((string)$row['id'],5,'0',STR_PAD_LEFT);}$row['profile']['email']=$row['email']??'';
         }
         return $row;
     }
