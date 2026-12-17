@@ -16,7 +16,7 @@ final readonly class CareService
     public function __construct(public PDO $pdo,private IdentityService $identity,public OrganisationService $organisations,private ?Closure $clock=null){}
     public function now():int{return ($this->clock??static fn()=>time())();}
     public function stamp():string{return gmdate('Y-m-d H:i:s',$this->now());}
-    public function access():CareAccess{return new CareAccess($this->pdo,$this->organisations,gmdate('Y-m-d',$this->now()));}
+    public function access():CareAccess{return new CareAccess($this->pdo,$this->organisations,CareFields::today($this->now()));}
     public function rows(string $sql,array $args=[]):array{$q=$this->pdo->prepare($sql);$q->execute($args);return $q->fetchAll();}
     public function run(string $sql,array $args=[]):void{$this->pdo->prepare($sql)->execute($args);}
     public function context(string $reference,string $surface,?int $org,?int $site,Closure $work):mixed
@@ -79,7 +79,7 @@ final readonly class CareService
     public function recordInTransaction(array $c,int $horse,?int $id,int $revision,array $input,?int $appointment=null):int
     {
         $h=$this->access()->horse($c,$horse,true);$old=$id===null?null:$this->resource($c,'record',$id);if($old){$this->sameHorse($old,$h,$old['category']);}
-        $category=CareFields::category($input['category']??'other');if($old!==null&&$category!==$old['category']){throw new InvalidArgumentException('Keep the recorded care category; withdraw a misclassified record and add its correction in the appropriate category.');}$date=CareFields::date($input['care_date']??'');if($date>gmdate('Y-m-d',$this->now())){throw new InvalidArgumentException('Completed care cannot be dated in the future.');}
+        $category=CareFields::category($input['category']??'other');if($old!==null&&$category!==$old['category']){throw new InvalidArgumentException('Keep the recorded care category; withdraw a misclassified record and add its correction in the appropriate category.');}$date=CareFields::date($input['care_date']??'');if($date>CareFields::today($this->now())){throw new InvalidArgumentException('Completed care cannot be dated in the future.');}
         [$provider,$snapshot]=$this->provider($c,$input['provider_id']??'',$category,$old??($appointment!==null?$this->row('appointment',$appointment):null));$case=filter_var($input['case_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:null;
         if($case!==null){$this->sameHorse($this->resource($c,'case',$case),$h,$category);}
         $values=['category'=>$category,'care_date'=>$date,'title'=>CareFields::text($input['title']??'','Description',160,true),'notes'=>CareFields::text($input['notes']??'','Notes'),'private_notes'=>CareFields::text($input['private_notes']??'','Private notes'),'cost_pence'=>CareFields::money($input['cost']??''),'details_json'=>json_encode(CareFields::details($category,$input),JSON_THROW_ON_ERROR),'provider_id'=>$provider,'provider_snapshot'=>$snapshot,'arranger'=>$this->responsibility($input['arranger']??'owner'),'payer'=>$this->responsibility($input['payer']??'owner'),'responsible_json'=>json_encode(['arranger'=>CareFields::text($input['arranger_name']??'','Responsible person',160),'payer'=>CareFields::text($input['payer_name']??'','Payer',160)],JSON_THROW_ON_ERROR),'visibility'=>$this->visibility($input,$h),'case_id'=>$case,'status'=>($input['withdrawn']??'')==='1'?'withdrawn':'active'];if($appointment!==null){$values['appointment_id']=$appointment;}

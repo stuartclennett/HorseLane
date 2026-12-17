@@ -11,6 +11,7 @@ final class CareFields
     public const CATEGORIES=['vaccination'=>'Vaccination','farrier'=>'Farrier','dental'=>'Dental','veterinary'=>'Veterinary','worming'=>'Worming treatment','worm-test'=>'Worm egg count / test','other'=>'Other care','weight'=>'Weight / body condition'];
     public const DISEASES=['Equine influenza','Tetanus','Equine herpesvirus','Strangles','Other'];
     public const DOCUMENTS=['dental'=>'Dental chart','veterinary'=>'Veterinary report','vaccination'=>'Vaccination record','laboratory'=>'Laboratory results','receipt'=>'Invoice / receipt','other'=>'Other'];
+    public static function today(?int $timestamp=null):string{return (new DateTimeImmutable('@'.($timestamp??time())))->setTimezone(new DateTimeZone('Europe/London'))->format('Y-m-d');}
     public static function specialist(string $category):array
     {
         return match($category){

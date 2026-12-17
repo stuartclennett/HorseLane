@@ -5,6 +5,11 @@ use HorseLane\Care\{CareFields as C,PrivateDocuments};
 use PHPUnit\Framework\TestCase;
 final class CareFieldsTest extends TestCase
 {
+    public function testCareTodayUsesTheLondonCivilDayAtSummerMidnight():void
+    {
+        self::assertSame('2027-03-29',C::today(strtotime('2027-03-28 23:30:00 UTC')));
+        self::assertSame('2027-12-28',C::today(strtotime('2027-12-28 23:30:00 UTC')));
+    }
     public function testNewOrganisationDocumentsDefaultPrivateWithoutChangingClinicalFactDefaults():void
     {
         $renderer=new \HorseLane\View\Renderer(dirname(__DIR__,2).'/views');$horse=['id'=>1,'name'=>'Maple'];$base=['surface'=>'app','actor'=>['display_name'=>'Helen Morris'],'org'=>1,'site'=>null,'horse'=>1,'id'=>null,'mode'=>'new','row'=>null,'data'=>['organisation'=>['id'=>1,'name'=>'Westfield Livery'],'horses'=>[$horse],'selected'=>$horse,'providers'=>[],'locations'=>[],'can_write'=>true],'input'=>[],'url'=>static fn($q=[])=>'/index.php/account/care?'.http_build_query($q),'error'=>null,'notice'=>null,'csrf'=>'synthetic','values'=>null];
