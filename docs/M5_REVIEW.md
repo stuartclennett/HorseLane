@@ -1,0 +1,72 @@
+# M5 — Horse care, calendar and extended operations
+
+**Status:** implemented on codex/m5-horse-care; local checks passed, branch CI pending. Ready for owner UAT once CI passes; M5 is not accepted or authorised for merge/M6. Authority: M5_HORSE_CARE.md, DECISIONS.md F57 and F48.
+
+## 1. Accepted baseline and delivered scope
+
+Owner-accepted M4 merged to main 4a2549db0a750d91dbc299c69be3c805432dabad. [Main CI 50078514243](https://github.com/stuartclennett/HorseLane/actions/runs/50078514243) passed MariaDB 11.8.9 and 11.8.10 before M5 began. Main remains that accepted baseline.
+
+| Criterion | Delivered local workflow / verification |
+|---|---|
+| M5-01 | One common, canonical-horse care history with dedicated list/detail/edit, actual care date, optional provider/notes/exact GBP, provenance and independent arrangement/payer descriptions. Controller/explicit care grants and tenant/site boundaries tested; accountless yard customers supported. |
+| M5-02 | Supplied passport headings, exact batch values, multiple disease choices, practitioner/practice attribution, entered next due date. No fabricated stamp or clinical/eligibility schedule. |
+| M5-03 | Farrier, dental, veterinary/ongoing cases, worm treatment/test, other care and weight/body condition with explicit scale; category/provider validation and preserved provider attribution. Chronological measurement history; optional trend chart is not implemented or required for acceptance. |
+| M5-04 | Multiple original PDF/raster documents per care record or standalone horse, provider/date/type/title, explicit visibility, archive/replacement/private revisions and authenticated attachment downloads. Real PDF multipart/TLS/foreign-account denial tested; original PNG/JPEG/WebP byte preservation and unsafe/oversized rejection tested. Limits below apply. |
+| M5-05 | One multi-horse appointment with separate confirmed actual outcomes, costs and next due dates; partial completion/cancellation, repeat/concurrent completion protection and retained history. Scheduled visits do not complete due requirements. Completed visits cannot be silently rebooked into future care. |
+| M5-06 | Shared month/week/upcoming agenda, all-day/multi-day/timed sources, UK formatting, DST validation, external events without horse/venue accounts, location/horse/category/provider/customer/status/date/responsibility filters where applicable. Existing permitted venues can be selected without copying their private fields. Shared views contain only authorised participants, not private event/participant text. |
+| M5-07 | In-app centre/read/dismiss/email opt-out; synthetic email previews; fixed internal 7/1-day local-calendar offsets; reusable CLI worker. Grouping, overlap/concurrency, replay, cancellation/reschedule, due/appointment deduplication, opt-out, staff revocation, safe retries and uncertain outcomes tested. No task or live transport installed. |
+| M5-08 | Yard overdue/next-7/next-30 care overview, owner-first responsibility, non-user customer care and shared authorised history. Original source access is bounded; departure stops future personal care exposure, while previously authorised history and attribution remain. |
+| M5-09 | Simple site-scoped create/edit/cancel/list staff shifts, overnight dates, overlap warning, owner all-location view and current staff's own/permitted shifts. No chores, payroll, timesheets or rota reminders. |
+| M5-10 | Reviewed additive InnoDB migrations and original-row preservation, local M2–M5 regression, HTTPS, headless layout, lint/platform/dependency checks. Both database CI jobs must pass before handover; manual/launch gaps remain explicitly open. |
+
+The carried UI improvements are delivered: portal content centres at approximately 1440px, with explicit wide calendars/data-heavy views; personal location details show existing authorised type/address/contact/independent-location context. Shared Country Estate/Lora, platform marks, sidebar/offcanvas, contextual record actions, breadcrumbs and normal-flow footer remain. Marketing remains static and independently deployable.
+
+## 2. Authority, schema, privacy and recovery
+
+0011 adds common care/cases/due/documents/appointments/participants, bounded historical-access receipts, shifts, preferences/durable reminder outcomes and value-free audit. Existing shares gain explicit care-read/record flags defaulting off, disclosed before the existing consent POST; basic shares gain no care authority. 0012 adds private immutable care/document revisions. Revision 0 captures original recorded-by/horse/staff attribution separately from editable clinical versions, avoiding live personal-name lookup after departure. Known original synthetic seed attribution was completed from seed metadata only; no source rows or later manual records were rewritten.
+
+Existing actor/PDO transactions and prepared/scoped SQL are reused. Candidate queries are constrained by origin or authorised canonical identity family before field projection. Organisation horse.read/manage govern care at permitted sites; organisation.manage governs location-free events. Rota management uses staff.grant globally or location.manage at a site; own-shift access requires current assignment. Private cost/notes and private organisation documents require recorder/organisation-management authority. Document sharing/metadata amendment is similarly restricted. Current and historical visibility are checked on each download/revision. Bounded history receipts retain a particular authorised source, never later records or new live contact/appointment access. M4 live contacts and existing primary-residency/package rules remain intact.
+
+Both migrations were reviewed here/DATA_MODEL.md and rehearsed in horselane_test before scoped dev execution. No applied migration was modified. Protected recovery evidence:
+
+| Snapshot | SHA256 | Original rows compared |
+|---|---|---|
+| Before 0011; 44 tables | b37460832ff464fee424c057f7bb213e306ede8954267a2f29631ec6e679ce59 | 1,014; zero changed/missing |
+| Before 0012; 56 tables | d86239069efcf9f2d19301b6bec6ab6b2a25cf719d87bd243445a7ecaedea770 | 1,015; zero changed/missing, rechecked after fixture preparation |
+
+Commands: php bin/snapshot-local.php --dev; php bin/migrate.php --environment=test/dev --config=<corresponding protected scoped file>; php bin/verify-m4-preservation.php. Use additive forward repair or code rollback while retaining added data. Any destructive restore/drop of non-disposable data needs separate approval. No database-account privileges, Windows/Wamp/Apache/INI/certificates/hosts/system settings changed.
+
+## 3. Documents and reminder operation
+
+Read-only Apache INI inspection verified upload_max_filesize=2M and post_max_size=8M. Documents are therefore capped at **2 MiB**, within the specification's installed-capability provision. Original bytes/SHA256 are retained under privateRoot/care-documents/<environment>, separate from primary photographs and other environments. Plain unencrypted PDF 1.x/xref exports are supported; encrypted, active, embedded-file and object-stream PDFs are rejected. Export an unsupported report as a plain PDF or supported raster image. Validation is not malware certification; production scanning/handling remains a launch review requirement. The owner's real report/reference files were not read or used as fixtures.
+
+Reminder defaults: internal 7/1 calendar days at 09:00 in the event zone (Europe/London for due dates), future offsets only for late-created sources. Horse care defaults to its authorised owner/controller; no yard duty/payment is inferred for accountless customers. A no-horse manual event defaults to its recording account holder; nominated recipients are revalidated. One appointment produces one reminder per eligible recipient/channel/offset, not one email per horse. A linked scheduled appointment suppresses duplicate due reminders; cancellation restores applicable future due reminders. Near/overdue care remains visible without a login-triggered scheduler.
+
+Run **php -d xdebug.mode=off bin/care-worker.php** from the repository with the existing private local/test configuration. Actual CLI invocation succeeded. It uses short SKIP LOCKED claims, rechecks source/revision/status/recipient/permissions/opt-out, and releases locks before synthetic delivery. Definite non-delivery retries up to three attempts, then retains skipped/attempts=3 as a known exhausted failure; uncertain delivery remains separately uncertain and is not blindly retried. Delivered history is retained. Stale inaccessible in-app payloads become neutral. No secret-bearing URL or attachment is included in a reminder.
+
+Future Plesk integration: after M0-B and explicit deployment/production transport approval, use a private scheduled PHP CLI invocation of this same worker (e.g. every 15 minutes), with approved runtime/configuration, execution limits, monitoring and uncertainty recovery. Local/test entry-point guards remain; no OS/Plesk task was registered and no hosted operation is claimed. Future M6/M7 adapters extend the existing calendar/reminder source path and source-kind constraint through a migration; they must not duplicate bookings as manual events or create another scheduler.
+
+## 4. Executed verification
+
+| Check | Actual result |
+|---|---|
+| Consolidated local real-MariaDB regression | 128 tests / 933 assertions passed at the consolidated checkpoint. Later final M5 cases were verified with targeted tests; final complete CI result follows below. |
+| Final targeted M5 suite | 19 tests / 165 assertions passed; final no-horse event/default venue case then passed 1 test / 8 assertions. |
+| Existing HTTPS regression | M2: 111 checks; M3: 87; M4: 131, all passed in separate guarded test windows. |
+| Final M5 HTTPS | 1 end-to-end test / 128 assertions passed: actual forms, PDF multipart/original download, privacy, strict Origin/CSRF, calendar, partial outcomes, rota and returning to care after sign-in. |
+| Prepared UAT data/screens | 44 non-invasive local HTTPS checks passed for the exact synthetic accounts/links, including shared chart without private receipt/cost, scoped participants/rota and personal-location summary. |
+| Headless Edge | Full checkpoint 526 checks; final M5-only pass 173 checks at 320/375/768/1024/1440px plus 2560px centred-width check. Native zoom/assistive coverage is not inferred. |
+| Documents | Original PDF and all three raster types preserved; unsafe/oversized files rejected in targeted tests. No real report used. |
+| Lint/platform/dependencies | PHP lint: 151 files passed. Composer strict validation, platform requirements and locked audit passed; no vulnerability advisories or new dependency. Asset-copy checks passed. |
+
+Commands used: php -d xdebug.mode=off vendor/bin/phpunit; targeted --filter 'CareTest|CareFieldsTest'; bin/verify-m2.php through bin/verify-m5.php with protected test configuration/public CA and established test-delivery/log arguments; bin/verify-m5-uat.php --ca=<public CA>; node bin/verify-layout.mjs [--m5-only]; bin/lint.php; bin/publish-assets.php --check; composer validate --strict; composer check-platform-reqs; composer audit --locked. Each HTTPS test window restored the exact private configuration in finally and only cleaned recorded synthetic test fixtures/sessions. Test credentials cannot target dev/demo. CLI Xdebug log-permission warnings were left unchanged; no system logging setting was altered.
+
+Resolved development failures: initial HTTPS fixture clock/inheritance and stale provider-revision mistakes; two missed care-reader arguments after the immutable-attribution change (intermediate full run had nine errors, corrected before the passing run); a UAT calendar check looking in the wrong week, corrected to the prepared appointment's actual date. No security check was relaxed or invalid date accepted to make tests pass.
+
+## 5. Practical UAT and remaining gates
+
+Private walkthrough: **C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m5-uat.html**. Regenerate without data changes using php bin/prepare-m5-uat.php --desk. One-time --create adds designated fiction only and never resets existing data; incomplete preparation is preserved for scoped recovery. The private guide contains credentials, exact links, a fictional PDF sample and safe care-reminder email previews; it excludes registration/invitation codes and is not committed.
+
+Accounts: Sophie Turner (sophie@m5-uat.example, personal), Helen Morris (helen@m5-uat.example, yard owner), Daniel Reed (daniel@m5-uat.example, Orchard Yard staff). Six grouped scenarios: vaccination/documents; routine care/cases/independent location; multi-horse outcomes; external calendar/reminders; yard shared care; staff rota. Relationships are already established; do not repeat M2–M4 UAT or automated abuse tests. Reminder preview uses an explicitly controlled synthetic clock, not real delivery.
+
+Owner review is still required for practical clarity, new screens, keyboard use/native 200% zoom and wider browser/assistive coverage. Carried accessibility/browser/security testing and logging privacy requirements remain open where unexecuted. M0-B is mandatory before hosted deployment; real data, live mail/payments, document scanning/operational recovery and production readiness are not claimed. No M5 merge, deployment, physical desktop control or M6 work. Unrelated owner Reference material is preserved and excluded.

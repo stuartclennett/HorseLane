@@ -28,7 +28,7 @@ final readonly class Application
                 $response = $this->error($renderer, 400, $id);
                 return $this->finish($response, $headers, $request, $surface, 'bad-host', $id, $started);
             }
-            $bodyLimit=$request->path==='/account/records'&&$request->method==='POST'?9*1024*1024:16384;
+            $bodyLimit=$request->method==='POST'&&in_array($request->path,['/account/records','/account/care'],true)?9*1024*1024:16384;
             if (!$request->https || $request->contentLength > $bodyLimit) {
                 $status = !$request->https ? 400 : 413;
                 return $this->finish($this->error($renderer, $status, $id), $headers, $request, $surface, 'request-rejected', $id, $started);

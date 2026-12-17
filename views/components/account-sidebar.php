@@ -24,8 +24,11 @@ else{
     }
     if($surface==='my'){$groups['Shared horses and invitations']['arrival-requests']=$link('Arrival requests','/index.php/account/records?kind=admission');}
     elseif($organisation!==null){$groups['Daily operations']['arrival-requests']=$link('Arrival requests','/index.php/account/records?kind=admission&organisation='.(int)$organisation['id']);}
-    $groups['Account']=['settings'=>$link('Account settings','/index.php/account/settings')];
-    if(in_array($page,['settings','password','email','email-confirm','logout'],true)){$active='settings';}elseif($page==='records'){$active=match($screen){'contact'=>'customers','admission'=>'arrival-requests','horse','yard-horse'=>'horses','personal-location'=>'locations',default=>$screen};}elseif(!in_array($page,['horses','livery'],true)){$active=$page;}
+    $careBase='/index.php/account/care?'.($surface==='app'&&$organisation!==null?'organisation='.(int)$organisation['id'].'&':'').($page==='care'&&isset($data['selected']['id'])?'horse='.(int)$data['selected']['id'].'&':'').'section=';
+    $groups['Horse care & planning']=['care-overview'=>$link('Horse care overview',$careBase.'overview'),'care-history'=>$link('Care history',$careBase.'history'),'care-due'=>$link('Care due',$careBase.'due'),'care-documents'=>$link('Documents',$careBase.'documents'),'care-cases'=>$link('Ongoing cases',$careBase.'cases'),'care-appointments'=>$link('Appointments & events',$careBase.'appointments'),'care-calendar'=>$link('Calendar',$careBase.'calendar')];
+    if($surface==='app'){$groups['Horse care & planning']['care-rota']=$link('Staff rota',$careBase.'rota');}
+    $groups['Account']=['settings'=>$link('Account settings','/index.php/account/settings'),'care-notifications'=>$link('Notifications','/index.php/account/care?'.($surface==='app'&&$organisation!==null?'organisation='.(int)$organisation['id'].'&':'').'section=notifications')];
+    if($page==='care'){$active='care-'.$screen;}elseif(in_array($page,['settings','password','email','email-confirm','logout'],true)){$active='settings';}elseif($page==='records'){$active=match($screen){'contact'=>'customers','admission'=>'arrival-requests','horse','yard-horse'=>'horses','personal-location'=>'locations',default=>$screen};}elseif(!in_array($page,['horses','livery'],true)){$active=$page;}
 }
 ?>
 <aside class="offcanvas-lg offcanvas-start hl-sidebar hl-account-sidebar" tabindex="-1" id="account-menu" aria-labelledby="account-nav-title"><div class="offcanvas-header"><h2 class="h5" id="account-nav-title">Portal navigation</h2><button class="btn-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#account-menu" aria-label="Close navigation"></button></div><div class="offcanvas-body">

@@ -496,3 +496,9 @@ Sidebar navigation retains Customers over the shared Directory model and Organis
 ## Deferred UI improvement — personal location summary
 
 Owner feedback: personal/independent location detail pages lack a useful summary. Add a concise summary of existing authorised location information and context in a future UI refinement, reusing shared detail components. This cosmetic improvement is non-blocking for M5 and must not delay it; it does not authorise additional location functionality or commencement of M5.
+
+## M5 shared presentation — F57
+
+Centre portal content within the available workspace using a default maximum width of approximately 1440px. Retain comfortable responsive spacing and the existing narrower form limits. Calendars and genuinely data-heavy views may opt into the available wider workspace through the shared wide-layout class; do not mask overflow. The earlier personal-location summary backlog is now delivered in M5: show existing authorised location type, description/address/contact and independent-location context without creating an organisation/subscription.
+
+Horse detail is the entry point for Health & care. Keep common routine actions near headings, dedicated collection/detail/edit forms, category-specific facts, collapsible optional cost/responsibility sections and separate care/due/appointment semantics. Use the shared month/week/agenda component, source links, UK dates/24-hour times, visible textual source/status labels and a practical narrow-screen agenda. Private costs/notes and documents must be clearly distinct from explicitly shared operational care. Original PDFs are authenticated downloads, never trusted embedded content. Care/rota/notification navigation belongs in the shared sidebar/offcanvas, not duplicate horizontal portal tabs. Keep the approved HorseLane marks, Lora and Country Estate palette.
