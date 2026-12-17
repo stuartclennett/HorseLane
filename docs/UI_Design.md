@@ -31,7 +31,7 @@ HorseLane should feel like modern British countryside meets professional busines
 | Rendering | Server-rendered PHP templates and reusable partials |
 | Interactivity | Vanilla JavaScript and Bootstrap's official JS bundle; progressive enhancement where practical |
 | Styling | Shared HorseLane theme CSS, semantic CSS custom properties and Bootstrap component overrides |
-| Fonts | Locally hosted Lora candidate, with Georgia and generic serif fallbacks; owner visual review pending |
+| Fonts | Locally hosted Lora, with Georgia and generic serif fallbacks; delivered M3 theme accepted 17 Dec 2026 |
 | Build | No mandatory Node.js, Sass compilation or frontend framework on the production server |
 | Browser targets | Current mainstream desktop and mobile browsers; verify Android Chrome and iOS Safari as well as desktop browsers |
 
@@ -157,7 +157,7 @@ Complete the outline, disabled, validation, focus, link, form and other componen
 | Application headings | Lora semibold (600), Georgia, serif |
 | Body, forms, labels, tables, cards and navigation | Lora regular (400); medium controls (500); Georgia, serif fallbacks |
 | Money and numeric columns | Lora with lining/tabular numeric feature requests, exact decimal values and clear alignment |
-| Base text | 16px / 1.65 line height (respect browser zoom); Lora candidate pending visual approval |
+| Base text | 16px / 1.65 line height (respect browser zoom); shared M3 theme accepted 17 Dec 2026 |
 | Page heading | 24–32px depending on viewport |
 | Section heading | 18–22px |
 | Secondary metadata | 14px normally; avoid tiny text for operational information |
@@ -343,7 +343,7 @@ Implemented theme snapshots use Bootstrap 5.3.9, Bootstrap Icons 1.13.1, Inter a
 
 **Authority (F40/F41):** The owner approved the supplied HorseLane-brand.zip, authorised integration on codex/m1-baseline, subsequently approved the integration/visual design and formally accepted M1 on 16 December 2026. Branding/docs commit/push and a CI-gated merge/main push are authorised. Hosting, system configuration and M2 are not authorised.
 
-The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Application/editorial typography is independent of the approved outlined wordmark; the M3 Lora candidate below changes interface fonts only. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
+The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Application/editorial typography is independent of the approved outlined wordmark; the accepted M3 Lora theme changes interface fonts only. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
 
 ### 15.1 Variants and accessible placement
 
@@ -434,9 +434,9 @@ These standards apply during the current M3 refinement and every subsequent mile
 
 - Selecting **Sign out** immediately submits the existing secure, CSRF-protected POST workflow, terminates only the current portal session and redirects to sign-in. Do not present an intermediate sign-out page or perform logout through GET. Retain **Sign out everywhere** as a separate protected action under Account settings.
 - Avoid intermediate pages and confirmation steps that serve no meaningful user purpose. Preserve meaningful security, authorisation, consent and consequential-action checks; this rule does not waive them.
-### M3 typography candidate and overflow review — awaiting owner visual approval
+### M3 typography and overflow review — accepted implementation, 17 December 2026
 
-The shared theme now uses the existing locally hosted Lora variable font (400/500/600), with Georgia and generic serif fallbacks, throughout body text, navigation, headings, controls, buttons, cards and tables. Shared editorial headings use medium weight; operational headings/emphasis use semibold. Body/control spacing and lining/tabular numeric feature requests support reading operational data. The design-system reference shows the candidate and numerical samples. This is an implemented candidate for visual review, **not a final owner-approved typography decision**; earlier Inter/Lora M1 snapshots remain historical evidence. No external font requests or new dependencies. The original outlined HorseLane wordmark, palette and Bootstrap conventions remain unchanged.
+The shared theme now uses the existing locally hosted Lora variable font (400/500/600), with Georgia and generic serif fallbacks, throughout body text, navigation, headings, controls, buttons, cards and tables. Shared editorial headings use medium weight; operational headings/emphasis use semibold. Body/control spacing and lining/tabular numeric feature requests support reading operational data. The design-system reference shows the candidate and numerical samples. This was presented for visual review and is retained as part of the implementation accepted with M3 on 17 December 2026 (F53); earlier candidate/Inter-Lora M1 snapshots remain historical evidence. Acceptance does not certify unexecuted browser/accessibility checks. No external font requests or new dependencies. The original outlined HorseLane wordmark, palette and Bootstrap conventions remain unchanged.
 
 Remove the operational Development only sidebar reminder and synthetic-development banner rather than hiding their overflow. Retain a plain Design reference link under Account settings; no access-control or production-route restriction is changed. Shared flex children have shrinkable minimum widths and long text wraps; page-level overflow must not be hidden/clipped as a substitute for a working layout. Information-dense tables may scroll inside their responsive container without widening the page. Verify actual page/menu widths at mobile and desktop sizes and record manual/native zoom/accessibility limitations honestly.
 
@@ -454,3 +454,15 @@ Checkboxes/radios sit immediately beside their associated clickable labels throu
 
 - **Sticky footer:** keep the shared footer near the viewport bottom on short pages, in normal document flow, without covering content/actions. Not implemented in this refinement; review narrow layouts, zoom and keyboard traversal when scheduled.
 - Continue native 200% zoom, mobile/browser, focus and assistive checks. Automated headless reflow/label measurements supplement rather than replace owner visual judgement.
+
+### Owner feedback carried into the proposed core-record milestone — 17 December 2026
+
+M3 and its focused follow-up UAT are owner-accepted. The following are upcoming improvements, **not changes implemented by this acceptance/documentation task**:
+
+- Give sign-in and other short forms responsive maximum widths on large screens, through shared components; keep mobile widths comfortable and collection/table layouts spacious.
+- Clearing the search field must restore results rather than leave a stale filtered list. Proposed detail for review: clear the keyword filter while retaining separately visible location/package filters; Clear all restores the full permitted collection.
+- Show new-customer fields only when creating a customer. Selecting an existing customer must hide creation-only fields; server validation must not create/overwrite a customer from hidden/stale fields.
+- Existing-horse admission must support both owner-initiated and yard-initiated entry points, reusing existing horse identity/authorised records with appropriate consent. Do not force duplicate horse creation as a navigation prerequisite. Retain two-party authority, private-data separation, one current home, package/capacity checks and historical continuity.
+- **Sticky footer remains in the backlog:** bottom-of-viewport placement on short pages, in normal flow without covering content/actions, with narrow/native-zoom/keyboard verification.
+
+The proposed next scope in DEVELOPMENT_ROADMAP.md prioritises comprehensive core record management, including photographs and multiple/emergency/kin contact records, before advanced relationships or finance. Owner review/implementation authorisation is still required; all current visual/security/accessibility conventions remain binding.

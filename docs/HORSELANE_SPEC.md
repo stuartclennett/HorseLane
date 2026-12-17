@@ -608,3 +608,7 @@ D03 is resolved for the approved account/session/contact-claim/limited tenant-gr
 ## Fundamentals-first M3 refinement
 
 Owner reports ten M3 functional UAT scenarios passed, with acceptance still withheld for usability work. Routine core record creation, viewing, searching, editing and management takes priority over advanced sharing/association workflows. Apply UI_Design.md shared components and progressive disclosure incrementally. Horse stable name is mandatory/primary; registered name is optional; previous names become stable names without loss of IDs/history. Do not infer ownership/access from either name. Care/health (farrier, dental, veterinary, vaccination, worming and other care) is queued for specification discussion only. Roadmap recommendations do not authorise M4 or any new milestone.
+
+## M3 acceptance and next planning boundary — F53
+
+Owner formally accepted M3 for local development on 17 December 2026 after reporting focused follow-up UAT passed and authorised its merge/main CI verification. Prior M3 acceptance holds are superseded; historical reports remain evidence. Next work is a proposal for comprehensive core record management in DEVELOPMENT_ROADMAP.md, not implementation authority. Outstanding privacy/accessibility/security checks and M0-B persist; no deployment, real data/mail/payment or care functionality is authorised.
