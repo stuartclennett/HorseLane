@@ -16,6 +16,13 @@ final class CareFieldsTest extends TestCase
         $document=$renderer->render('care',$base+['kind'=>'document','section'=>'documents']);self::assertMatchesRegularExpression('/id="care-visibility"[^>]*>\s*<option value="private" selected/s',$document);
         $care=$renderer->render('care',$base+['kind'=>'record','section'=>'history']);self::assertMatchesRegularExpression('/value="operational" selected/',$care);
     }
+    public function testPrimaryCareNavigationDoesNotInheritTheCurrentHorse():void
+    {
+        $renderer=new \HorseLane\View\Renderer(dirname(__DIR__,2).'/views');
+        $html=$renderer->render('components/account-sidebar',['actor'=>['display_name'=>'Sophie Turner'],'surface'=>'my','page'=>'care','screen'=>'history','data'=>['selected'=>['id'=>13]],'csrf'=>'synthetic']);
+        self::assertStringContainsString('/index.php/account/care?section=calendar',$html);
+        self::assertStringNotContainsString('horse=13',$html);
+    }
     public function testCalendarRetainsOneSourceAndShowsLocalSpanningDates():void
     {
         $entries=\HorseLane\Care\Calendar::entries(['appointments'=>[['id'=>42,'kind'=>'event','title'=>'External clinic','category'=>'Clinic','status'=>'scheduled','starts_at'=>'2027-03-28 08:00:00','ends_at'=>'2027-03-29 16:00:00','timezone'=>'Europe/London','all_day'=>0]]]);

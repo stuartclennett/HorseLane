@@ -25,28 +25,34 @@ final class CareFields
             default=>[],
         };
     }
+    private static function field(string $label):string
+    {
+        $fields=['Date'=>'date','Date of care'=>'care_date','Care date'=>'care_date','Description'=>'title','Care description'=>'title','Document title'=>'title','Case title'=>'title','Shift title'=>'title','Title'=>'title','Time zone'=>'timezone','Start time'=>'start_time','End time'=>'end_time','End date'=>'end_date','Report date'=>'report_date','Requirement'=>'title','Document date'=>'document_date','Closed on'=>'closed_on','Due date'=>'due_date','Opened on'=>'opened_on'];
+        foreach(array_keys(self::CATEGORIES) as $category){foreach(self::specialist($category) as $key=>$spec){$fields[is_array($spec)?$spec[0]:$spec]=$key;}}
+        return $fields[$label]??strtolower(str_replace(' ','_',$label));
+    }
     public static function text(mixed $value,string $label,int $max=4000,bool $required=false):string
     {
-        if(!is_string($value)||!mb_check_encoding($value,'UTF-8')||mb_strlen($value)>$max||preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$value)){throw new InvalidArgumentException($label.': enter valid text (maximum '.$max.' characters).');}
-        $value=trim($value);if($required&&$value===''){throw new InvalidArgumentException($label.' is required.');}return $value;
+        if(!is_string($value)||!mb_check_encoding($value,'UTF-8')||mb_strlen($value)>$max||preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$value)){throw new \HorseLane\Http\FormError(self::field($label),$label.': enter valid text (maximum '.$max.' characters).');}
+        $value=trim($value);if($required&&$value===''){throw new \HorseLane\Http\FormError(self::field($label),$label.' is required.');}return $value;
     }
     public static function date(mixed $value,string $label='Date'):string
     {
         $value=self::text($value,$label,10,true);$date=DateTimeImmutable::createFromFormat('!Y-m-d',$value);
-        if(!$date||$date->format('Y-m-d')!==$value){throw new InvalidArgumentException($label.': enter a valid date.');}return $value;
+        if(!$date||$date->format('Y-m-d')!==$value){throw new \HorseLane\Http\FormError(self::field($label),$label.': enter a valid date.');}return $value;
     }
     public static function category(mixed $value):string
-    {if(!is_string($value)||!isset(self::CATEGORIES[$value])){throw new InvalidArgumentException('Choose a care category.');}return $value;}
+    {if(!is_string($value)||!isset(self::CATEGORIES[$value])){throw new \HorseLane\Http\FormError('category','Choose a care category.');}return $value;}
     public static function money(mixed $value):?int
-    {$value=self::text($value,'Cost',14);if($value===''){return null;}if(!preg_match('/\A(0|[1-9][0-9]{0,7})(?:\.([0-9]{1,2}))?\z/D',$value,$m)){throw new InvalidArgumentException('Cost: enter GBP with at most two decimal places.');}return (int)$m[1]*100+(int)str_pad($m[2]??'',2,'0');}
+    {$value=self::text($value,'Cost',14);if($value===''){return null;}if(!preg_match('/\A(0|[1-9][0-9]{0,7})(?:\.([0-9]{1,2}))?\z/D',$value,$m)){throw new \HorseLane\Http\FormError('cost','Cost: enter GBP with at most two decimal places.');}return (int)$m[1]*100+(int)str_pad($m[2]??'',2,'0');}
     public static function details(string $category,array $input):array
     {
-        $data=[];foreach(self::specialist($category) as $key=>$field){$data[$key]=self::text($input[$key]??'',is_array($field)?$field[0]:$field);if(is_array($field)&&$data[$key]!==''&&!in_array($data[$key],$field[1],true)){throw new InvalidArgumentException($field[0].': choose a listed value.');}}
-        if($category==='vaccination'){$diseases=$input['diseases']??[];if(!is_array($diseases)||count($diseases)>count(self::DISEASES)||count(array_filter($diseases,'is_string'))!==count($diseases)||array_diff($diseases,self::DISEASES)){throw new InvalidArgumentException('Choose listed vaccine diseases.');}$data['diseases']=array_values(array_unique($diseases));if(in_array('Other',$diseases,true)&&$data['other_disease']===''){throw new InvalidArgumentException('Describe the other vaccine disease.');}}
+        $data=[];foreach(self::specialist($category) as $key=>$field){$data[$key]=self::text($input[$key]??'',is_array($field)?$field[0]:$field);if(is_array($field)&&$data[$key]!==''&&!in_array($data[$key],$field[1],true)){throw new \HorseLane\Http\FormError($key,$field[0].': choose a listed value.');}}
+        if($category==='vaccination'){$diseases=$input['diseases']??[];if(!is_array($diseases)||count($diseases)>count(self::DISEASES)||count(array_filter($diseases,'is_string'))!==count($diseases)||array_diff($diseases,self::DISEASES)){throw new InvalidArgumentException('Choose listed vaccine diseases.');}$data['diseases']=array_values(array_unique($diseases));if(in_array('Other',$diseases,true)&&$data['other_disease']===''){throw new \HorseLane\Http\FormError('other_disease','Describe the other vaccine disease.');}}
         if(!empty($data['report_date'])){self::date($data['report_date'],'Report date');}
         if($category==='weight'){
-            if($data['weight_kg']!==''&&(!preg_match('/\A[0-9]{1,4}(?:\.[0-9]{1,2})?\z/D',$data['weight_kg'])||(float)$data['weight_kg']<=0)){throw new InvalidArgumentException('Weight must be positive kilograms.');}
-            if($data['condition_score']!==''){$min=$data['condition_scale']==='0–5'?0:1;$max=$data['condition_scale']==='0–5'?5:9;if($data['condition_scale']===''||!is_numeric($data['condition_score'])||(float)$data['condition_score']<$min||(float)$data['condition_score']>$max){throw new InvalidArgumentException('Body condition score must be within its selected scale.');}}
+            if($data['weight_kg']!==''&&(!preg_match('/\A[0-9]{1,4}(?:\.[0-9]{1,2})?\z/D',$data['weight_kg'])||(float)$data['weight_kg']<=0)){throw new \HorseLane\Http\FormError('weight_kg','Weight must be positive kilograms.');}
+            if($data['condition_score']!==''){$min=$data['condition_scale']==='0–5'?0:1;$max=$data['condition_scale']==='0–5'?5:9;if($data['condition_scale']===''||!is_numeric($data['condition_score'])||(float)$data['condition_score']<$min||(float)$data['condition_score']>$max){throw new \HorseLane\Http\FormError('condition_score','Body condition score must be within its selected scale.');}}
         }return $data;
     }
     /** Reject nonexistent/ambiguous wall times instead of silently moving an appointment at DST. */
@@ -61,8 +67,10 @@ final class CareFields
     public static function period(array $input):array
     {
         $zone=self::text($input['timezone']??'Europe/London','Time zone',64,true);$day=self::date($input['date']??'');$all=($input['all_day']??'')==='1';$endDay=self::date($input['end_date']??$day,'End date');
-        $start=self::time($day,$all?'00:00':self::text($input['start_time']??'','Start time',5,true),$zone);$end=self::time($endDay,$all?'23:59':self::text($input['end_time']??'','End time',5,true),$zone);
-        if($end<$start){throw new InvalidArgumentException('End must not be before start; specify the following date for an overnight shift.');}
+        if(!in_array($zone,DateTimeZone::listIdentifiers(),true)){throw new \HorseLane\Http\FormError('timezone','Choose a valid time zone.');}
+        try{$start=self::time($day,$all?'00:00':self::text($input['start_time']??'','Start time',5,true),$zone);}catch(InvalidArgumentException $e){throw new \HorseLane\Http\FormError('start_time',$e->getMessage());}
+        try{$end=self::time($endDay,$all?'23:59':self::text($input['end_time']??'','End time',5,true),$zone);}catch(InvalidArgumentException $e){throw new \HorseLane\Http\FormError('end_time',$e->getMessage());}
+        if($end<$start){throw new \HorseLane\Http\FormError('end_date','End must not be before start; specify the following date for an overnight shift.');}
         return [$start->format('Y-m-d H:i:s'),$end->format('Y-m-d H:i:s'),$zone,$all];
     }
 }

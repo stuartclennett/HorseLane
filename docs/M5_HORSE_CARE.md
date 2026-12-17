@@ -333,3 +333,11 @@ Suggested grouped owner UAT: (1) horse vaccination and document, (2) farrier/den
 - Hosted deployment, real data, live payment/mail and changes to local system, database accounts/privileges or logging policy without approval. M0-B and all inherited launch/privacy/coverage gates remain in force.
 
 Stop at verified M5 branch and consolidated UAT handover. Do not merge or begin M6 until the owner accepts.
+
+## Owner UAT refinement requirements — F58
+
+Add Care Record must show its selected category and a clear way to update category-specific fields while retaining common entries, without saving. Record completed care uses an explicit per-horse completion/cancellation outcome and submission; remove the additional confirmation checkbox. Preserve actual-date/content validation, per-horse authority, transaction locking and duplicate-record protection. Clinical veterinary outcome is independent of appointment completion outcome.
+
+Apply UI_Design.md F58 field-specific accessible validation and all-permitted collection defaults throughout both portals. A calendar opened from primary navigation must not inherit the current horse; explicit filters and normal displayed periods are preserved. Owners default to all permitted locations; scoped staff never gain unassigned locations.
+
+The staff shift selector must include all active eligible staff, including location-scoped staff when organisation-wide management browses all locations. Saving still requires an eligible assignment at the selected location; site-assigned staff cannot receive an organisation-wide or unrelated-site shift merely by appearing in the candidate list. Organisation sign-in auto-enters a sole accessible organisation without narrowing location scope; retain multi-organisation choice/switching and authorised intentional return links.

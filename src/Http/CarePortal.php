@@ -18,18 +18,19 @@ final readonly class CarePortal
         $section=$input['section']??'overview';if(!in_array($section,['overview','history','documents','cases','due','appointments','calendar','rota','notifications'],true)){$section='overview';}
         $kind=$input['kind']??match($section){'documents'=>'document','cases'=>'case','due'=>'due','appointments'=>'appointment','rota'=>'shift',default=>'record'};if(!in_array($kind,['record','document','case','due','appointment','shift'],true)){$kind='record';}
         $mode=$input['view']??'list';if(!in_array($mode,['list','detail','new','edit','complete','download'],true)){$mode='list';}
-        $url=static function(array $q=[])use($org,&$site,&$horse,$section,$kind):string{return '/index.php/account/care?'.http_build_query(array_filter(array_replace(['organisation'=>$org,'location'=>$site,'horse'=>$horse,'section'=>$section,'kind'=>$kind],$q),static fn($v)=>$v!==null&&$v!==''));};
+        $filterHorse=$horse;
+        $url=static function(array $q=[])use($org,&$site,$filterHorse,$section,$kind):string{return '/index.php/account/care?'.http_build_query(array_filter(array_replace(['organisation'=>$org,'location'=>$site,'horse'=>$filterHorse,'section'=>$section,'kind'=>$kind],$q),static fn($v)=>$v!==null&&$v!==''));};
         $care=$this->runtime->care??throw new \RuntimeException('Care service unavailable.');$error=null;$status=200;$row=null;$data=[];$stored=null;
         $files=new PrivateDocuments($this->config->privateRoot.'/care-documents/'.$this->config->environment);
         try{
-            foreach(['date','from','to'] as $dateFilter){if(!empty($input[$dateFilter])){\HorseLane\Care\CareFields::date($input[$dateFilter],'Filter date');}}foreach(['q','category','provider','customer','status','arranger'] as $filter){if(isset($input[$filter])&&(!is_string($input[$filter])||strlen($input[$filter])>400)){throw new \InvalidArgumentException('Invalid care filter.');}}
-            if($request->method==='POST'){
+            if($request->method!=='POST'){foreach(['date','from','to'] as $dateFilter){if(!empty($input[$dateFilter])){try{\HorseLane\Care\CareFields::date($input[$dateFilter],'Filter date');}catch(\InvalidArgumentException $e){throw new FormError($dateFilter,$e->getMessage());}}}}foreach(['q','category','provider','customer','status','arranger'] as $filter){if(isset($input[$filter])&&(!is_string($input[$filter])||strlen($input[$filter])>400)){throw new \InvalidArgumentException('Invalid care filter.');}}
+            if($request->method==='POST'&&($input['action']??'')!=='change-category'){
                 $action=$input['action']??'save';
                 if($action==='notification'){$care->notification($reference,$surface,$org,$site,$input);return new Response('',303,['Location'=>$url(['section'=>'notifications','view'=>null,'id'=>null])]);}
                 if($action==='complete'){$appointment=$num($input['appointment']??null);$participant=$num($input['participant']??null);if(!$appointment||!$participant){throw new \InvalidArgumentException('Choose an appointment participant.');}$care->completeParticipant($reference,$surface,$org,$site,$appointment,$participant,$input);return new Response('',303,['Location'=>$url(['section'=>'appointments','kind'=>'appointment','view'=>'detail','id'=>$appointment])]);}
                 $revision=(int)($input['revision']??0);if(isset($input['venue_ref'])){if($input['venue_ref']==='text'){$input['venue_kind']='text';unset($input['venue_id']);}elseif(is_string($input['venue_ref'])&&preg_match('/\A(personal|location|external):([1-9][0-9]*)\z/D',$input['venue_ref'],$venueRef)){$input['venue_kind']=$venueRef[1];$input['venue_id']=$venueRef[2];}else{throw new \InvalidArgumentException('Choose a permitted venue or descriptive external place.');}}
                 if(in_array($kind,['record','document','case','due'],true)&&$horse===null){throw new \InvalidArgumentException('Choose an authorised horse.');}
-                if($kind==='document'&&($request->files['attachment']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){$stored=$files->upload($request->files['attachment']);}
+                if($kind==='document'&&($request->files['attachment']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){try{$stored=$files->upload($request->files['attachment']);}catch(\InvalidArgumentException $e){throw new FormError('attachment',$e->getMessage());}}
                 $id=match($kind){
                     'record'=>$care->saveRecord($reference,$surface,$org,$site,$horse,$id,$revision,$input),
                     'case'=>$care->saveCase($reference,$surface,$org,$site,$horse,$id,$revision,$input),
@@ -46,11 +47,11 @@ final readonly class CarePortal
             if(($mode==='edit'&&(!$row||($row['read_only']??true)))||($mode==='complete'&&(!$row||!array_filter($row['participants']??[],fn($p)=>(int)$p['id']===(int)($input['participant']??0)&&($p['can_complete']??false))))){throw new \DomainException('Editing unavailable in this context.');}
             if($mode==='new'&&!$data['can_write']&&$kind!=='shift'){throw new \DomainException('Choose a permitted horse or location before creating this record.');}
             if($org!==null){$session['organisation_id']=$org;}
-        }catch(\InvalidArgumentException $e){$error=$e->getMessage();$status=422;unset($input['date']);foreach(['q','category','provider','customer','status','arranger'] as $filter){if(isset($input[$filter])&&!is_string($input[$filter])){unset($input[$filter]);}}}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
+        }catch(\InvalidArgumentException $e){$error=$e->getMessage();$fieldErrors=$e instanceof FormError?[$e->field=>$error]:[];$status=422;if($request->method!=='POST'){unset($input['date']);}foreach(['q','category','provider','customer','status','arranger'] as $filter){if(isset($input[$filter])&&!is_string($input[$filter])){unset($input[$filter]);}}}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
         catch(\Throwable $e){if($stored!==null){$files->discard($stored['storage_id']);}throw $e;}
         if($stored!==null&&$error!==null){$files->discard($stored['storage_id']);}
-        if($request->method==='POST'&&$error!==null){$mode=$id===null?'new':'edit';try{$data=$care->workspace($reference,$surface,$org,$site,$horse);if($id){$row=$care->detail($reference,$surface,$org,$site,$kind,$id);}}catch(\DomainException){}}
+        if($request->method==='POST'&&$error!==null){$mode=($input['action']??'')==='complete'?'complete':($id===null?'new':'edit');if($mode==='complete'){$id=$num($input['appointment']??null);}try{$data=$care->workspace($reference,$surface,$org,$site,$horse);if($id){$row=$care->detail($reference,$surface,$org,$site,$kind,$id);}}catch(\DomainException){}}
         $notice=$session['account_notice']??null;unset($session['account_notice']);
-        return new Response($this->view->render('care',compact('surface','actor','org','site','horse','id','section','kind','mode','row','data','input','url','error','notice','csrf')+['values'=>$request->method==='POST'?$input:null]),$status);
+        return new Response($this->view->render('care',compact('surface','actor','org','site','horse','id','section','kind','mode','row','data','input','url','error','notice','csrf')+['fieldErrors'=>$fieldErrors??[],'values'=>$request->method==='POST'?$input:null]),$status);
     }
 }

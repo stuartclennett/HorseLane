@@ -47,9 +47,16 @@ class CareTest extends DatabaseTestCase
     {
         $a=$this->actor();$one=$this->horse($a);$two=$this->horse($a,'Jasper');$due=$this->care->saveDue($a['my'],'my',null,null,$one,null,0,['category'=>'farrier','title'=>'Farrier due','due_date'=>$this->day(8)]);
         $appt=$this->care->saveAppointment($a['my'],'my',null,null,null,0,['title'=>'Farrier visit','category'=>'farrier','date'=>$this->day(2),'start_time'=>'10:00','end_date'=>$this->day(2),'end_time'=>'11:00','horses'=>[(string)$one,(string)$two],'due_ids'=>[(string)$one=>(string)$due]]);
-        $detail=$this->care->detail($a['my'],'my',null,null,'appointment',$appt);$p=$detail['participants'][0];$input=['care_date'=>$this->day(),'title'=>'Trim completed','confirm_completed'=>'1','cost'=>'20.00'];$record=$this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$p['id'],$input);self::assertSame($record,$this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$p['id'],$input));
+        $detail=$this->care->detail($a['my'],'my',null,null,'appointment',$appt);$p=$detail['participants'][0];$this->denied(fn()=>$this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$p['id'],['title'=>'No outcome','care_date'=>$this->day()]));$input=['care_date'=>$this->day(),'title'=>'Trim completed','completion_outcome'=>'completed','cost'=>'20.00'];$record=$this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$p['id'],$input);self::assertSame($record,$this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$p['id'],$input));
         self::assertSame('completed',$this->care->detail($a['my'],'my',null,null,'due',$due)['status']);$detail=$this->care->detail($a['my'],'my',null,null,'appointment',$appt);self::assertSame('scheduled',$detail['status']);self::assertSame('scheduled',$detail['participants'][1]['status']);self::assertSame(1,(int)self::$pdo->query('SELECT COUNT(*) FROM care_records WHERE appointment_id='.(int)$appt)->fetchColumn());
-        $this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$detail['participants'][1]['id'],['outcome'=>'cancelled']);self::assertSame('completed',$this->care->detail($a['my'],'my',null,null,'appointment',$appt)['status']);
+        $this->care->completeParticipant($a['my'],'my',null,null,$appt,(int)$detail['participants'][1]['id'],['completion_outcome'=>'cancelled']);self::assertSame('completed',$this->care->detail($a['my'],'my',null,null,'appointment',$appt)['status']);
+    }
+    public function testVeterinaryCompletionKeepsItsSeparateClinicalOutcome():void
+    {
+        $a=$this->actor();$horse=$this->horse($a);$appointment=$this->care->saveAppointment($a['my'],'my',null,null,null,0,['title'=>'Vet visit','category'=>'veterinary','date'=>$this->day(),'start_time'=>'10:00','end_time'=>'11:00','horses'=>[(string)$horse]]);
+        $p=$this->care->detail($a['my'],'my',null,null,'appointment',$appointment)['participants'][0];
+        $record=$this->care->completeParticipant($a['my'],'my',null,null,$appointment,(int)$p['id'],['completion_outcome'=>'completed','outcome'=>'Ongoing','title'=>'Vet examination','care_date'=>$this->day()]);
+        self::assertSame('Ongoing',$this->care->detail($a['my'],'my',null,null,'record',$record)['details_json']['outcome']);
     }
     public function testSharedCareContinuityAndDepartureStopsFutureAccess():void
     {
@@ -80,7 +87,7 @@ class CareTest extends DatabaseTestCase
     public function testConcurrentCompletionAndReminderWorkersDoNotDuplicate():void
     {
         $a=$this->actor();$h=$this->horse($a);$appointment=$this->care->saveAppointment($a['my'],'my',null,null,null,0,['title'=>'Farrier visit','category'=>'farrier','date'=>$this->day(),'start_time'=>'10:00','end_date'=>$this->day(),'end_time'=>'11:00','horses'=>[(string)$h]]);$part=$this->care->detail($a['my'],'my',null,null,'appointment',$appointment)['participants'][0];
-        $command=['mode'=>'complete','reference'=>$a['my'],'now'=>$this->now,'appointment'=>$appointment,'participant'=>(int)$part['id'],'input'=>['title'=>'Trim completed','care_date'=>$this->day(),'confirm_completed'=>'1']];$result=$this->race([$command,$command]);self::assertSame($result[0]['record'],$result[1]['record']);self::assertSame(1,(int)self::$pdo->query('SELECT COUNT(*) FROM care_records WHERE appointment_id='.(int)$appointment)->fetchColumn());
+        $command=['mode'=>'complete','reference'=>$a['my'],'now'=>$this->now,'appointment'=>$appointment,'participant'=>(int)$part['id'],'input'=>['title'=>'Trim completed','care_date'=>$this->day(),'completion_outcome'=>'completed']];$result=$this->race([$command,$command]);self::assertSame($result[0]['record'],$result[1]['record']);self::assertSame(1,(int)self::$pdo->query('SELECT COUNT(*) FROM care_records WHERE appointment_id='.(int)$appointment)->fetchColumn());
         $due=$this->care->saveDue($a['my'],'my',null,null,$h,null,0,['category'=>'other','title'=>'Routine check','due_date'=>$this->day(8)]);$when=(int)self::$pdo->query("SELECT MIN(UNIX_TIMESTAMP(scheduled_at)) FROM care_notifications WHERE source_kind='due' AND source_id=".(int)$due)->fetchColumn();$sink=sys_get_temp_dir().'/horselane-care-worker-'.bin2hex(random_bytes(8));mkdir($sink,0700);
         try{$command=['mode'=>'reminders','reference'=>$a['my'],'now'=>$when,'sink'=>$sink];$result=$this->race([$command,$command]);self::assertSame(1,array_sum(array_column($result,'email')));self::assertSame(1,array_sum(array_column($result,'inapp')));self::assertSame(0,array_sum(array_column($result,'uncertain')));self::assertCount(1,glob($sink.'/*'));}finally{foreach(glob($sink.'/*') as $file){unlink($file);}rmdir($sink);}
     }
@@ -88,6 +95,9 @@ class CareTest extends DatabaseTestCase
     {
         $a=$this->actor();$staff=$this->actor('Daniel Reed');[$org,$north]=$this->yard($a);$south=$this->org->addLocation($a['app'],$org,'Meadow Yard','Europe/London',bin2hex(random_bytes(16)));
         $contact=$this->org->contact($a['app'],$org,'Daniel Reed',$staff['email'],true,bin2hex(random_bytes(16)));$this->org->invite($a['app'],$org,$contact,$staff['email'],'location_manager',$north);self::assertTrue($this->org->consent($staff['my'],'my',$this->mail->code,true,true));$invite=(int)$this->org->view($a['app'],$org)['invitations'][0]['id'];$this->org->confirm($a['app'],$org,$invite);
+        $allStaff=$this->care->workspace($a['app'],'app',$org,null)['staff'];self::assertContains((int)$staff['account_id'],array_map('intval',array_column($allStaff,'account_id')));
+        self::assertNotContains((int)$staff['account_id'],array_map('intval',array_column($this->care->workspace($a['app'],'app',$org,$south)['staff'],'account_id')));
+        $this->denied(fn()=>$this->care->saveShift($a['app'],$org,null,null,0,['account_id'=>(string)$staff['account_id'],'date'=>$this->day(),'start_time'=>'09:00','end_time'=>'10:00']));
         $h=$this->horses->createOrganisationHorse($a['app'],$org,$north,0,'Clara West','Finn',bin2hex(random_bytes(16)));$other=$this->horses->createOrganisationHorse($a['app'],$org,$south,0,'Nora Wells','Hazel',bin2hex(random_bytes(16)));
         $file=['storage_id'=>bin2hex(random_bytes(16)),'mime'=>'application/pdf','byte_size'=>100,'sha256'=>str_repeat('a',64)];
         $input=['title'=>'Original dental report','document_type'=>'dental','document_date'=>$this->day()];$private=$this->care->saveDocument($a['app'],'app',$org,$north,$h,null,0,$input,$file);$this->denied(fn()=>$this->care->detail($staff['app'],'app',$org,$north,'document',$private));

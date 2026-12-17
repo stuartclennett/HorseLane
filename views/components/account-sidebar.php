@@ -24,7 +24,7 @@ else{
     }
     if($surface==='my'){$groups['Shared horses and invitations']['arrival-requests']=$link('Arrival requests','/index.php/account/records?kind=admission');}
     elseif($organisation!==null){$groups['Daily operations']['arrival-requests']=$link('Arrival requests','/index.php/account/records?kind=admission&organisation='.(int)$organisation['id']);}
-    $careBase='/index.php/account/care?'.($surface==='app'&&$organisation!==null?'organisation='.(int)$organisation['id'].'&':'').($page==='care'&&isset($data['selected']['id'])?'horse='.(int)$data['selected']['id'].'&':'').'section=';
+    $careBase='/index.php/account/care?'.($surface==='app'&&$organisation!==null?'organisation='.(int)$organisation['id'].'&':'').'section=';
     $groups['Horse care & planning']=['care-overview'=>$link('Horse care overview',$careBase.'overview'),'care-history'=>$link('Care history',$careBase.'history'),'care-due'=>$link('Care due',$careBase.'due'),'care-documents'=>$link('Documents',$careBase.'documents'),'care-cases'=>$link('Ongoing cases',$careBase.'cases'),'care-appointments'=>$link('Appointments & events',$careBase.'appointments'),'care-calendar'=>$link('Calendar',$careBase.'calendar')];
     if($surface==='app'){$groups['Horse care & planning']['care-rota']=$link('Staff rota',$careBase.'rota');}
     $groups['Account']=['settings'=>$link('Account settings','/index.php/account/settings'),'care-notifications'=>$link('Notifications','/index.php/account/care?'.($surface==='app'&&$organisation!==null?'organisation='.(int)$organisation['id'].'&':'').'section=notifications')];

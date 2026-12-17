@@ -48,12 +48,12 @@ final readonly class RecordPortal
                     // Recheck write authority before processing a potentially expensive upload.
                     $records->assertWritable($reference,$surface,$kind,$id,$org,$site);
                     $new=null;
-                    try{if($action==='photo'){$new=$images->process($request->files['photo']??[]);}$records->media($reference,$surface,$kind,$id,$org,$site,$new,$action==='remove-photo');}catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}
+                    try{if($action==='photo'){try{$new=$images->process($request->files['photo']??[]);}catch(\InvalidArgumentException $e){throw new FormError('photo',$e->getMessage());}}$records->media($reference,$surface,$kind,$id,$org,$site,$new,$action==='remove-photo');}catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}
                 }elseif($action==='share-contact'||$action==='withdraw-contact-share'){
                     if($surface!=='my'||$kind!=='person'){throw new \DomainException('Use your personal profile.');}$records->shareContact($reference,$number('contact')??throw new \InvalidArgumentException('Choose a linked contact.'),$action==='withdraw-contact-share');$id=(int)$actor['person_id'];
                 }else{
                     $creating=$id===null;$new=null;$remove=($input['remove_photo']??'')==='1';
-                    try{$file=$request->files['photo']??[];if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){if(!\HorseLane\Records\CoreRecords::supportsMedia($kind)){throw new \DomainException('This record does not support new photographs.');}$records->assertWritable($reference,$surface,$kind,$id,$org,$site);$new=$images->process($file);}
+                    try{$file=$request->files['photo']??[];if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){if(!\HorseLane\Records\CoreRecords::supportsMedia($kind)){throw new \DomainException('This record does not support new photographs.');}$records->assertWritable($reference,$surface,$kind,$id,$org,$site);try{$new=$images->process($file);}catch(\InvalidArgumentException $e){throw new FormError('photo',$e->getMessage());}}
                         $id=$records->save($reference,$surface,$kind,$id,$org,$site,$input,$number('revision')??0,$new,$remove);
                     }catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}
                     if($creating&&in_array($kind,['location','facility'],true)){$site=$kind==='location'?$id:$number('facility_location');$base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));}
@@ -70,11 +70,11 @@ final readonly class RecordPortal
             if(in_array($kind,['horse','yard-horse','organisation','location','personal-location'],true)){
                 try{$providers=$records->nominationChoices($reference,$surface,$kind,$org,$site,$id);}catch(\DomainException){$providers=[];}
             }
-        }catch(\InvalidArgumentException $e){$error=$e->getMessage();$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
+        }catch(\InvalidArgumentException $e){$error=$e->getMessage();$fieldErrors=$e instanceof FormError?[$e->field=>$error]:[];$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
         if($request->method==='POST'&&$error!==null){$mode=($input['action']??'save')==='add-category'?'category-new':(($input['action']??'save')==='save'?($id===null?'new':'edit'):'edit');if($row===null&&$id!==null){try{$row=$records->detail($reference,$surface,$kind,$id,$org,$site);}catch(\DomainException){}}}
         if($kind==='provider'&&!isset($data['categories'])){try{$data['categories']=$records->categories($reference,$surface,$org);}catch(\DomainException){}}
         $notice=$session['account_notice']??null;unset($session['account_notice']);
-        return new Response($this->view->render('records',compact('surface','actor','csrf','kind','org','site','id','mode','row','rows','providers','base','data','error','notice','input')+['values'=>$request->method==='POST'?$input:null]),$status);
+        return new Response($this->view->render('records',compact('surface','actor','csrf','kind','org','site','id','mode','row','rows','providers','base','data','error','notice','input')+['fieldErrors'=>$fieldErrors??[],'values'=>$request->method==='POST'?$input:null]),$status);
     }
     private function admissions(Request $request,string $surface,string $reference,array $actor,array &$session,string $csrf,?int $org):Response
     {
@@ -92,7 +92,7 @@ final readonly class RecordPortal
                 }
                 $session['account_notice']='Request updated.';return new Response('',303,['Location'=>'/index.php/account/records?kind=admission'.($org?'&organisation='.$org:'')]);
             }
-        }catch(\InvalidArgumentException $e){$error=$e->getMessage();$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
+        }catch(\InvalidArgumentException $e){$error=$e->getMessage();$fieldErrors=$e instanceof FormError?[$e->field=>$error]:[];$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
         try{$choices=$records->admissionChoices($reference,$surface,$org);if($surface==='my'){$horses=$this->runtime->horses->personal($reference)['horses'];}elseif($org!==null){$tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$session['organisation_id']=$org;$data['record_locations']=array_column($tenant['locations'],'name','id');$packages=$this->runtime->horses->organisation($reference,$org)['packages'];}}catch(\DomainException){$error='Requests unavailable in this scope.';$status=403;}
 
         $notice=$session['account_notice']??null;unset($session['account_notice']);

@@ -24,14 +24,14 @@ final class Passwords
     {
         if (!is_string($password) || strlen($password) > 512 || str_contains($password, "\0")
             || !mb_check_encoding($password, 'UTF-8')) {
-            throw new InvalidArgumentException('Use a password of 15 to 128 characters.');
+            throw new \HorseLane\Http\FormError('password','Use a password of 15 to 128 characters.');
         }
         $length = mb_strlen($password, 'UTF-8');
         if ($length < 15 || $length > 128) {
-            throw new InvalidArgumentException('Use a password of 15 to 128 characters.');
+            throw new \HorseLane\Http\FormError('password','Use a password of 15 to 128 characters.');
         }
         if (CommonPasswords::contains($password)) {
-            throw new InvalidArgumentException('Choose a password that is not commonly used.');
+            throw new \HorseLane\Http\FormError('password','Choose a password that is not commonly used.');
         }
     }
 
