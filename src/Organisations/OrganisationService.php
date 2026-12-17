@@ -99,7 +99,7 @@ final readonly class OrganisationService
     {
         $name=$this->name($name);
         $this->write($reference,$org,'location.manage',$location,function($actor) use($org,$location,$name,$version): void {
-            $q=$this->pdo->prepare('UPDATE locations SET name=?,version=version+1 WHERE organisation_id=? AND id=? AND version=? AND state=\'active\''); $q->execute([$name,$org,$location,$version]);
+            $q=$this->pdo->prepare('UPDATE locations SET name=?,version=version+1,profile_revision=profile_revision+1 WHERE organisation_id=? AND id=? AND version=? AND state=\'active\''); $q->execute([$name,$org,$location,$version]);
             if($q->rowCount()!==1){throw new DomainException('Location changed or is unavailable. Reload before retrying.');}
             $this->audit($org,$actor,'location.rename',$location);
         });
@@ -124,7 +124,7 @@ final readonly class OrganisationService
         $this->identity->asActor($reference,'app',function($actor)use($org,$facility,$name,$version):void{
             $this->lockOrganisation($org);$row=$this->resource('facilities',$org,$facility);
             $this->requireCapability($org,$actor['account_id'],'facility.manage',(int)$row['location_id']);
-            $q=$this->pdo->prepare("UPDATE facilities SET name=?,version=version+1 WHERE organisation_id=? AND id=? AND version=? AND state='active'");$q->execute([$name,$org,$facility,$version]);
+            $q=$this->pdo->prepare("UPDATE facilities SET name=?,version=version+1,profile_revision=profile_revision+1 WHERE organisation_id=? AND id=? AND version=? AND state='active'");$q->execute([$name,$org,$facility,$version]);
             if($q->rowCount()!==1){throw new DomainException('Facility changed or is unavailable. Reload before retrying.');}
             $this->audit($org,$actor['account_id'],'facility.rename',$facility);
         });

@@ -10,6 +10,7 @@
         "ext-mbstring": "*",
         "ext-intl": "*",
         "ext-fileinfo": "*",
+        "ext-gd": "*",
         "ext-openssl": "*",
         "ext-session": "*"
     },

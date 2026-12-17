@@ -66,3 +66,7 @@ The owner approved the minimal versioned capability matrix and frozen assignment
 Onboarding saves explicit drafts, allows a premises-free club with zero locations, and creates at most one initial location. Facility quantities expand retry-safely once with bounded inputs; adding a second site is an explicit operation preserving the first. M2 uses synthetic activity-scoped entitlements, separates draft setup from operational readiness and never fabricates paid activation/trials/publication. Commercial onboarding remains incomplete until terms/providers are approved. No automatic archive cascade or destructive ownership workaround.
 
 Extend OM-03 to assert that adding a site creates no activity/subscription. Extend OM-08 to cover one email-based account across organisations plus independent personal use without any organisation. Existing horse/booking portions of OM-04/05/07 remain later milestones, not M2 passes.
+
+## M4 core record management — F54
+
+Approved M4_CORE_RECORDS.md extends the existing organisation, activity, site, facility and tenant Directory records rather than adding parallel people/business directories. Multiple labelled methods/addresses/emergency contacts, optional company/VAT details, scoped private processed photos/logos, descriptive staff titles and provider nominations do not create privileges, public publishing, subscriptions or new activities. External venues remain distinct from operated locations and personal independent locations. Historical milestones retain their original context; current finance is resequenced to M5.

@@ -1,5 +1,22 @@
 'use strict';
 document.addEventListener('DOMContentLoaded', () => {
+    const contactKind=document.querySelector('#record-contact_kind');
+    if(contactKind){const updateKind=()=>{const business=contactKind.value==='business';const businessContacts=document.querySelector('#business-contacts');if(businessContacts)businessContacts.hidden=!business;for(const key of ['title','first_name','middle_names','surname','preferred_name','birth_date']){const control=document.querySelector(`#record-${key}`);if(control){control.closest('.mb-3').hidden=business;control.disabled=business;}}const name=document.querySelector('#record-business_name');if(name){name.closest('.mb-3').hidden=!business;name.required=business;name.disabled=!business;}};contactKind.addEventListener('change',updateKind);updateKind();}
+    document.querySelectorAll('select[name="contact_id"]').forEach(select=>{
+        const input=select.form?.querySelector('input[name="customer_name"]');if(!input)return;
+        const update=()=>{input.closest('.mb-3').hidden=select.value!=='0';input.disabled=select.value!=='0';};select.addEventListener('change',update);update();
+    });
+    document.querySelectorAll('input[type="search"]').forEach(input => {
+        input.addEventListener('input', () => {if(input.value==='') input.form?.requestSubmit();});
+    });
+    document.querySelectorAll('[data-add-row]').forEach(button => button.addEventListener('click', () => {
+        const container=document.querySelector(`[data-repeater="${button.dataset.addRow}"]`);
+        const template=container?.querySelector('[data-repeat-row]');if(!template)return;
+        const clone=template.cloneNode(true);const index=Number(container.dataset.nextIndex||container.children.length);container.dataset.nextIndex=String(index+1);
+        clone.querySelectorAll('input').forEach(input => {input.value=input.type==='checkbox'?'1':'';input.checked=false;input.name=input.name.replace(/\[\d+\]/,`[${index}]`);const old=input.id;input.id=old.replace(/-\d+-/,`-${index}-`);clone.querySelector(`label[for="${old}"]`)?.setAttribute('for',input.id);});
+        container.appendChild(clone);clone.querySelector('input')?.focus();
+    }));
+    document.addEventListener('click',event => {const button=event.target.closest('[data-remove-row]');if(button){const row=button.closest('[data-repeat-row]');const container=row.parentElement;if(container.children.length===1){row.querySelectorAll('input').forEach(input=>{if(input.type==='checkbox')input.checked=false;else input.value='';});}else row.remove();}});
     const summary = document.querySelector('[data-error-summary]');
     if (summary) summary.focus();
     const toast = document.getElementById('example-toast');

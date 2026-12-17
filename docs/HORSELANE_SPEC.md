@@ -612,3 +612,7 @@ Owner reports ten M3 functional UAT scenarios passed, with acceptance still with
 ## M3 acceptance and next planning boundary — F53
 
 Owner formally accepted M3 for local development on 17 December 2026 after reporting focused follow-up UAT passed and authorised its merge/main CI verification. Prior M3 acceptance holds are superseded; historical reports remain evidence. Next work is a proposal for comprehensive core record management in DEVELOPMENT_ROADMAP.md, not implementation authority. Outstanding privacy/accessibility/security checks and M0-B persist; no deployment, real data/mail/payment or care functionality is authorised.
+
+## Current M4 authority — F54
+
+The owner approves the complete local Core Record Management package in M4_CORE_RECORDS.md from accepted M3. It supersedes the proposed M3-C planning hold and replaces the original M4 finance slot; finance and subsequent deliverables remain on the revised roadmap. Extend existing scoped records, standalone personal horses, tenant Directory, contacts/emergency/kin, providers, private processed raster photos and consented existing-horse arrivals. Standing horse care facts are profile information, not authorisation for clinical chronology/reminders. No M4 merge, future milestone, system changes, hosting, real data/mail/payment is authorised. Historical acceptance records and all privacy/accessibility/M0-B gates persist.

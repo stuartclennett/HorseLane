@@ -53,3 +53,13 @@ fieldset{min-inline-size:0;max-inline-size:100%}legend{overflow-wrap:anywhere}
 .form-check .form-check-input{float:none;flex:0 0 1.15rem;margin:.25rem 0 0}
 .form-check.form-switch .form-check-input{flex-basis:2rem}
 .form-check .form-check-label{flex:1;min-inline-size:0;margin:0;cursor:pointer;overflow-wrap:anywhere}
+
+/* Shared M4 short-form and private-image presentation; no root overflow suppression. */
+.hl-record-form { max-width: 52rem; }
+.hl-record-photo { max-width: min(100%, 34rem); max-height: 26rem; object-fit: contain; }
+.hl-account-shell { flex: 1 0 auto; }
+body:has(.hl-account-shell) { min-height: 100dvh; display: flex; flex-direction: column; }
+#form-login, #form-register, #form-recovery, #form-reset { width: 100%; max-width: 30rem; margin-inline: auto; }
+.hl-account-shell .hl-workspace { display: flex; flex-direction: column; }
+.hl-account-shell .hl-page-width { display: flex; flex-direction: column; width: 100%; flex: 1; margin-block: 0; }
+.hl-account-shell .hl-reference-footer { margin-top: auto !important; padding-top: 1.5rem; }
