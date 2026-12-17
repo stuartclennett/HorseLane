@@ -31,6 +31,7 @@ case 'horse-new':
 case 'horse-edit':
     $form('Horse details','livery',['name'=>$text('Stable name',['value'=>$horse['name']]),'registered_name'=>$text('Registered name',['value'=>$horse['registered_name']??'','required'=>false])],[...$hidden,'action'=>'org-horse-edit','horse_id'=>$entity,'location_id'=>$horse['location_id'],'version'=>$horse['version']],'Save horse','org-horse-edit-'.$entity);break;
 case 'horse':
+    echo $this->render('components/horse-care-actions',['surface'=>'app','horse'=>$entity,'organisation'=>$orgId,'location'=>(int)$horse['location_id']]);
     echo $this->render('components/vet-summary',['providers'=>$providers??[],'organisation'=>$orgId]);
     ?><div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-outline-primary" href="/index.php/account/records?kind=yard-horse&amp;organisation=<?= $orgId ?>&amp;location=<?= (int)$horse['location_id'] ?>&amp;view=detail&amp;id=<?= $entity ?>">Horse details</a><a class="btn btn-outline-primary" href="/index.php/account/records?kind=admission&amp;organisation=<?= $orgId ?>">Existing HorseLane arrival requests</a></div><?php
     $current=null;foreach($stays as $r){if((int)$r['horse_id']===$entity&&$r['ends_at']===null){$current=$r;break;}}

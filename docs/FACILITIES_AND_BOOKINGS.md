@@ -57,3 +57,7 @@ Approve exact visitor verification, hold/expiry, payment timing, cancellation/re
 **Owner preference (D10/F23):** Stripe is preferred; PayPal is not required initially. Retain only Cash, Bank transfer (manual) and Online payment (verified provider confirmation) as method categories. Use hosted provider payment and development sandboxes; HorseLane collects/stores no card details. Validate signed webhooks, ownership, amount/currency, references and idempotency, and reconcile fees/refunds. Stripe Connect is a candidate only: account type, liability model, onboarding, fee flow and payouts require review. Keep HorseLane subscription revenue separate from organisation customer receipts. No live provider calls in M1.
 
 Informational maximum rider capacity remains distinct from proposed competition class inventory. Guest proof, approval/hold expiry, pricing precedence and payment/confirmation mechanics remain open.
+
+## Current sequencing and calendar integration — F57
+
+DEVELOPMENT_ROADMAP.md now places facilities/public hire in M6, clubs/competitions in M7, finance/payments/subscriptions in M8 and operational launch in M9. Retain all existing requirements/gates. M5 manual external events are not bookings/entries; when this module is authorised, project eligible source records into the existing shared calendar/reminder service rather than duplicating manual events or schedulers. No implementation of this module is authorised by M5.

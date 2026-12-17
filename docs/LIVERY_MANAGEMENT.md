@@ -88,3 +88,7 @@ Customers is the single shared Directory entry. Active authorised registered-cus
 ## M4 current customer and emergency presentation — F56
 
 Editing an existing customer retains its tenant-local person/record context, with no unrelated customer selector or person reassignment. Current authorised registered-customer personal details are visible read-only in both view/edit, maintained by the customer; organisation metadata and intentional billing/responsibility nominations remain separate. Non-account contacts remain locally editable. Horse details show the authorised nominated vet and ordinary/emergency telephones prominently; relationship forms use the shared UI_Design.md F56 emergency/NOK lookup. Responsive organisation logos stay secondary to platform identity.
+
+## Approved M5 operational care — F57
+
+M5_HORSE_CARE.md authorises local care/history/documents, owner-first arrangement/payment descriptions, yard due/overdue overview, shared appointments/calendar/reminders and simple scoped staff shifts. Accountless customers/horses remain manageable; current contact/emergency authority uses M4 live projections. A yard's visibility, residency or package does not assign work/payment liability. Former yards retain authorised operational history without new private care/contact/calendar access. Daily yard duties, physical-resource allocation and clinical/financial automation remain deferred.

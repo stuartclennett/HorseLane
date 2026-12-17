@@ -69,3 +69,7 @@ The owner delegates reasonable rounding. The working proposal is decimal arithme
 **Owner preference (D10/F23):** Stripe is preferred; PayPal is not required initially. Retain only Cash, Bank transfer (manual) and Online payment (verified provider confirmation) as method categories. Use hosted provider payment and development sandboxes; HorseLane collects/stores no card details. Validate signed webhooks, ownership, amount/currency, references and idempotency, and reconcile fees/refunds. Stripe Connect is a candidate only: account type, liability model, onboarding, fee flow and payouts require review. Keep HorseLane subscription revenue separate from organisation customer receipts. No live provider calls in M1.
 
 Optional receipts remain proposed: FB-04 is conditional on approval of receipt-optional expense policy. TC-03/LV-10 charge generation depends on approved service/inclusion rules; test wording alone is not policy approval.
+
+## Current milestone sequencing — F57
+
+Financial foundations/manual transactions, provider payments, subscriptions, platform subscription income and reports/exports are consolidated into M8 under DEVELOPMENT_ROADMAP.md, preserving existing decisions and gates. M5 care costs are informational integer-pence values and create no expense, charge, invoice, payment or payer liability. Earlier milestone numbers remain historical. Live financial transactions and detailed unapproved finance policy remain separately gated.

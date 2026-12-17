@@ -64,6 +64,7 @@ final class RecordFields
     {
         $result=[];
         foreach(self::groups($kind) as $fields){foreach($fields as $key=>$label){
+            try{
             $v=$input[$key]??'';
             if(!is_string($v)||!mb_check_encoding($v,'UTF-8')||mb_strlen($v)>4000||preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$v)){throw new \InvalidArgumentException($label.': enter valid text (maximum 4000 characters).');}
             $v=trim($v);$options=self::options($key);
@@ -77,21 +78,23 @@ final class RecordFields
             if($v!==''&&in_array($key,['latitude','longitude'],true)&&(!is_numeric($v)||abs((float)$v)>($key==='latitude'?90:180))){throw new \InvalidArgumentException('Coordinates are outside the permitted range.');}
             if($v!==''&&$key==='capacity'&&(!ctype_digit($v)||(int)$v<1||(int)$v>1000000)){throw new \InvalidArgumentException('Capacity must be a positive whole number.');}
             if($v!==''){$result[$key]=$v;}
+            }catch(\InvalidArgumentException $e){throw new \HorseLane\Http\FormError($key,$e->getMessage());}
         }}
         if($requireStructured&&in_array($kind,['person','contact'],true)&&($result['contact_kind']??'person')!=='business'){
-            foreach(['first_name','surname'] as $key){if(empty($result[$key])){throw new \InvalidArgumentException('First name and surname are required when completing a person profile.');}}
+            foreach(['first_name','surname'] as $key){if(empty($result[$key])){throw new \HorseLane\Http\FormError($key,'First name and surname are required when completing a person profile.');}}
         }
         foreach(['methods','addresses','emergency'] as $set){
             if($set==='emergency'&&!in_array($kind,['person','contact'],true)){if(!empty($input[$set])){throw new \InvalidArgumentException('Personal emergency contacts belong to people, not this record.');}continue;}
             $rows=$input[$set]??[];if(!is_array($rows)||count($rows)>20){throw new \InvalidArgumentException('Too many contact entries.');}
             $allowed=match($set){'methods'=>['label','type','value','primary'],'addresses'=>['label','purpose','line1','line2','line3','town','county','postcode','country'],default=>['name','relationship','relationship_description','telephone','additional_telephone','email','priority','next_of_kin','notes']};
             $primaries=[];
-            foreach($rows as $row){if(!is_array($row)){throw new \InvalidArgumentException('Invalid contact entry.');}$clean=[];foreach($allowed as $key){$v=$row[$key]??'';if(!is_string($v)||mb_strlen($v)>2000||preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$v)){throw new \InvalidArgumentException('Invalid contact value.');}$clean[$key]=trim($v);}
+            foreach($rows as $index=>$row){unset($required);try{if(!is_array($row)){throw new \InvalidArgumentException('Invalid contact entry.');}$clean=[];foreach($allowed as $key){$v=$row[$key]??'';if(!is_string($v)||mb_strlen($v)>2000||preg_match('/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/',$v)){throw new \InvalidArgumentException('Invalid contact value.');}$clean[$key]=trim($v);}
                 if(count(array_filter($clean,static fn($v)=>$v!==''&&$v!=='0'))===0||($set==='methods'&&$clean['value']===''&&$clean['label']==='')){continue;}
                 if($set==='addresses'&&$clean['country']===''){$clean['country']='United Kingdom';}
                 if($set==='methods'){$clean['type']=self::contactType($clean['value']);if($clean['primary']==='1'){if(isset($primaries[$clean['type']])){throw new \InvalidArgumentException('Choose only one primary contact per type.');}$primaries[$clean['type']]=true;}}
                 if($set==='emergency'){if($clean['relationship']!==''&&!in_array($clean['relationship'],self::RELATIONSHIPS,true)){throw new \InvalidArgumentException('Choose a listed emergency contact relationship.');}if($clean['relationship']==='Other'&&$clean['relationship_description']===''){throw new \InvalidArgumentException('Describe the relationship when choosing Other.');}if($clean['relationship']!=='Other'){$clean['relationship_description']='';}foreach(['name','relationship','telephone'] as $required){if($clean[$required]===''){throw new \InvalidArgumentException('Emergency contacts require a name, relationship and telephone.');}}if($clean['email']!==''&&!filter_var($clean['email'],FILTER_VALIDATE_EMAIL)){throw new \InvalidArgumentException('Invalid emergency contact email.');}if($clean['priority']!==''&&(!ctype_digit($clean['priority'])||(int)$clean['priority']>99)){throw new \InvalidArgumentException('Emergency priority must be 0–99.');}}
                 $result[$set][]=$clean;
+                }catch(\InvalidArgumentException $e){$field=$set==='methods'?'value':($set==='emergency'?($required??'relationship'):'line1');if(isset($clean)&&$set==='emergency'){$field=match(true){str_contains($e->getMessage(),'Other')=>'relationship_description',str_contains($e->getMessage(),'email')=>'email',str_contains($e->getMessage(),'priority')=>'priority',default=>$field};}throw new \HorseLane\Http\FormError($set.'['.$index.']['.$field.']',$e->getMessage());}
             }
         }
         if(($result['birth_date']??'')!==''&&isset($result['birth_year'])&&substr($result['birth_date'],0,4)!==$result['birth_year']){throw new \InvalidArgumentException('Birth date and year disagree.');}

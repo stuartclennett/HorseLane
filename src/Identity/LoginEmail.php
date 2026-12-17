@@ -14,13 +14,13 @@ final readonly class LoginEmail
     public function __construct(#[\SensitiveParameter] mixed $input)
     {
         if (!is_string($input) || strlen($input) > 320) {
-            throw new InvalidArgumentException('Enter a valid email address.');
+            throw new \HorseLane\Http\FormError('email','Enter a valid email address.');
         }
         // Trim boundary spaces, never controls or characters within an address.
         $address = trim($input, ' ');
         if (strlen($address) > 254 || preg_match('/[^\x21-\x7e]/', $address)
             || filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
-            throw new InvalidArgumentException('Enter a valid email address.');
+            throw new \HorseLane\Http\FormError('email','Enter a valid email address.');
         }
         $this->address = $address;
         $this->key = strtolower($address);

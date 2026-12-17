@@ -133,3 +133,5 @@ UAT navigation clarification: the comprehensive personal Horse details page offe
 ## 9. Formal owner acceptance — F57
 
 The owner reports final M4 UAT passed and formally accepts M4. The specific owner instruction authorises recording acceptance, merging the passing M4 branch into main and verifying main CI. It authorises complete local M5 under F48 only after that accepted baseline passes. Carry the centred approximately 1440px workspace (wider calendars/tables where appropriate) and personal-location detail summary into M5. M4 acceptance does not claim unexecuted accessibility/browser/security/privacy checks passed or authorise deployment/live email/system changes. M0-B remains open.
+
+F57 merge verification: accepted M4 merged to main `4a2549db0a750d91dbc299c69be3c805432dabad`; [main CI 50078514243](https://github.com/stuartclennett/HorseLane/actions/runs/50078514243) passed both MariaDB 11.8.9 and 11.8.10 before M5 branch creation.

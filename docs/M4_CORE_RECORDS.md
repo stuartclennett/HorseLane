@@ -370,3 +370,7 @@ Remove duplicate Directory/Organisation profile navigation in favour of Customer
 ## 15. Owner UAT pass 2 — F56
 
 Apply UI_Design.md F56: deliberate structured/legacy name completion, the exact shared nine-choice emergency/NOK lookup with Other description, Label/Value contact inference, clear UELN label and prominent permission-limited veterinary telephones. Keep existing customer/person identity fixed; show current authorised personal values read-only in view and edit, retain separate intentional nominated contacts and organisation-specific editable metadata. Remove the redundant login success banner, place Edit near record summaries, constrain tenant logos and show them modestly on overview; collapse optional Preferred providers. These are focused M4 refinements, not M5 scope or formal M4 acceptance. Preserve existing data, media, consent and historical records.
+
+## 16. Formal acceptance — F57
+
+The owner reports final M4 UAT passed and formally accepts this local milestone. The authorised M4 merge/main CI completed successfully; see M4_REVIEW.md §9. Earlier acceptance/merge holds describe prior checkpoints. Complete local M5 is separately authorised by M5_HORSE_CARE.md/F57; no M5 acceptance/merge, M6 or deployment is implied.

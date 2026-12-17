@@ -1,5 +1,33 @@
 'use strict';
 document.addEventListener('DOMContentLoaded', () => {
+    // Shared feedback complements server validation; no submitted value is copied into a message.
+    const showFieldError=(control,message)=>{
+        if(!control.id)control.id='field-'+Math.random().toString(36).slice(2);
+        const id=control.id+'-error';let feedback=document.getElementById(id);
+        if(!feedback){feedback=document.createElement('div');feedback.id=id;feedback.className='invalid-feedback d-block';control.insertAdjacentElement('afterend',feedback);}
+        feedback.textContent=message;control.classList.add('is-invalid');control.setAttribute('aria-invalid','true');
+        control.setAttribute('aria-describedby',[...new Set((control.getAttribute('aria-describedby')||'').split(' ').filter(Boolean).concat(id))].join(' '));
+        for(let parent=control.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
+        return control;
+    };
+    const linkError=(control,message,summary)=>{if(!summary)return;const link=document.createElement('a');link.className='d-block';link.href='#'+control.id;link.textContent=(document.querySelector('label[for="'+CSS.escape(control.id)+'"]')?.textContent.trim()||control.name)+': '+message;link.addEventListener('click',()=>control.focus());summary.appendChild(link);};
+    document.querySelectorAll('form[data-field-errors]').forEach(form=>{
+        const errors=JSON.parse(form.dataset.fieldErrors||'{}');for(const [name,message] of Object.entries(errors)){
+            const control=Array.from(form.elements).find(c=>c.name===name&&c.type!=='hidden');if(control){showFieldError(control,message);linkError(control,message,document.querySelector('[data-error-summary]'));}
+        }
+    });
+    document.querySelectorAll('form[method="post"]').forEach(form=>form.addEventListener('submit',event=>{
+        if(event.submitter?.formNoValidate)return;
+        const invalid=Array.from(form.elements).filter(c=>c.willValidate&&!c.validity.valid);if(!invalid.length)return;
+        event.preventDefault();let summary=form.querySelector('[data-client-errors]');if(!summary){summary=document.createElement('div');summary.className='alert alert-danger';summary.setAttribute('role','alert');summary.tabIndex=-1;summary.dataset.clientErrors='';form.prepend(summary);}summary.textContent='Please correct the highlighted fields.';
+        invalid.forEach(c=>{showFieldError(c,c.validationMessage);linkError(c,c.validationMessage,summary);});summary.focus();
+    }));
+    // Allow the shared submit handler to present every native field failure accessibly.
+    document.querySelectorAll('form[method="post"]').forEach(form=>form.noValidate=true);
+    const careVenue=document.querySelector('#care-venue-ref');if(careVenue){const updateVenue=()=>{for(const key of ['name','address']){const control=document.querySelector('#care-venue-'+key);if(control){control.closest('.mb-3').hidden=careVenue.value!=='text';control.disabled=careVenue.value!=='text';}}};careVenue.addEventListener('change',updateVenue);updateVenue();}
+    const careDate=document.querySelector('#care-date'),careEndDate=document.querySelector('#care-end-date');if(careDate&&careEndDate){let previous=careDate.value;careDate.addEventListener('change',()=>{if(!careEndDate.value||careEndDate.value===previous)careEndDate.value=careDate.value;previous=careDate.value;});}
+    const careProvider=document.querySelector('#care-provider-id'),careCategory=document.querySelector('#care-category'),documentType=document.querySelector('#care-document-type');
+    if(careProvider&&(careCategory||documentType)){const filterProviders=()=>{const category=documentType?.value||careCategory?.value;const roles={farrier:['farrier'],dental:['vet','dentist'],vaccination:['vet'],veterinary:['vet']}[category]||[];for(const option of careProvider.options){const listed=(option.dataset.providerRoles||'').split(',');const unavailable=option.value!==''&&roles.length&&!listed.some(role=>roles.includes(role));option.hidden=Boolean(unavailable&&!option.selected);option.disabled=Boolean(unavailable&&!option.selected);} };careCategory?.addEventListener('change',filterProviders);documentType?.addEventListener('change',filterProviders);filterProviders();}
     const contactKind=document.querySelector('#record-contact_kind');
     if(contactKind){const updateKind=()=>{const business=contactKind.value==='business';const businessContacts=document.querySelector('#business-contacts');if(businessContacts)businessContacts.hidden=!business;for(const key of ['title','first_name','middle_names','surname','preferred_name','birth_date']){const control=document.querySelector(`#record-${key}`);if(control){control.closest('.mb-3').hidden=business;control.disabled=business;}}const name=document.querySelector('#record-business_name');if(name){name.closest('.mb-3').hidden=!business;name.required=business;name.disabled=!business;}};contactKind.addEventListener('change',updateKind);updateKind();}
     document.querySelectorAll('select[name="contact_id"]').forEach(select=>{

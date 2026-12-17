@@ -42,3 +42,13 @@ Approve task/rota scope, recurrence, care authority, escalation, customer reques
 ## 8. M0 policy gates
 
 Multiple owners/loans are supported, but no mandatory co-owner/loan chore rotation or automated daily allocation calendar is required. Descriptive responsibilities and agreement documents are supported instead; detailed task/care scope remains D15. TC-03 and related completion-to-charge cases require approved inclusion, price and billing policy before implementation. The scenario does not independently approve completed-service charging.
+
+## Current approved M5 disposition — F57
+
+M5_HORSE_CARE.md is the binding approved local subset, superseding earlier unapproved-care/rota/calendar wording for that scope. Implement one reusable month/week/upcoming agenda for actual care appointments, due dates, manual personal/organisation events and authorised simple staff shifts; fixed 7/1-day reminders use one durable service and synthetic transport. Calendar visibility is a source projection, never a reservation or authority grant. Reuse the same integration path for later M6 bookings/M7 entries when authorised.
+
+Detailed recurring task/chore/service-request/maintenance-to-booking/charge workflows above remain proposed or deferred; granular daily duties are not required for version 1. M5 includes no payroll, recurrence engine, clinical automation or financial postings. TC task/charge/booking criteria not implemented by M5 remain future tests, not recorded passes. Current milestone order is DEVELOPMENT_ROADMAP.md F57.
+
+## M5 owner UAT defaults — F58
+
+Collection filters start at all permitted records; normal calendar month/week periods remain. Primary calendar navigation does not inherit a current horse. Explicit filters remain available and persist through period navigation; staff location restrictions and source-level authorisation always apply. Rota candidate lists include eligible active site-scoped staff in an all-locations management context, while shift saving still requires the staff member’s assigned site. See UI_Design.md F58 and M5_HORSE_CARE.md.

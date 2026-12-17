@@ -90,3 +90,7 @@ Add/Edit Horse is comprehensive with optional photograph management; private fie
 ## M4 profile presentation clarification — F56
 
 The existing passport ueln is labelled Unique Life Number (UELN), not a new identifier. The authorised nominated veterinary practice and ordinary/emergency telephone appear prominently on horse details, including applicable location defaults, without exposing private provider fields or widening shared-horse permissions. Person emergency/NOK relationships and additional contacts follow UI_Design.md F56; saved structured names are prepopulated and legacy display names are completed intentionally.
+
+## Approved M5 care and calendar scope — F57
+
+M5_HORSE_CARE.md supersedes earlier care-planning holds for its complete local slice: common specialist care and cases, original private documents, explicit due dates, multi-horse appointments/outcomes, manual external activities, shared month/week/agenda and fixed 7/1-day in-app/synthetic-email reminders. Standalone horses and independently managed locations remain first-class, with no organisation/account duplication or subscription prerequisite. Keep private costs/notes/documents distinct from explicit operational sharing and preserve source identities/history. No clinical advice, automatic vaccination/dose schedules, financial posting, live delivery or hosted deployment.

@@ -42,3 +42,7 @@ Membership types/term anchors, renewal/lapse, eligibility, family/junior members
 **Confirmed (15 December 2026, owner response §5):** Minimum age for independent HorseLane account access is 16. Under-16 riders/members may participate through a parent or authorised guardian operating on their behalf, including memberships, entries and payments; this is not a minimum club-membership or competition age. Keep rider, member, horse owner, account holder and payer distinct; no child account or fake shared login is required. Verification, consent, guardian disputes, visibility and transition to independent access at 16 remain open (D03/F20).
 
 Family/junior membership pricing, eligibility, guardian verification/visibility and renewal/lapse rules remain open. Club fees and participant minimum ages are not inferred from the HorseLane independent-account age.
+
+## Current sequencing and calendar integration — F57
+
+DEVELOPMENT_ROADMAP.md now places facilities/public hire in M6, clubs/competitions in M7, finance/payments/subscriptions in M8 and operational launch in M9. Retain all existing requirements/gates. M5 manual external events are not bookings/entries; when this module is authorised, project eligible source records into the existing shared calendar/reminder service rather than duplicating manual events or schedulers. No implementation of this module is authorised by M5.

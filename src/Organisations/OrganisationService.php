@@ -293,9 +293,9 @@ final readonly class OrganisationService
     }
     private function audit(int $org,int $actor,string $event,?int $target): void { $this->pdo->prepare('INSERT INTO organisation_audit_events(organisation_id,actor_id,event_key,target_id,created_at) VALUES (?,?,?,?,?)')->execute([$org,$actor,$event,$target,$this->date()]); }
     private function date(int $plus=0): string { return gmdate('Y-m-d H:i:s',($this->clock)()+$plus).'.000000'; }
-    private function name(string $value): string { $value=trim($value);if(!mb_check_encoding($value,'UTF-8')||mb_strlen($value)<1||mb_strlen($value)>120||preg_match('/[\x00-\x1f\x7f]/',$value)){throw new InvalidArgumentException('Enter a name of 1 to 120 characters.');}return $value; }
-    private function zone(string $zone): void { if(!in_array($zone,\DateTimeZone::listIdentifiers(),true)){throw new InvalidArgumentException('Choose a valid time zone.');} }
-    private function type(string $type): void { if(!in_array($type,['livery','club','venue'],true)){throw new InvalidArgumentException('Choose an activity type.');} }
+    private function name(string $value): string { $value=trim($value);if(!mb_check_encoding($value,'UTF-8')||mb_strlen($value)<1||mb_strlen($value)>120||preg_match('/[\x00-\x1f\x7f]/',$value)){throw new \HorseLane\Http\FormError('name','Enter a name of 1 to 120 characters.');}return $value; }
+    private function zone(string $zone): void { if(!in_array($zone,\DateTimeZone::listIdentifiers(),true)){throw new \HorseLane\Http\FormError('timezone','Choose a valid time zone.');} }
+    private function type(string $type): void { if(!in_array($type,['livery','club','venue'],true)){throw new \HorseLane\Http\FormError('type','Choose an activity type.');} }
     private function key(string $key): void { if(!preg_match('/\A[0-9a-f]{32,64}\z/D',$key)){throw new InvalidArgumentException('Invalid operation key.');} }
     private function digest(array $data): string { return hash('sha256',json_encode($data,JSON_THROW_ON_ERROR)); }
 }
