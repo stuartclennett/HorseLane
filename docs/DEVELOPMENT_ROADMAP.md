@@ -16,7 +16,8 @@ Proposed dependency-led build sequence for Codex. Product scope is agreed at hig
 | M0-B Hosted readiness | Verify selected hosting runtime, isolation, credentials, TLS, deployment/jobs/connectivity and recovery | Mandatory before any hosted deployment, including staging; remains independent of local M1; production/live-data safeguards additionally required |
 | M1 Application shell | Minimal structure, shared PHP primitives, Country Estate reference, approved branding, configuration, migration infrastructure and isolated fixtures | Formally owner-accepted 16 Dec 2026 (F41); M1_REVIEW.md records actual evidence and carried-forward browser/accessibility checks. Branding/docs publication and main merge require passing CI/no unresolved conflicts; no hosted deployment or business schema |
 | M2 Identity and organisation | Accounts/contact links, scoped roles, organisation/activity/location/facility onboarding, portal switch | D03 critical authority and security decisions, D04 minimal entitlement model; real MariaDB isolation tests and OM/ID scenarios |
-| M3 Personal and livery foundations | Standard my. portal, horse identity/local records, residency, package/capacity, customer history | D05/D06/D07 rules for scope, admission, price/version/capacity; LV/MH cases; no live billing |
+| M3 Personal and livery foundations | Standard my. portal, horse identity/local records, residency, package/capacity, customer history | Formally owner-accepted for local development 17 Dec 2026 after focused UAT; M3_REVIEW.md records evidence/carried gates; no live billing |
+| Proposed M3-C Core record management | Comprehensive core records, horse photographs, contact methods/emergency/kin/provider records and existing-horse admission UX | Scope proposal below; requires owner approval and separate explicit implementation authorisation; precedes existing M4 finance |
 | M4 Operational finance | Catalogue, manual expenses, recurring charge preview, invoices/payments, exports | D08/D09 invoice/period/report/correction/tax policy; exact money, idempotency, FB tests; manual only until D10 |
 | M5 Facilities and public hire | Location facility calendar, reservations, approval/bans, guest booking and public profile | D02/D11/D12/D19 guest/hold/pricing/publishing; booking race tests; communications and privacy subset available |
 | M6 Club and events | Memberships, external venue records, teams, communications, events/classes, guest entry/results | D13/D14, D03 participant authority, approved scoring/privacy; organiser/operator split and RC/EV cases |
@@ -90,3 +91,75 @@ Implementation of the approved slice now includes reviewed migrations, standalon
 ## M2 acceptance / M3 current authority — F50
 
 Owner successfully tested M2 UAT and formally accepted local M2. Temporary synthetic mail/basic layouts and outstanding accessibility/browser/security/logging checks carry forward. Merge accepted passing M2 to main and verify main CI, then local M3 is explicitly authorised under F48. Deliver working personal/tenant horse/location/association/shared-loan/residency/package/admission/departure journeys; resolve genuinely open policy as one concise request while progressing independent approved scope. No M3 main merge, M4, real data/live billing/mail/payment or hosting authorised. M0-B remains mandatory before deployment.
+
+## Current M3 delivery — F51
+
+The consolidated authority/capacity/package policy is owner-approved with amendments recorded in DECISIONS.md F51. M2 was accepted/merged and main CI passed before M3 began. Basic personal/tenant horse journeys, private locations, consented sharing/linking, canonical identity, one primary residency, zero-cost quota, versioned weekly/monthly package terms and admissions/departures/transfers are delivered locally on codex/m3-horses-livery for UAT. See M3_REVIEW.md for exact executed evidence and remaining verification. This does not authorise M3 main merge, M4, real data/billing/mail/payment or hosting; M0-B and carried privacy/accessibility/security gates persist.
+
+## Fundamentals-first sequencing review — owner review before any subsequent milestone
+
+The original sequence places identity/organisation setup in M2, horse/livery foundations in M3 and operational finance in M4, but it does not explicitly gate later complexity on usable core record management. Owner reports all ten functional M3 scenarios passed; formal M3 acceptance is still pending refinement. Current M3 adds stable/registered names and scoped search, detail-first routine actions, contextual secondary relationships and shared presentation/form fixes. No subsequent milestone is started.
+
+Recommended sequence before finance/advanced operations:
+
+1. Finish/review the present M3 refinements, preserve functional/security/capacity/history tests and complete the targeted owner usability check.
+2. Authorise a bounded **core-record management pass** before M4: personal locations currently have create/list/placement but lack dedicated detail/edit; organisation location/facility changes remain concentrated in setup rather than complete list/detail/edit flows; customer/person search and consistent contact management need review. Organisation horse details currently have less basic profile coverage than personal horses. Define required fields and authorised archive/deactivation behaviour before adding it; do not infer deletion/ownership-transfer authority.
+3. Resolve the existing horse-photography delivery/security decision and implement approved basic photography when authorised; cards remain placeholders meanwhile. Do not postpone this foundational visual identification requirement to an unrelated advanced module.
+4. Establish these routine workflows and usability acceptance before layering finance, booking, richer relationship/delegation or care automation onto them. Retain implemented sharing/loans/connections as secondary record actions, not replacement navigation for core management.
+5. Schedule a concise care/health specification discussion (farrier, dental, veterinary, vaccination, worming and other care records, facts/providers/dates/visibility/history/reminders). This does not move care implementation into M3 or authorise M8 early.
+
+These are reported gaps and sequencing recommendations for owner review, **not approval to expand M3 further, start M4 or rename/reorder existing milestone identifiers silently**. M0-B, privacy, security, accessibility and deployment gates remain mandatory. Sticky-footer work is recorded in UI_Design.md's backlog rather than silently added to this scope.
+
+## M3 acceptance and proposed next milestone — owner review, 17 December 2026
+
+**Confirmed:** the owner reports focused follow-up UAT passed and formally accepts M3 for local development. M3_REVIEW.md records acceptance and merge/CI evidence. The owner authorised this M3 merge only; it does not authorise the next milestone, deployment or real data/mail/payments. Carried browser/accessibility/security/privacy checks and M0-B remain open where not executed. Earlier M3 acceptance holds above are historical and superseded by this disposition.
+
+### Proposed identifier and priority
+
+Recommend **M3-C — Comprehensive core record management**, inserted before the existing **M4 Operational finance**. This working identifier/order is proposed for owner approval; existing M0–M9 identities and historical records are preserved. No implementation begins from this proposal. Core creation, viewing, finding, editing and safe ongoing management must be usable before finance or further advanced relationships.
+
+### Confirmed owner objectives and feedback
+
+- Comprehensive horse profiles/photographs, people, multiple contact methods, emergency contacts, next of kin, customers, organisations, locations and service providers.
+- Responsive maximum widths for sign-in and other short forms on large screens; preserve useful full-width collections/operational tables.
+- Clearing a search field restores results; conditional new-customer fields appear only when creating a customer.
+- Both owner-initiated and yard-initiated admission of existing HorseLane horses, reusing existing horse identity/records with appropriate consent rather than requiring duplicate horse creation.
+- Retain the sticky-footer improvement. Shared UK formatting, photograph-led cards, detail-first workflows, progressive disclosure and contextual secondary sharing/loans/connections remain binding.
+
+### Proposed bounded deliverables
+
+| Area | Proposed core scope |
+|---|---|
+| Horse profiles | Consistent personal/organisation create/list/detail/edit; stable/registered names, existing approved basic fields and reviewed optional identification fields; authorised owners/keepers/location/history; search and shared photo-led cards. No name-based matching or legal ownership verification. |
+| Horse photographs | Primary photograph, replacement/removal and derived card/detail images through existing private storage and authorised delivery. Define format/size/pixel limits first; validate actual content, safely decode/re-encode, remove unnecessary metadata and use non-executable random storage names. Keep placeholders. No CDN, cloud account or new mandatory service assumed. |
+| People/contact methods | Complete scoped contact management without requiring a login; multiple labelled email/telephone/address methods and explicit preferred/primary choices. One immutable account per person; verified login email remains distinct/unique, while contact emails may be shared and unverified. Explicit linking, no global directory or automatic cross-tenant synchronisation. |
+| Emergency contacts / next of kin | Explicit scoped relationships to contact records, with useful contact details, correction/history and restricted visibility. Neither role automatically grants account access, guardianship, legal authority or horse control. |
+| Customers | Consistent detail/edit/search/contact methods and horses from the customer record, including accountless customers; existing-customer selection hides/ignores creation-only fields server-side. Optional account connection remains separate from staff authority. |
+| Organisations / locations | Complete ordinary profile and location management, including personal/independent locations and registered organisation sites. Keep activities, sites, facilities and subscriptions distinct. Complete basic location-owned facility record views where needed, without booking calendars or advanced physical-capacity enforcement. |
+| Service providers | Private/tenant-local people or external business references with service categories and multiple contact methods. Farriers, dentists, vets and other providers need no HorseLane account, tenant subscription or public listing. No automatic appointments, clinical records or financial workflows. |
+| Lifecycle / UX | Reviewed non-destructive archive/deactivation behaviour with dependency warnings and retained authorised history; no implied deletion authority. Shared short-form widths, reliable clear-search behaviour, contextual actions, conditional fields and footer in normal document flow without overlays. |
+
+### Existing-horse admission proposal
+
+**Owner initiated:** from the personal horse, choose an eligible/known yard or respond to its invitation; explicitly request the location/livery arrangement and consent to the scoped connection. Yard staff review/confirm the horse/customer and record arrival with the permitted package/capacity checks.
+
+**Yard initiated:** from a registered customer/horse record, request access to the owner's existing horse or issue an addressed invitation. The owner selects/consents to the existing horse; the yard confirms/records arrival. Do not create a temporary independent horse merely to start this process, and do not expose all of a customer's private horses without authority.
+
+Reuse the immutable physical-horse identity and existing authorised records. Any required yard-local operational view is a scoped association/projection, not another independent horse identity or a silent private-data copy. Preserve existing IDs/history, one confirmed current primary home, separate private/tenant data, explicit two-party authority, agreed package versions, quota locking and idempotency. An old yard/owner must explicitly end an incompatible current stay; the new flow cannot terminate another organisation's obligations. Combine only genuinely redundant UI steps; never replace consent with email/name similarity. No reservation/charge/contract settlement is implied.
+
+### Proposed implementation sequence and acceptance
+
+1. Review exact profile/contact fields, visibility, lifecycle rules and photo capability/limits; then review additive schema/migration/recovery changes before execution. No schema is approved or applied by this document.
+2. Update shared components/reference for the four UX feedback items and footer; retain keyboard, native zoom and mobile review throughout.
+3. Deliver people/contact methods, emergency/kin relationships and provider records; then organisation/location/customer record completion, reusing existing permissions and optional account links.
+4. Complete horse-profile parity and the approved photograph pipeline; preserve synthetic/manual records and existing horse histories.
+5. Deliver both existing-horse admission entry paths using those fundamentals, consent and server-authorised record reuse.
+6. Run targeted checks during development, then the applicable complete regression/real MariaDB/CI checks and practical owner UAT with independent realistic scenarios.
+
+Acceptance should demonstrate: usable create/view/edit/find flows for every included record; meaningful relationships/empty/error states; no duplicate account or physical horse on either admission path; denial of unauthorised person/horse/contact/photo access; contact-only relationships grant no staff/guardian powers; safe photograph content/size/private delivery; preserved histories/terms/capacity under repeats/concurrency; working search clearing/conditional fields/short-form widths/footer at narrow widths and native 200% zoom; reviewed migrations/recovery and clean test isolation. Never mark unexecuted manual checks passed.
+
+### Decisions still required before implementation
+
+Approve the proposed scope/working identifier; confirm exact optional profile/contact fields and sensitive emergency/kin visibility (including representation of minors); approve photograph formats/limits/retention and verify local/hosting image-processing capabilities before choosing a processor; agree archive/deactivation and provider-record sharing rules. Proposed UX default: clearing a keyword removes that keyword filter while preserving separately visible location/package filters; an explicit Clear all restores the full permitted collection. These details are proposals, not silently confirmed policy.
+
+General care/health remains a separate upcoming specification discussion (farrier, dental, veterinary, vaccination, worming and other care). Provider contact records do not implement care history/reminders. Finance, payments, booking/events, legal ownership transfers/disputes, broad delegation, real email/customer data and hosting are excluded. M0-B stays mandatory before hosted deployment. **Planning only: await explicit owner implementation authorisation.**

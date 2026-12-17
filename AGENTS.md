@@ -139,3 +139,13 @@ Acceptance criteria are met; tenant and permission boundary tests cover negative
 ## Current milestone — owner-accepted M2; authorised local M3
 
 M2 is formally owner-accepted for local development (F50; M2_REVIEW.md §19). Synthetic email remains temporary and operational layouts will evolve. Its passing branch may be merged to main under the specific owner instruction; main CI must pass before M3 implementation. Thereafter local M3 is authorised under F48 for personal/tenant horses, independent locations, explicit associations, shared/loan arrangements, residency, packages/quotas and admissions/departures/history. Do not infer approval of unsettled authority or capacity policies: consolidate material decisions and continue independent work. M3 merge to main still requires approval. Retain all outstanding accessibility/browser/security/privacy checks, M0-B and no live billing/real data/mail/payment, desktop control, deployment or M4 restrictions.
+
+## M3 approved local slice — F50/F51
+
+M2 acceptance/main merge complete; main commit 4c52c28913f172b4ab6f615e8c9c0bedef160f69 passed both MariaDB CI jobs (run 49801930263). M3 branch codex/m3-horses-livery uses F48 after that pass. F51 resolves the consolidated M3 authority/capacity/version questions. Apply its amendments: links do not grant private/restricted access, one confirmed primary residency, zero-cost packages consume quota, and existing agreed versions remain fixed. Future physical constraints, transfers/disputes, commercial activation, uploads and real billing remain deferred. All prior security/accessibility/privacy/hosting restrictions persist; M3 main merge still requires approval.
+
+## Current checkpoint — accepted M3; next milestone planning only (F53)
+
+On 17 December 2026 the owner reported focused follow-up UAT passed, formally accepted M3 and explicitly authorised recording acceptance, merging the passing codex/m3-horses-livery branch into main and verifying main CI. This specific merge approval supersedes earlier M3 merge holds; it is not standing permission for future main publication. Preserve historical review/acceptance records and all unexecuted accessibility/browser/security/privacy requirements. See M3_REVIEW.md and DECISIONS.md F53 for evidence/disposition.
+
+The next milestone must prioritise comprehensive core record management; DEVELOPMENT_ROADMAP.md contains the proposed M3-C scope before existing M4 finance. Current authority is documentation/planning and the accepted M3 merge only. Do not implement that proposal/feedback, apply new migrations, alter system settings or deploy until separately authorised. M0-B remains mandatory before hosted deployment; no real customer data/mail/payments or physical Computer Use is authorised.

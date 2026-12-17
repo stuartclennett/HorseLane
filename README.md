@@ -83,7 +83,7 @@ Approved HorseLane identity sources are the seven runtime files under `assets/br
 
 Deploy `public/marketing` alone to any static host for the corporate site, independently of Composer/PHP/databases/configuration. This is capability documentation, **not deployment authorisation**. Fictional examples do not approve product policies, prices or subscriptions. No mail/payment adapter, authentication/onboarding workflow or M2 schema exists in M1.
 
-## Current M2 scope
+## Accepted M2 foundation
 
 One immutable account identity, unique verified email login, independent registration from age 16, 60-minute idle / 12-hour absolute host-specific sessions, optional organisation associations and approved synthetic M2 slice. Standalone My Horse/private or non-HorseLane locations are later-milestone requirements without organisation dependency. No real data/mail/payment/deployment or direct main merge/push authority. F48 authorises routine branch publication and reviewed local dev/test migrations. See [M2 decisions](docs/M2_DECISIONS.md), [schema review](docs/M2_SCHEMA_REVIEW.md) and [logging package](docs/M2_LOGGING_APPROVAL.md) for actual prerequisites and status; approval is not an implemented feature/test pass.
 
@@ -128,3 +128,18 @@ php bin/synthetic-mail.php --email=customer@m2-uat.example --purpose=invitation
 Choose registration, recovery, email-change or invitation as appropriate. This prints only the latest specifically selected private synthetic delivery to the owner's console, not an HTTP response or diagnostic log. It does not establish that an expired/consumed code is still valid. Do not redirect its output into repository files/logs. Invitation review now shows the intended organisation/contact/role/location before explicit consent; the owner separately confirms. Existing canonical contact identity is preserved when staff access is ended and later renewed through fresh two-party consent.
 
 UAT: independently register a fresh fictional email and verify/sign in; open personal home with no organisation; switch the owner's two organisations and resume/add drafts; add activities/sites/facilities and rename facilities; compare North-only manager and read-only reader; accept the customer's invitation then confirm as owner; revoke/reinvite staff and check personal history survives. Also check narrow layout, keyboard/200% zoom, focus and announcements manually. M2_REVIEW.md §18 contains current evidence/remaining gates. No real data/mail/payment, hosting, main merge or M3.
+
+## Accepted M3 and next planning
+
+M3 is formally owner-accepted for local development on 17 December 2026 after the focused follow-up UAT passed; see [M3_REVIEW.md §13](docs/M3_REVIEW.md) for acceptance/evidence and the authorised merge. [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) proposes comprehensive core record management before finance. That scope is planning only: no next-milestone implementation or deployment is authorised.
+
+Open the **protected offline UAT desk**, `C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m3-uat-desk.html`. It contains the four exact synthetic account emails/passwords, the four now owner-passed focused follow-up checks, direct URLs and available unused invitation codes. All ten original functional scenarios are recorded as owner-passed; there is no need to repeat the automated regression/security suite. It is outside every public root and Git; never upload/share/commit it. No public mailbox or token URL is introduced. my/app use the same account with separate sign-in; direct task links safely resume after login.
+
+```text
+php bin/prepare-m3-uat.php --create
+php bin/prepare-m3-uat.php --desk
+```
+
+First use adds independent dev-only fixtures alongside existing M3 data; reruns preserve records/passwords and owner changes. `--desk` only refreshes the offline guide/current unexpired codes. Used/expired cases are not silently reset; arrange a scoped renewal when needed. Original fixtures remain available through `bin/seed-m3-uat.php`; M3_REVIEW.md §5 preserves the initial, now superseded walkthrough.
+
+Human UAT concerns clarity, task/context navigation, useful errors and browser/accessibility judgement. Automated security, concurrency and regression suites are developer verification, not an owner checklist. Retained privacy/accessibility/security/hosting gates and deferred functionality remain unchanged. The design-system reference is the canonical visual authority.

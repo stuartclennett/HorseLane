@@ -31,7 +31,7 @@ HorseLane should feel like modern British countryside meets professional busines
 | Rendering | Server-rendered PHP templates and reusable partials |
 | Interactivity | Vanilla JavaScript and Bootstrap's official JS bundle; progressive enhancement where practical |
 | Styling | Shared HorseLane theme CSS, semantic CSS custom properties and Bootstrap component overrides |
-| Fonts | Locally hosted Lora and Inter, with system fallbacks |
+| Fonts | Locally hosted Lora, with Georgia and generic serif fallbacks; delivered M3 theme accepted 17 Dec 2026 |
 | Build | No mandatory Node.js, Sass compilation or frontend framework on the production server |
 | Browser targets | Current mainstream desktop and mobile browsers; verify Android Chrome and iOS Safari as well as desktop browsers |
 
@@ -130,7 +130,7 @@ Illustrative CSS, not production code or a complete theme:
   --bs-primary-rgb: 36, 76, 60;
   --bs-link-color: var(--hl-primary);
   --bs-link-hover-color: var(--hl-primary-hover);
-  --bs-body-font-family: Inter, system-ui, sans-serif;
+  --bs-body-font-family: Lora, Georgia, serif;
 }
 .btn-primary {
   --bs-btn-color: #fff;
@@ -152,16 +152,17 @@ Complete the outline, disabled, validation, focus, link, form and other componen
 
 | Use | Recommended treatment |
 |---|---|
-| Brand wordmark and editorial/marketing headings | Lora, serif fallback Georgia |
-| Application headings | Inter semibold |
-| Body, forms, labels, tables | Inter, system sans-serif fallback |
-| Money and numeric columns | Inter with `font-variant-numeric: tabular-nums` |
-| Base text | 16px / 1.5 line height (respect browser zoom) |
+| HorseLane wordmark | Approved outlined artwork, unchanged; never recreated with a font |
+| Editorial/marketing headings | Lora medium (500), Georgia, serif |
+| Application headings | Lora semibold (600), Georgia, serif |
+| Body, forms, labels, tables, cards and navigation | Lora regular (400); medium controls (500); Georgia, serif fallbacks |
+| Money and numeric columns | Lora with lining/tabular numeric feature requests, exact decimal values and clear alignment |
+| Base text | 16px / 1.65 line height (respect browser zoom); shared M3 theme accepted 17 Dec 2026 |
 | Page heading | 24–32px depending on viewport |
 | Section heading | 18–22px |
 | Secondary metadata | 14px normally; avoid tiny text for operational information |
 
-Use actual heading hierarchy and form labels, not just visual bold text. Use normal sentence case. Avoid all-caps except short optional section labels. The final HorseLane logo/wordmark is not yet designed; use a text wordmark initially without pretending it is a finished logo. Confirm redistribution licences for font files and vendor assets.
+Use actual heading hierarchy and form labels, not just visual bold text. Use normal sentence case. Avoid all-caps except short optional section labels. Retain the approved HorseLane wordmark artwork unchanged; application typography must never retype or replace its outlined lettering. Confirm redistribution licences for font files and vendor assets.
 
 Prefer Bootstrap's existing spacing scale (4, 8, 16, 24, 48px at the default root size). Use 12px where compact grouping calls for it. Use restrained 6–8px corners, fine borders and little or no shadow; reserve stronger elevation for overlays. White cards on ivory backgrounds; pale sage sidebar; forest top bar. Maintain clear whitespace between sections. Avoid nesting cards unnecessarily.
 
@@ -342,7 +343,7 @@ Implemented theme snapshots use Bootstrap 5.3.9, Bootstrap Icons 1.13.1, Inter a
 
 **Authority (F40/F41):** The owner approved the supplied HorseLane-brand.zip, authorised integration on codex/m1-baseline, subsequently approved the integration/visual design and formally accepted M1 on 16 December 2026. Branding/docs commit/push and a CI-gated merge/main push are authorised. Hosting, system configuration and M2 are not authorised.
 
-The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Inter and Lora remain locally hosted application/editorial fonts, not replacements for the approved outlined wordmark. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
+The accompanying pack README identifies the **01C outlined wordmark** and **compact C2 monogram**, in **midnight navy #07182B** and white. Original lettering and paths are used unchanged; no font recreates the identity. Application/editorial typography is independent of the approved outlined wordmark; the accepted M3 Lora theme changes interface fonts only. The Country Estate forest/sage/gold/ivory/charcoal interface and Bootstrap 5.3 component library remain intact. `--hl-brand-ink` identifies the navy artwork colour separately from `--hl-primary` forest and status colours.
 
 ### 15.1 Variants and accessible placement
 
@@ -387,3 +388,81 @@ Use private synthetic code delivery/fixed-page forms initially. Convenient email
 ## Current M2 screen implementation
 
 Local/test account and organisation journeys use the accepted topbar, compact branding, sidebar/offcanvas, Bootstrap panels and shared labelled form component. Error summaries are alert/focus targets with field links and associated aria-invalid/describedby errors; submitted passwords/codes are never echoed. Multiple-instance form targets include server-validated record IDs. Current-host versus global logout and separate portal sign-in are explicit. Organisation setup remains draft/synthetic; independent personal empty state imposes no tenant dependency. Canonical design-system reference and static marketing assets are unchanged. Native 200% zoom/registration validation observations and remaining precise viewport/assistive/offcanvas checks are recorded honestly in M2_REVIEW.md; this is not a new visual acceptance.
+
+## M3 operational navigation — usability revision
+
+Separate browsing, read-only detail and editing tasks. Personal navigation groups horses, independent locations, shared profiles and invitations. Organisation operations group overview, horses, packages, admissions/history, customers and associations. Record details provide a primary edit/management link; placements, transfers and departures use focused forms/confirmation views. Keep context visible: organisation, authorised location/filter, selected horse and responsible customer. Empty lists explain a useful next action. Customer records remain optional-account tenant records; horse linkage does not expose private data.
+
+Reuse Country Estate panels, Bootstrap tables/cards/nav/offcanvas and labelled forms. View/record/location parameters contain no secrets and never grant authority: datasets and writes remain server scoped. Form errors retain the selected task; codes/passwords are never echoed. Fixed-page invitation review remains separate from explicit consent/confirmation. A protected offline synthetic UAT desk replaces repeated manual console-code retrieval, without a website mailbox. This revision awaits owner usability review; it does not certify the outstanding keyboard, viewport, screen-reader or browser matrix. The development design-system page remains the canonical visual reference.
+
+## Permanent UI standards — owner-confirmed, M3 onwards
+
+These standards apply during the current M3 refinement and every subsequent milestone. Implement them incrementally with functionality; fundamental usability must not wait for a final redesign. They supersede conflicting earlier presentation examples, without expanding milestone functionality.
+
+### Screen separation
+
+- Separate collection/list, record-detail and create/edit workflows. Never embed editing forms beneath, alongside or within collections. Tables/cards support browsing, selection and navigation, not inline editing.
+- Place collection-level Add actions near the collection heading. Dedicated create/edit views provide consistent Save, Cancel and validation feedback. After saving, return to the appropriate detail or collection view.
+
+### Collection presentation
+
+- Personal and organisation horse collections use photo-based cards through one shared horse-card component, populated only with context-specific authorised fields. Use a consistent photograph placeholder when no photograph exists.
+- A livery yard can browse all horses in its permitted scope, with location and package filters. Do not exclude horses without a current package or non-paying residents from the unfiltered collection.
+- Horse photography remains a product requirement. Placeholder presentation does not implement photography delivery; do not add unapproved upload infrastructure prematurely.
+- Use tables for information-dense operational/financial records. Use cards where visual identification or summary information assists navigation.
+
+### Record relationships
+
+- Explicitly show relevant associated records in tables, cards and detail views. Link authorised related records using meaningful record names, rather than opaque IDs or generic link text.
+- Distinguish current from historical relationships. A historical label does not imply current access. Never fetch/expose inaccessible details merely to supply a relationship label; use the authorised historical snapshot or a neutral restricted/unavailable label, without a link.
+
+### Consistency and acceptance
+
+- Reuse shared list, card, detail and form components. Keep organisation/location context clear; preserve responsive layouts, accessibility and Country Estate branding.
+- Usability review is a standard milestone acceptance requirement. Record actual human observations separately from automated technical checks and carry forward unexecuted checks honestly.
+
+### Portal navigation and shared layout
+
+- The sidebar is the primary portal navigation; mobile presents the equivalent navigation through the shared offcanvas menu. Do not duplicate it with horizontal tabs or button groups in content. Reserve tabs for related subsections within an individual record.
+- Group sidebar links logically, placing everyday operational tasks first. Clearly mark the active item with the Country Estate palette, a visible non-colour cue and `aria-current`. Record/create/edit tasks highlight their parent collection.
+- Consolidate password, login email and other account-management choices under **Account settings**. Show the signed-in identity consistently in the application header, rather than repeating it on individual pages.
+- Use one principal page heading, with meaningful record/task context and no redundant repetition. Use subordinate headings only for genuine subsections.
+- Use available screen width with comfortable responsive spacing. Avoid persistent development reminders in operational layouts. Keep design-reference access under Account settings and retain its development-only route restrictions.
+- Personal and organisation portals reuse shared header, sidebar/offcanvas and page-heading components. These standards apply to current refinement and subsequent work without expanding milestone scope.
+
+### Direct, secure sign-out and purposeful steps
+
+- Selecting **Sign out** immediately submits the existing secure, CSRF-protected POST workflow, terminates only the current portal session and redirects to sign-in. Do not present an intermediate sign-out page or perform logout through GET. Retain **Sign out everywhere** as a separate protected action under Account settings.
+- Avoid intermediate pages and confirmation steps that serve no meaningful user purpose. Preserve meaningful security, authorisation, consent and consequential-action checks; this rule does not waive them.
+### M3 typography and overflow review — accepted implementation, 17 December 2026
+
+The shared theme now uses the existing locally hosted Lora variable font (400/500/600), with Georgia and generic serif fallbacks, throughout body text, navigation, headings, controls, buttons, cards and tables. Shared editorial headings use medium weight; operational headings/emphasis use semibold. Body/control spacing and lining/tabular numeric feature requests support reading operational data. The design-system reference shows the candidate and numerical samples. This was presented for visual review and is retained as part of the implementation accepted with M3 on 17 December 2026 (F53); earlier candidate/Inter-Lora M1 snapshots remain historical evidence. Acceptance does not certify unexecuted browser/accessibility checks. No external font requests or new dependencies. The original outlined HorseLane wordmark, palette and Bootstrap conventions remain unchanged.
+
+Remove the operational Development only sidebar reminder and synthetic-development banner rather than hiding their overflow. Retain a plain Design reference link under Account settings; no access-control or production-route restriction is changed. Shared flex children have shrinkable minimum widths and long text wraps; page-level overflow must not be hidden/clipped as a substitute for a working layout. Information-dense tables may scroll inside their responsive container without widening the page. Verify actual page/menu widths at mobile and desktop sizes and record manual/native zoom/accessibility limitations honestly.
+
+### Fundamentals-first record management — M3 refinement and future milestones
+
+Prioritise routine creation, viewing, search, editing and management of horses, people/customers, locations and facilities before advanced relationships. Horse details are the natural starting point for location, arrival, move/livery-change and departure actions. Show essential details/common actions first; use contextual disclosures for sharing, loans, yard connections and historical data. Do not make these secondary features dominant portal navigation. Use equestrian language (stable name, arrival, move, livery package, owner connection, departure), not canonical identity, controller or database terminology. Preselect known horse/customer context; derive a move destination from its selected authorised package rather than requiring duplicate selections. Return saves/actions to the relevant record. Preserve explicit recipient consent, two-party linking, current permissions, tenant/location isolation, quota transactions, historical periods and no silent cross-yard termination.
+
+Horse profiles have a **mandatory stable name** as their primary everyday display/search name and an **optional registered name** for formal identification/future competition use. Both personal and organisation collections use the common photograph-led card with stable name, optional registered name and permitted keeper/customer, sharing and location information. Distinguish recorded involvement from verified legal ownership. Search both names only within existing authorised scope; names never prove identity or trigger automatic matching. Photography remains required; placeholders do not authorise upload infrastructure.
+
+Use shared presentation helpers for UK dates (`16 Dec 2026`), 24-hour times (`14:30`) and exact GBP (`£125.00`, including £0.00). Persist ISO/date-only and UTC timestamps; date-only values do not shift timezone. Timestamp presentation honours the organisation timezone, defaulting to Europe/London for personal views; this reversible engineering default does not rewrite stored dates. Input date controls retain valid ISO values. Money remains integer pence; presentation must not introduce floating-point calculation. Synthetic fixture display names should be realistic; scenario IDs/descriptions belong in technical metadata/UAT documents. Never rename manually created data as fixture cleanup.
+
+Checkboxes/radios sit immediately beside their associated clickable labels through shared form styling. Flexible fieldsets and wrapping action rows must keep every action inside its panel and viewport at narrow widths/200% zoom; do not conceal overflow. Confirmation forms show one meaningful task heading, retain an accessible fieldset legend without redundant visible headings, and preserve necessary consent checks.
+
+### UI backlog
+
+- **Sticky footer:** keep the shared footer near the viewport bottom on short pages, in normal document flow, without covering content/actions. Not implemented in this refinement; review narrow layouts, zoom and keyboard traversal when scheduled.
+- Continue native 200% zoom, mobile/browser, focus and assistive checks. Automated headless reflow/label measurements supplement rather than replace owner visual judgement.
+
+### Owner feedback carried into the proposed core-record milestone — 17 December 2026
+
+M3 and its focused follow-up UAT are owner-accepted. The following are upcoming improvements, **not changes implemented by this acceptance/documentation task**:
+
+- Give sign-in and other short forms responsive maximum widths on large screens, through shared components; keep mobile widths comfortable and collection/table layouts spacious.
+- Clearing the search field must restore results rather than leave a stale filtered list. Proposed detail for review: clear the keyword filter while retaining separately visible location/package filters; Clear all restores the full permitted collection.
+- Show new-customer fields only when creating a customer. Selecting an existing customer must hide creation-only fields; server validation must not create/overwrite a customer from hidden/stale fields.
+- Existing-horse admission must support both owner-initiated and yard-initiated entry points, reusing existing horse identity/authorised records with appropriate consent. Do not force duplicate horse creation as a navigation prerequisite. Retain two-party authority, private-data separation, one current home, package/capacity checks and historical continuity.
+- **Sticky footer remains in the backlog:** bottom-of-viewport placement on short pages, in normal flow without covering content/actions, with narrow/native-zoom/keyboard verification.
+
+The proposed next scope in DEVELOPMENT_ROADMAP.md prioritises comprehensive core record management, including photographs and multiple/emergency/kin contact records, before advanced relationships or finance. Owner review/implementation authorisation is still required; all current visual/security/accessibility conventions remain binding.
