@@ -1,6 +1,6 @@
 # M5 — Horse care, calendar and extended operations
 
-**Status:** ready for owner UAT on codex/m5-horse-care; local checks and both MariaDB CI jobs passed. M5 is not accepted or authorised for merge/M6. Authority: M5_HORSE_CARE.md, DECISIONS.md F57 and F48.
+**Status:** formally owner-accepted for local development on 17 December 2026 (F59). Owner authorises M5 merge into main and main CI verification. M6 implementation remains gated on approval of its specification; no deployment is authorised. Earlier UAT/checkpoint statements below are historical.
 
 ## 1. Accepted baseline and delivered scope
 
@@ -95,3 +95,9 @@ Refinement verification: consolidated local MariaDB regression passed **141 test
 Failures resolved: the first revised completion-field run retained one old outcome reference (including its concurrent worker); corrected and targeted concurrency/veterinary tests passed. The first HTTPS rerun still expected the deliberately removed checkbox; the assertion was updated to require its absence and the explicit outcome. The sandboxed headless run timed out enabling Page; the same established headless verifier passed with normal process access. Initial automatic approval review blocked the private test helper as a potential Apache change; read-only inspection proved it touches no Apache/service/system configuration, and the bounded application-only test window was then approved and completed with exact hash-verified restoration. No security or assertion boundary was weakened.
 
 Final refinement source **cb4780d7b7a90b1a0186322c21c9e472e3351a6a** passed [CI 50135363178](https://github.com/stuartclennett/HorseLane/actions/runs/50135363178): **141 tests / 988 assertions on each MariaDB 11.8.9/11.8.10**, 153 PHP files linted, asset/platform/Composer checks passed and locked audit reported no advisories. All 35 intended files were reviewed; protected database/UAT password and private-key literal scan found zero matches. Private runtime configuration, credentials, guide, uploads and unrelated owner material were excluded. Tracked refinement work is committed/pushed on codex/m5-horse-care; main remains unchanged. The following evidence-only commit changes no implementation. M5 owner acceptance remains pending.
+
+## 8. Formal owner acceptance — F59
+
+On 17 December 2026 the owner explicitly accepted M5 and authorised recording acceptance, merging into main and verifying CI. Accepted branch tip 05052501248dae07b7836c19aa34f287b4a400fc passed [CI 50135773871](https://github.com/stuartclennett/HorseLane/actions/runs/50135773871), following the implementation evidence in §7. Acceptance is for local development; it does not declare unexecuted browser/accessibility/security checks passed or establish hosted readiness.
+
+Preserve all outstanding launch requirements and future backlog items, including M0-B, logging privacy before secret-bearing URLs/real data, production document safety/recovery, admin/MFA and privacy/Takeout/operational gates. Deferred module requirements and owner backlog material remain intact. No real email, customer data, payments, system changes or deployment are authorised. Do not commence M6 implementation until its specification is approved. Main publication evidence will follow the completed merge/CI.

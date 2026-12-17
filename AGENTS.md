@@ -169,3 +169,7 @@ Accepted M4 main 4a2549db0a750d91dbc299c69be3c805432dabad passed CI 50078514243.
 ## Current M5 UAT refinements — F58
 
 Owner requests six usability refinements on the existing M5 branch, not acceptance/merge. See UI_Design.md F58, M5_HORSE_CARE.md and M5_REVIEW.md §7. Private changed-only guide: C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m5-follow-up.html; regenerate with bin/prepare-m5-uat.php --desk without resetting fixtures. Retain field-specific validation, explicit all-permitted collection defaults, staff site checks and single-organisation navigation. Historical counts above remain checkpoints; use §7 for current evidence. No M5 merge, main push, M6, hosting, live data/mail/payment, physical desktop control or system-change authority.
+
+## Current authority — accepted M5; M6 specification gate (F59)
+
+The owner formally accepts M5 for local development and specifically authorises recording acceptance, merging codex/m5-horse-care into main and verifying main CI. This supersedes earlier M5 acceptance/merge holds only. See M5_REVIEW.md §8, DECISIONS.md F59 and the roadmap. Preserve every outstanding launch requirement, unexecuted browser/accessibility/security/privacy check and future development backlog item; M0-B remains mandatory before hosting. Do not begin M6 implementation until its specification is approved. No deployment, live email/data/payments, physical desktop control or restricted system changes are authorised. Preserve untracked owner backlog/Reference material without staging or editing it.
