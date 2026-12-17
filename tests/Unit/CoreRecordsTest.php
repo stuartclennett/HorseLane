@@ -17,4 +17,12 @@ final class CoreRecordsTest extends TestCase
     }
     public function testPathTraversalIsRejected():void
     {$images=new PrivateImages(sys_get_temp_dir());$this->expectException(\InvalidArgumentException::class);$images->path('../private');}
+    public function testOversizedByteAndPixelInputsAreRejectedBeforeDecoding():void
+    {
+        $path=tempnam(sys_get_temp_dir(),'hl-image-limit-');$images=new PrivateImages(sys_get_temp_dir());
+        try{
+            file_put_contents($path,str_repeat('x',8*1024*1024+1));try{$images->decode($path);self::fail('Oversized file accepted.');}catch(\InvalidArgumentException $e){self::assertStringContainsString('8 MiB',$e->getMessage());}
+            $image=imagecreatetruecolor(1,1);imagepng($image,$path);unset($image);$bytes=file_get_contents($path);$bytes=substr_replace($bytes,pack('NN',6000,5000),16,8);$bytes=substr_replace($bytes,pack('N',crc32(substr($bytes,12,17))),29,4);file_put_contents($path,$bytes);try{$images->decode($path);self::fail('Oversized dimensions accepted.');}catch(\InvalidArgumentException $e){self::assertStringContainsString('24 megapixels',$e->getMessage());}
+        }finally{unlink($path);}
+    }
 }

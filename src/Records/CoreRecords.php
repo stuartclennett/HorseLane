@@ -109,7 +109,7 @@ final readonly class CoreRecords
         $queries=match($kind){
             'horse'=>[['SELECT id FROM personal_horse_stays WHERE horse_id=? AND ends_at IS NULL',[$id]]],
             'yard-horse'=>[['SELECT id FROM horse_residencies WHERE horse_id=? AND ends_at IS NULL',[$id]]],
-            'location'=>[['SELECT id FROM horse_residencies WHERE organisation_id=? AND location_id=? AND ends_at IS NULL',[$org,$id]],['SELECT id FROM facilities WHERE organisation_id=? AND location_id=? AND state=\'active\'',[$org,$id]]],
+            'location'=>[['SELECT id FROM horse_residencies WHERE organisation_id=? AND location_id=? AND ends_at IS NULL',[$org,$id]],['SELECT id FROM facilities WHERE organisation_id=? AND location_id=? AND state=\'active\' AND COALESCE(JSON_EXTRACT(profile_json,\'$.inactive\'),\'false\')<>\'true\'',[$org,$id]]],
             'personal-location'=>[['SELECT id FROM personal_horse_stays WHERE location_id=? AND ends_at IS NULL',[$id]]],
             'contact'=>[['SELECT h.id FROM organisation_horses h JOIN horse_residencies r ON r.organisation_id=h.organisation_id AND r.horse_id=h.id AND r.ends_at IS NULL WHERE h.organisation_id=? AND h.contact_id=?',[$org,$id]]],
             'organisation'=>[['SELECT id FROM horse_residencies WHERE organisation_id=? AND ends_at IS NULL',[$org]]],
@@ -144,7 +144,7 @@ final readonly class CoreRecords
         if(in_array($kind,['contact','location','facility'],true)&&$org!==null){
             $args=[$org];$where='h.organisation_id=?';if($kind==='contact'){$where.=' AND h.contact_id=?';$args[]=$id;}else{$where.=' AND h.location_id=?';$args[]=$kind==='location'?$id:$record['location_id'];}
             // Current scope is revalidated separately for every linked horse/location.
-            foreach($this->rows('SELECT h.id,h.name,h.location_id FROM organisation_horses h WHERE '.$where,$args) as $horse){try{$this->organisations->assertInTransaction($org,$actor,'horse.read',(int)$horse['location_id']);}catch(DomainException){continue;}$related['Horses'][]=['name'=>$horse['name'],'kind'=>'yard-horse','id'=>$horse['id'],'location'=>$horse['location_id']];}
+            foreach($this->rows('SELECT h.id,h.name,h.location_id,EXISTS(SELECT 1 FROM horse_residencies r WHERE r.organisation_id=h.organisation_id AND r.horse_id=h.id AND r.ends_at IS NULL) AS currently_resident FROM organisation_horses h WHERE '.$where,$args) as $horse){try{$this->organisations->assertInTransaction($org,$actor,'horse.read',(int)$horse['location_id']);}catch(DomainException){continue;}$related['Horses'][]=['name'=>$horse['name'],'kind'=>'yard-horse','id'=>$horse['id'],'location'=>$horse['location_id'],'relationship_status'=>$horse['currently_resident']?'Current resident':'No current residency'];}
         }
         if($org!==null){foreach($related as &$items){foreach($items as &$item){if($item['kind']==='contact'){try{$this->organisations->assertInTransaction($org,$actor,'contact.read',0);$item['can_open']=true;}catch(DomainException){$item['can_open']=false;}}}unset($item);}unset($items);}
         return $related;

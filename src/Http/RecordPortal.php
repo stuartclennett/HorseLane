@@ -47,7 +47,7 @@ final readonly class RecordPortal
                     try{if($action==='photo'){$new=$images->process($request->files['photo']??[]);}$records->media($reference,$surface,$kind,$id,$org,$site,$new,$action==='remove-photo');}catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}
                 }elseif($action==='share-contact'||$action==='withdraw-contact-share'){
                     if($surface!=='my'||$kind!=='person'){throw new \DomainException('Use your personal profile.');}$records->shareContact($reference,$number('contact')??throw new \InvalidArgumentException('Choose a linked contact.'),$action==='withdraw-contact-share');$id=(int)$actor['person_id'];
-                }else{$id=$records->save($reference,$surface,$kind,$id,$org,$site,$input,$number('revision')??0);}
+                }else{$creating=$id===null;$id=$records->save($reference,$surface,$kind,$id,$org,$site,$input,$number('revision')??0);if($creating&&in_array($kind,['location','facility'],true)){$site=$kind==='location'?$id:$number('facility_location');$base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));}}
                 $session['account_notice']='Saved.';return new Response('',303,['Location'=>$base.'&view=detail&id='.$id]);
             }
             if($kind==='person'&&$id===null){$id=(int)$actor['person_id'];if($mode==='list'){$mode='detail';}}
