@@ -1,6 +1,6 @@
 # M5 — Horse care, calendar and extended operations
 
-**Status:** implemented on codex/m5-horse-care; local checks passed, branch CI pending. Ready for owner UAT once CI passes; M5 is not accepted or authorised for merge/M6. Authority: M5_HORSE_CARE.md, DECISIONS.md F57 and F48.
+**Status:** ready for owner UAT on codex/m5-horse-care; local checks and both MariaDB CI jobs passed. M5 is not accepted or authorised for merge/M6. Authority: M5_HORSE_CARE.md, DECISIONS.md F57 and F48.
 
 ## 1. Accepted baseline and delivered scope
 
@@ -17,7 +17,7 @@ Owner-accepted M4 merged to main 4a2549db0a750d91dbc299c69be3c805432dabad. [Main
 | M5-07 | In-app centre/read/dismiss/email opt-out; synthetic email previews; fixed internal 7/1-day local-calendar offsets; reusable CLI worker. Grouping, overlap/concurrency, replay, cancellation/reschedule, due/appointment deduplication, opt-out, staff revocation, safe retries and uncertain outcomes tested. No task or live transport installed. |
 | M5-08 | Yard overdue/next-7/next-30 care overview, owner-first responsibility, non-user customer care and shared authorised history. Original source access is bounded; departure stops future personal care exposure, while previously authorised history and attribution remain. |
 | M5-09 | Simple site-scoped create/edit/cancel/list staff shifts, overnight dates, overlap warning, owner all-location view and current staff's own/permitted shifts. No chores, payroll, timesheets or rota reminders. |
-| M5-10 | Reviewed additive InnoDB migrations and original-row preservation, local M2–M5 regression, HTTPS, headless layout, lint/platform/dependency checks. Both database CI jobs must pass before handover; manual/launch gaps remain explicitly open. |
+| M5-10 | Reviewed additive InnoDB migrations and original-row preservation, local M2–M5 regression, HTTPS, headless layout, lint/platform/dependency checks. Both database CI jobs passed; manual/launch gaps remain explicitly open. |
 
 The carried UI improvements are delivered: portal content centres at approximately 1440px, with explicit wide calendars/data-heavy views; personal location details show existing authorised type/address/contact/independent-location context. Shared Country Estate/Lora, platform marks, sidebar/offcanvas, contextual record actions, breadcrumbs and normal-flow footer remain. Marketing remains static and independently deployable.
 
@@ -38,7 +38,7 @@ Commands: php bin/snapshot-local.php --dev; php bin/migrate.php --environment=te
 
 ## 3. Documents and reminder operation
 
-Read-only Apache INI inspection verified upload_max_filesize=2M and post_max_size=8M. Documents are therefore capped at **2 MiB**, within the specification's installed-capability provision. Original bytes/SHA256 are retained under privateRoot/care-documents/<environment>, separate from primary photographs and other environments. Plain unencrypted PDF 1.x/xref exports are supported; encrypted, active, embedded-file and object-stream PDFs are rejected. Export an unsupported report as a plain PDF or supported raster image. Validation is not malware certification; production scanning/handling remains a launch review requirement. The owner's real report/reference files were not read or used as fixtures.
+Read-only Apache INI inspection verified upload_max_filesize=2M and post_max_size=8M. Documents are therefore capped at **2 MiB**, within the specification's installed-capability provision. Original bytes/SHA256 are retained under privateRoot/care-documents/<environment>, separate from primary photographs and other environments. Plain unencrypted PDF 1.x/xref exports are supported; encrypted, active, embedded-file and object-stream PDFs are rejected. Unsupported signed/interactive originals must be retained; do not claim that a plain export preserves a signature. Plain unsigned exports or supported raster images are accepted within the stated limits. Validation is not malware certification; production scanning/handling remains a launch review requirement. The owner's real report/reference files were not read or used as fixtures.
 
 Reminder defaults: internal 7/1 calendar days at 09:00 in the event zone (Europe/London for due dates), future offsets only for late-created sources. Horse care defaults to its authorised owner/controller; no yard duty/payment is inferred for accountless customers. A no-horse manual event defaults to its recording account holder; nominated recipients are revalidated. One appointment produces one reminder per eligible recipient/channel/offset, not one email per horse. A linked scheduled appointment suppresses duplicate due reminders; cancellation restores applicable future due reminders. Near/overdue care remains visible without a login-triggered scheduler.
 
@@ -50,7 +50,7 @@ Future Plesk integration: after M0-B and explicit deployment/production transpor
 
 | Check | Actual result |
 |---|---|
-| Consolidated local real-MariaDB regression | 128 tests / 933 assertions passed at the consolidated checkpoint. Later final M5 cases were verified with targeted tests; final complete CI result follows below. |
+| Consolidated local real-MariaDB regression | 128 tests / 933 assertions passed at the consolidated checkpoint. Later final M5 cases were verified with targeted tests; complete CI passed 135 tests / 971 assertions on each supported MariaDB patch. |
 | Final targeted M5 suite | 19 tests / 165 assertions passed; final no-horse event/default venue case then passed 1 test / 8 assertions. |
 | Existing HTTPS regression | M2: 111 checks; M3: 87; M4: 131, all passed in separate guarded test windows. |
 | Final M5 HTTPS | 1 end-to-end test / 128 assertions passed: actual forms, PDF multipart/original download, privacy, strict Origin/CSRF, calendar, partial outcomes, rota and returning to care after sign-in. |
@@ -72,3 +72,9 @@ Accounts: Sophie Turner (sophie@m5-uat.example, personal), Helen Morris (helen@m
 Owner review is still required for practical clarity, new screens, keyboard use/native 200% zoom and wider browser/assistive coverage. Carried accessibility/browser/security testing and logging privacy requirements remain open where unexecuted. M0-B is mandatory before hosted deployment; real data, live mail/payments, document scanning/operational recovery and production readiness are not claimed. No M5 merge, deployment, physical desktop control or M6 work. Unrelated owner Reference material is preserved and excluded.
 
 Final privacy correction: new organisation documents now default to private, matching the API/schema default; operational sharing requires an explicit original-file choice. The dedicated view regression passed (1 test / 2 assertions), while ordinary shared clinical-fact defaults remain unchanged. No existing document visibility or source data was modified.
+
+## 6. Final publication evidence
+
+Implementation 25dff26 passed [CI 50096504369](https://github.com/stuartclennett/HorseLane/actions/runs/50096504369): 134 tests / 969 assertions on each database patch. Privacy-corrected implementation aeafa2dfaec83e858aec14dafdee4c4840ba62df passed [CI 50096926051](https://github.com/stuartclennett/HorseLane/actions/runs/50096926051): **135 tests / 971 assertions on each of MariaDB 11.8.9 and 11.8.10**, lint of all 151 PHP files, platform/asset checks and locked dependency audit with no advisories. A following evidence/state-only commit records these actual results.
+
+Initial 64-file publication review found zero actual protected database/M4/M5 credential literal matches and no private configuration, runtime uploads/mailboxes/backups/certificates or owner Reference material. Subsequent privacy/state/evidence changes were reviewed separately. Tracked changes are committed to the M5 branch; unrelated Reference material remains untouched/untracked. Main remains accepted M4 4a2549d; M5 is not merged, no deployment/system change occurred and M6 was not started.

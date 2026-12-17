@@ -2,7 +2,7 @@
 
 **Owner-agreed scope:** 17 December 2026  
 **Repository destination:** `docs/M5_HORSE_CARE.md`  
-**Status:** owner-approved complete local implementation under F57/F48, following accepted M4 and passing main CI; M5 acceptance/merge remain gated.
+**Status:** owner-approved local implementation delivered for UAT under F57/F48; see M5_REVIEW.md for passing automated evidence and remaining checks. M5 owner acceptance/merge remain gated.
 
 ## 1. Milestone purpose and roadmap
 
