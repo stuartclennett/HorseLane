@@ -46,13 +46,19 @@ final readonly class AccountPortal
         if(!$public&&$actor===null){
             if($request->method==='GET'&&$page==='records'){
                 $return=[];foreach(['id','organisation','location','request','horse'] as $key){$n=filter_var($request->query[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($n!==false){$return[$key]=$n;}}
-                foreach(['kind'=>['horse','yard-horse','person','contact','organisation','activity','location','facility','personal-location','provider','venue','admission'],'view'=>['list','detail','new','edit','photo','share']] as $key=>$allowed){if(in_array($request->query[$key]??null,$allowed,true)){$return[$key]=$request->query[$key];}}$session['after_login']=['page'=>'records','query'=>$return];
+                foreach(['kind'=>['horse','yard-horse','person','contact','organisation','activity','location','facility','personal-location','provider','venue','admission'],'view'=>['list','detail','new','edit','photo','categories','category-new']] as $key=>$allowed){if(in_array($request->query[$key]??null,$allowed,true)){$return[$key]=$request->query[$key];}}$session['after_login']=['page'=>'records','query'=>$return];
             }
             if($request->method==='GET'&&in_array($page,['horses','livery'],true)){$return=['view'=>$screen];if($entity!==null){$return['id']=$entity;}if($siteFilter!==null){$return['location']=$siteFilter;}if($packageFilter!==null){$return['package']=$packageFilter;}$org=filter_var($request->query['organisation']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($org!==false){$return['organisation']=$org;}if(($request->query['kind']??'')==='link'){$return['kind']='link';}$session['after_login']=['page'=>$page,'query'=>$return];}
             return new Response('',303,['Location'=>'/index.php/account/login']);
         }
         if($page==='logout'&&$request->method!=='POST'){return new Response('',303,['Location'=>'/index.php/account/settings']);}
         if($page==='records'){return (new RecordPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
+        if($request->method==='GET'&&(($page==='horses'&&in_array($screen,['new','edit'],true))||($page==='livery'&&$screen==='horse-edit'))){
+            $query=null;
+            if($surface==='my'&&$page==='horses'){if($screen==='new'){$query=['kind'=>'horse','view'=>'new'];}else{foreach($this->runtime->horses->personal($reference)['horses'] as $h){if((int)$h['id']===$entity){$query=['kind'=>'horse','view'=>'edit','id'=>$entity];break;}}}}
+            if($surface==='app'&&$page==='livery'){$org=filter_var($request->query['organisation']??$session['organisation_id']??null,FILTER_VALIDATE_INT);if($org){foreach($this->runtime->horses->organisation($reference,$org)['horses'] as $h){if((int)$h['id']===$entity){$query=['kind'=>'yard-horse','view'=>'edit','id'=>$entity,'organisation'=>$org,'location'=>$h['location_id']];break;}}}}
+            if($query!==null){$forward=new Request('GET',$request->host,'/account/records',$request->https,$request->peer,[],null,0,$query);return (new RecordPortal($this->config,$this->view,$this->runtime))->handle($forward,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
+        }
         if($request->method==='POST'){
             try{
                 $input=$request->input;

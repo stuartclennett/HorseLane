@@ -16,7 +16,9 @@ final readonly class RecordPortal
         $kind=is_string($input['kind']??null)?$input['kind']:($surface==='my'?'person':'contact');
         $number=static function(string $key)use($input):?int{$value=filter_var($input[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);return $value===false?null:$value;};
         $org=$surface==='app'?($number('organisation')??(isset($session['organisation_id'])?(int)$session['organisation_id']:null)):null;$site=$number('location');$id=$number('id');
-        $mode=$input['view']??'list';if(!in_array($mode,['list','detail','edit','new','photo','media','share'],true)){$mode='list';}
+        $mode=$input['view']??'list';if(!in_array($mode,['list','detail','edit','new','photo','media','categories','category-new'],true)){$mode='list';}
+        if($kind==='person'&&$id===null){$id=(int)$actor['person_id'];if($mode==='list'){$mode='detail';}}
+        if($mode==='photo'&&$request->method!=='POST'){return new Response('',303,['Location'=>'/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site,'id'=>$id,'view'=>'edit'],static fn($v)=>$v!==null))]);}
         $records=$this->runtime->records??throw new \RuntimeException('Core records unavailable.');$error=null;$status=200;$row=null;$rows=[];$providers=[];$data=[];
         $base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));
         $images=new PrivateImages($this->config->privateRoot.'/media/'.$this->config->environment);
@@ -27,7 +29,7 @@ final readonly class RecordPortal
                 if($org===null){return new Response('',303,['Location'=>'/index.php/account/organisations']);}
                 $tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$data['record_locations']=$tenant['locations'];
                 $session['organisation_id']=$org;
-                if($site===null&&in_array($kind,['location','facility','yard-horse'],true)){
+                if($site===null&&in_array($kind,['location','facility','yard-horse','contact'],true)){
                     try{$records->assertReadable($reference,$surface,$kind,$org);}catch(\DomainException){$site=isset($tenant['locations'][0])?(int)$tenant['locations'][0]['id']:null;}
                     $base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));
                 }
@@ -40,6 +42,7 @@ final readonly class RecordPortal
             }
             if($request->method==='POST'){
                 $action=$input['action']??'save';
+                if($action==='add-category'){$records->addCategory($reference,$surface,$org,is_string($input['label']??null)?$input['label']:'',empty($input['nomination_role'])?null:$input['nomination_role']);return new Response('',303,['Location'=>$base.'&view=categories']);}
                 if($action==='photo'||$action==='remove-photo'){
                     if($id===null){throw new \InvalidArgumentException('Choose a record.');}
                     // Recheck write authority before processing a potentially expensive upload.
@@ -48,20 +51,28 @@ final readonly class RecordPortal
                     try{if($action==='photo'){$new=$images->process($request->files['photo']??[]);}$records->media($reference,$surface,$kind,$id,$org,$site,$new,$action==='remove-photo');}catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}
                 }elseif($action==='share-contact'||$action==='withdraw-contact-share'){
                     if($surface!=='my'||$kind!=='person'){throw new \DomainException('Use your personal profile.');}$records->shareContact($reference,$number('contact')??throw new \InvalidArgumentException('Choose a linked contact.'),$action==='withdraw-contact-share');$id=(int)$actor['person_id'];
-                }else{$creating=$id===null;$id=$records->save($reference,$surface,$kind,$id,$org,$site,$input,$number('revision')??0);if($creating&&in_array($kind,['location','facility'],true)){$site=$kind==='location'?$id:$number('facility_location');$base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));}}
+                }else{
+                    $creating=$id===null;$new=null;$remove=($input['remove_photo']??'')==='1';
+                    try{$file=$request->files['photo']??[];if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){if(!\HorseLane\Records\CoreRecords::supportsMedia($kind)){throw new \DomainException('This record does not support new photographs.');}$records->assertWritable($reference,$surface,$kind,$id,$org,$site);$new=$images->process($file);}
+                        $id=$records->save($reference,$surface,$kind,$id,$org,$site,$input,$number('revision')??0,$new,$remove);
+                    }catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}
+                    if($creating&&in_array($kind,['location','facility'],true)){$site=$kind==='location'?$id:$number('facility_location');$base='/index.php/account/records?'.http_build_query(array_filter(['kind'=>$kind,'organisation'=>$org,'location'=>$site],static fn($v)=>$v!==null));}
+                }
                 $session['account_notice']='Saved.';return new Response('',303,['Location'=>$base.'&view=detail&id='.$id]);
             }
             if($kind==='person'&&$id===null){$id=(int)$actor['person_id'];if($mode==='list'){$mode='detail';}}
             if($kind==='organisation'&&$id===null){$id=$org;if($mode==='list'){$mode='detail';}}
             if($id!==null){$row=$records->detail($reference,$surface,$kind,$id,$org,$site);}
-            if($kind==='person'){$data['contact_shares']=$records->contactShares($reference);}
+            if($kind==='provider'){$data['categories']=$records->categories($reference,$surface,$org);}
             $data['can_edit']=false;try{$records->assertWritable($reference,$surface,$kind,$id,$org,$site);$data['can_edit']=true;}catch(\DomainException){}
+            if(in_array($mode,['edit','new'],true)&&!$data['can_edit']){$mode=$id===null?'list':'detail';throw new \DomainException('Editing is unavailable for your current permissions.');}
             if($mode==='list'){$rows=$records->listing($reference,$surface,$kind,$org,$site,is_string($input['q']??null)?mb_substr($input['q'],0,120):'',is_string($input['role']??null)?$input['role']:'',($input['inactive']??'')==='1');}
             if(in_array($kind,['horse','yard-horse','organisation','location','personal-location'],true)){
-                try{$providers=$records->listing($reference,$surface,'provider',$org,null);}catch(\DomainException){$providers=[];}
+                try{$providers=$records->nominationChoices($reference,$surface,$kind,$org,$site,$id);}catch(\DomainException){$providers=[];}
             }
         }catch(\InvalidArgumentException $e){$error=$e->getMessage();$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
-        if($request->method==='POST'&&$error!==null){$mode=($input['action']??'save')==='save'?($id===null?'new':'edit'):'photo';if($row===null&&$id!==null){try{$row=$records->detail($reference,$surface,$kind,$id,$org,$site);}catch(\DomainException){}}}
+        if($request->method==='POST'&&$error!==null){$mode=($input['action']??'save')==='add-category'?'category-new':(($input['action']??'save')==='save'?($id===null?'new':'edit'):'edit');if($row===null&&$id!==null){try{$row=$records->detail($reference,$surface,$kind,$id,$org,$site);}catch(\DomainException){}}}
+        if($kind==='provider'&&!isset($data['categories'])){try{$data['categories']=$records->categories($reference,$surface,$org);}catch(\DomainException){}}
         $notice=$session['account_notice']??null;unset($session['account_notice']);
         return new Response($this->view->render('records',compact('surface','actor','csrf','kind','org','site','id','mode','row','rows','providers','base','data','error','notice','input')+['values'=>$request->method==='POST'?$input:null]),$status);
     }
@@ -83,6 +94,7 @@ final readonly class RecordPortal
             }
         }catch(\InvalidArgumentException $e){$error=$e->getMessage();$status=422;}catch(\DomainException $e){$error=$e->getMessage();$status=403;}
         try{$choices=$records->admissionChoices($reference,$surface,$org);if($surface==='my'){$horses=$this->runtime->horses->personal($reference)['horses'];}elseif($org!==null){$tenant=$this->runtime->organisations->view($reference,$org);$data['navigation_organisation']=$tenant['organisation'];$session['organisation_id']=$org;$data['record_locations']=array_column($tenant['locations'],'name','id');$packages=$this->runtime->horses->organisation($reference,$org)['packages'];}}catch(\DomainException){$error='Requests unavailable in this scope.';$status=403;}
+
         $notice=$session['account_notice']??null;unset($session['account_notice']);
         return new Response($this->view->render('admission-requests',compact('surface','actor','csrf','org','data','choices','horses','packages','input','error','notice')),$status);
     }

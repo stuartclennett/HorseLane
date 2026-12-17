@@ -70,3 +70,7 @@ Extend OM-03 to assert that adding a site creates no activity/subscription. Exte
 ## M4 core record management — F54
 
 Approved M4_CORE_RECORDS.md extends the existing organisation, activity, site, facility and tenant Directory records rather than adding parallel people/business directories. Multiple labelled methods/addresses/emergency contacts, optional company/VAT details, scoped private processed photos/logos, descriptive staff titles and provider nominations do not create privileges, public publishing, subscriptions or new activities. External venues remain distinct from operated locations and personal independent locations. Historical milestones retain their original context; current finance is resequenced to M5.
+
+## F55 shared navigation and contact model
+
+Organisation setup consolidates the profile/logo and existing configuration entry points; Customers reuses the Directory without duplicate sidebar entries. Registered customer details are approved live projections with current capability/link checks; organisations edit only local customer metadata, while independent non-user contacts remain maintainable. Provider categories are controlled, multi-valued and extensible within private scope; personal emergency/NOK and provider/location/facility photo controls are removed without deleting existing data. Default owner all-location collections do not broaden staff permissions.

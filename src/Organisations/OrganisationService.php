@@ -66,6 +66,7 @@ final readonly class OrganisationService
             foreach (['activity.read'=>'activities','contact.read'=>'contacts','staff.read'=>'staff','contact_link.approve'=>'invitations'] as $cap=>$key) {
                 if ($this->allowed($org, $actor['account_id'], $cap)) { $out[$key] = $this->rows(['activities'=>'organisation_activities','contacts'=>'contacts','staff'=>'organisation_access_assignments','invitations'=>'invitations'][$key], $org); }
             }
+            foreach($out['contacts'] as &$contact){$contact=\HorseLane\Records\CurrentContacts::project($this->pdo,$contact,false,null,$this->date());}unset($contact);
             $out['can_manage'] = $this->allowed($org, $actor['account_id'], 'organisation.manage');
             foreach($out['staff'] as &$staff){$q=$this->pdo->prepare('SELECT p.display_name FROM accounts a JOIN persons p ON p.id=a.person_id WHERE a.id=?');$q->execute([$staff['account_id']]);$staff['display_name']=$q->fetchColumn();}unset($staff);
             foreach($out['invitations'] as &$invitation){$q=$this->pdo->prepare('SELECT name FROM contacts WHERE organisation_id=? AND id=?');$q->execute([$org,$invitation['contact_id']]);$invitation['contact_name']=$q->fetchColumn();}unset($invitation);
@@ -171,7 +172,7 @@ final readonly class OrganisationService
     public static function contactRevision(array $row):string{return hash('sha256',json_encode([$row['name'],$row['email'],(int)$row['independent_claim_allowed']],JSON_THROW_ON_ERROR));}
     public function editContact(string $reference,int $org,int $contact,string $name,string $email,bool $independent,string $revision):void{
         $name=$this->name($name);$email=$email===''?null:(new LoginEmail($email))->address;
-        $this->write($reference,$org,'contact.manage',null,function($actor)use($org,$contact,$name,$email,$independent,$revision):void{$row=$this->resource('contacts',$org,$contact);if(!hash_equals(self::contactRevision($row),$revision)){throw new DomainException('Contact changed; reload before retrying.');}$this->pdo->prepare('UPDATE contacts SET name=?,email=?,independent_claim_allowed=?,profile_revision=profile_revision+1 WHERE organisation_id=? AND id=?')->execute([$name,$email,(int)$independent,$org,$contact]);$this->audit($org,$actor,'contact.edit',$contact);});
+        $this->write($reference,$org,'contact.manage',null,function($actor)use($org,$contact,$name,$email,$independent,$revision):void{$row=$this->resource('contacts',$org,$contact);if((\HorseLane\Records\CurrentContacts::project($this->pdo,$row,false,null,$this->date())['contact_source']??'')==='live'){throw new DomainException('Current personal contact details are maintained in My profile.');}if(!hash_equals(self::contactRevision($row),$revision)){throw new DomainException('Contact changed; reload before retrying.');}$this->pdo->prepare('UPDATE contacts SET name=?,email=?,independent_claim_allowed=?,profile_revision=profile_revision+1 WHERE organisation_id=? AND id=?')->execute([$name,$email,(int)$independent,$org,$contact]);$this->audit($org,$actor,'contact.edit',$contact);});
     }
 
     public function consent(string $reference,string $surface,mixed $code,bool $link,bool $grant): bool

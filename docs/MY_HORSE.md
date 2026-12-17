@@ -82,3 +82,7 @@ Owner reports all ten functional M3 UAT scenarios passed; acceptance remains pen
 ## M4 core profiles — F54
 
 M4_CORE_RECORDS.md is the approved local extension: stable/registered identity is retained, optional passport identifiers are opaque text, lossless hands/inches and derived age are descriptive, standing care facts are not clinical history, and private primary photos use the shared authorised raster pipeline. Extend independent locations and scoped providers without requiring a yard/subscription. Explicit account contact sharing and consented yard arrivals never copy private horse history or manufacture a new canonical horse identity. Detailed care chronology, reminders and scans remain deferred.
+
+## F55 usability and current relationships
+
+Add/Edit Horse is comprehensive with optional photograph management; private fields stay owner-controlled and limited existing shared grants do not become full-profile edit grants. My profile is the signed-in own person and manages current contact/emergency data/photo. Confirmed active customer relationships expose only the approved live contact/basic eligible-horse projection; this replaces manual snapshot update actions without sharing private horse records or changing controller/admission consent. Revoked contacts/shares stop new access; authorised history remains.

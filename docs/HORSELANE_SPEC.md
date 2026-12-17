@@ -616,3 +616,7 @@ Owner formally accepted M3 for local development on 17 December 2026 after repor
 ## Current M4 authority — F54
 
 The owner approves the complete local Core Record Management package in M4_CORE_RECORDS.md from accepted M3. It supersedes the proposed M3-C planning hold and replaces the original M4 finance slot; finance and subsequent deliverables remain on the revised roadmap. Extend existing scoped records, standalone personal horses, tenant Directory, contacts/emergency/kin, providers, private processed raster photos and consented existing-horse arrivals. Standing horse care facts are profile information, not authorisation for clinical chronology/reminders. No M4 merge, future milestone, system changes, hosting, real data/mail/payment is authorised. Historical acceptance records and all privacy/accessibility/M0-B gates persist.
+
+## F55 owner UAT refinements
+
+M4 remains unaccepted and locally authorised on its existing branch. Apply M4_CORE_RECORDS.md §14 and UI_Design.md F55: comprehensive horse/profile forms and appropriate media, controlled provider categories/nominations, live authorised customer contact/basic eligible-horse projections instead of manual current snapshots, scoped operational emergency access and consolidated context-aware navigation/breadcrumbs. Preserve all history/data/security. The owner identifies M5 as Horse Care and Extended Operations and requires a reusable calendar with month, week and upcoming-event agenda views; record this for specification only, with no M5 implementation authority.

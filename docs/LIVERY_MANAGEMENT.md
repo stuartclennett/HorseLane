@@ -80,3 +80,7 @@ Horse detail starts arrival, move/change of livery and departure for the selecte
 ## M4 core record management — F54
 
 Apply M4_CORE_RECORDS.md to existing tenant horses, Directory/customers, separate declared owner/carer/payer responsibilities, profiles/emergency contacts, operated sites/facilities and scoped providers. Existing customer fields appear only for the selected create path. Existing personal horses can enter via an owner-initiated or yard-initiated request; owner chooses/consents before yard confirmation selects site/package and atomically rechecks one current primary home and quota. No automatic departure, duplicate horse identity, contract termination or change to historical agreed package versions. Zero-price residents remain valid and consume quota. Physical allocation and operational finance move to their later roadmap gates.
+
+## F55 current operations refinement
+
+Customers is the single shared Directory entry. Active authorised registered-customer relationships use bounded live contact/emergency and basic eligible-horse identification, not manually updated snapshots; non-user customer records remain tenant-maintainable. Staff/site/horse/contact authority is checked on every projection/action. Owner collections default to all permitted locations with filters, while admissions/arrivals and other site operations still select/revalidate a site. Existing confirmed consent, one primary residency, immutable package agreements, quota and historical records are unchanged.

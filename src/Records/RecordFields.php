@@ -18,7 +18,7 @@ final class RecordFields
             'activity'=>['Activity'=>['description'=>'Description','visibility'=>'Intended contact visibility'],'Contact overrides'=>$contacts],
             'location','personal-location','venue'=>['Location'=>['description'=>'Description','latitude'=>'Latitude','longitude'=>'Longitude','what3words'=>'what3words (manually entered)','directions'=>'Directions','access'=>'Access information','parking'=>'Parking','opening_hours'=>'Opening hours (descriptive)','visitor_information'=>'Visitor information','emergency_access'=>'Emergency access','gate_code'=>'Private gate / access instructions'],'Contact'=>$contacts+['emergency_telephone'=>'Emergency telephone'],'Address'=>$address],
             'facility'=>['Facility'=>['description'=>'Description','dimensions'=>'Dimensions','capacity'=>'Informational capacity','surface'=>'Surface','access_policy'=>'Access policy','availability'=>'Availability']],
-            'provider'=>['Provider'=>['categories'=>'Categories (comma separated)','description'=>'Description','emergency_telephone'=>'Emergency telephone','account_reference'=>'Private account reference','payment_preference'=>'Payment preference'],'Contact'=>$contacts,'Address'=>$address],
+            'provider'=>['Provider'=>['description'=>'Description','emergency_telephone'=>'Emergency telephone','account_reference'=>'Private account reference','payment_preference'=>'Payment preference'],'Contact'=>$contacts,'Address'=>$address],
             default=>throw new \InvalidArgumentException('Record type unavailable.'),
         };
         if($kind==='contact'){$groups['Directory roles']=['roles'=>'Roles (customer, staff, rider, member, guardian)','job_title'=>'Descriptive job title','contact_kind'=>'Person or business','business_name'=>'Business name','customer_reference'=>'Customer reference','customer_since'=>'Customer since','customer_status'=>'Customer status','billing_contact_id'=>'Billing contact','billing_address_label'=>'Billing address label','payment_preference'=>'Payment preference'];}
@@ -44,7 +44,7 @@ final class RecordFields
         };
     }
 
-    public static function validate(string $kind,array $input):array
+    public static function validate(string $kind,array $input,bool $requireStructured=true):array
     {
         $result=[];
         foreach(self::groups($kind) as $fields){foreach($fields as $key=>$label){
@@ -62,10 +62,11 @@ final class RecordFields
             if($v!==''&&$key==='capacity'&&(!ctype_digit($v)||(int)$v<1||(int)$v>1000000)){throw new \InvalidArgumentException('Capacity must be a positive whole number.');}
             if($v!==''){$result[$key]=$v;}
         }}
-        if(in_array($kind,['person','contact'],true)&&($result['contact_kind']??'person')!=='business'){
+        if($requireStructured&&in_array($kind,['person','contact'],true)&&($result['contact_kind']??'person')!=='business'){
             foreach(['first_name','surname'] as $key){if(empty($result[$key])){throw new \InvalidArgumentException('First name and surname are required when completing a person profile.');}}
         }
         foreach(['methods','addresses','emergency'] as $set){
+            if($set==='emergency'&&!in_array($kind,['person','contact'],true)){if(!empty($input[$set])){throw new \InvalidArgumentException('Personal emergency contacts belong to people, not this record.');}continue;}
             $rows=$input[$set]??[];if(!is_array($rows)||count($rows)>20){throw new \InvalidArgumentException('Too many contact entries.');}
             $allowed=match($set){'methods'=>['label','type','value','primary'],'addresses'=>['label','purpose','line1','line2','line3','town','county','postcode','country'],default=>['name','relationship','telephone','additional_telephone','email','priority','next_of_kin','notes']};
             $primaries=[];
