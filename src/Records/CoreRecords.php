@@ -203,7 +203,13 @@ final readonly class CoreRecords
             if($r['state']==='confirmed'){return (int)$r['organisation_horse_id'];}if($r['state']!=='consented'){throw new DomainException('The horse owner must choose and consent first.');}
             $h=$this->record('horse',(int)$r['personal_horse_id'],null,(int)$r['person_id'],null);$root=(int)$h['identity_id'];
             for($i=0;$i<32;$i++){$identity=$this->rows('SELECT canonical_id FROM horse_identities WHERE id=? FOR UPDATE',[$root])[0]??throw new DomainException('Horse unavailable.');if($identity['canonical_id']===null){break;}$root=(int)$identity['canonical_id'];if($i===31){throw new DomainException('Identity requires review.');}}
-            $existing=$this->rows('SELECT id,location_id,contact_id FROM organisation_horses WHERE organisation_id=? AND identity_id=? FOR UPDATE',[$org,$root]);
+            $existing=[];
+            foreach($this->rows('SELECT id,identity_id,location_id,contact_id FROM organisation_horses WHERE organisation_id=? FOR UPDATE',[$org]) as $candidate){
+                $candidateRoot=(int)$candidate['identity_id'];
+                for($depth=0;$depth<32;$depth++){$next=$this->rows('SELECT canonical_id FROM horse_identities WHERE id=?',[$candidateRoot])[0]??throw new DomainException('Horse identity unavailable.');if($next['canonical_id']===null){break;}$candidateRoot=(int)$next['canonical_id'];if($depth===31){throw new DomainException('Identity requires review.');}}
+                if($candidateRoot===$root){$existing[]=$candidate;}
+            }
+            if(count($existing)>1){throw new DomainException('Existing yard records need an explicit association review. No record has been merged or replaced.');}
             if($existing){$local=(int)$existing[0]['id'];if((int)$existing[0]['contact_id']!==(int)$r['contact_id']){throw new DomainException('Existing customer responsibility needs an explicit review.');}$this->run('UPDATE organisation_horses SET location_id=? WHERE id=?',[$site,$local]);}
             else{$this->record('location',$site,$org,null,$site);$this->run('INSERT INTO organisation_horses(organisation_id,identity_id,location_id,contact_id,name,registered_name,created_at) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(6))',[$org,$root,$site,$r['contact_id'],$r['horse_name'],$r['registered_name']]);$local=(int)$this->pdo->lastInsertId();}
             // Explicit consent establishes a canonical association, not access to either private profile.
