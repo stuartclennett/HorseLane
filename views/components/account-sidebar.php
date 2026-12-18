@@ -16,6 +16,8 @@ else{
             if($page==='livery'){$active=match($screen){'horse','horse-edit','horse-new','admit'=>'horses','package','package-edit','package-new'=>'packages','admissions','residency','transfer','depart'=>'admissions','customer','customer-edit','customer-new','customer-invite'=>'customers','association','association-new','association-confirm'=>'horses',default=>'overview'};}}
         $groups['Organisation']=['organisations'=>$link('Choose / create organisation','/index.php/account/organisations'),'organisation'=>$link('Organisation setup',$organisation!==null?'/index.php/account/records?kind=organisation&organisation='.(int)$organisation['id']:'/index.php/account/organisation'),'invitation'=>$link('Account invitations','/index.php/account/invitation')];
     }
+    $bookingBase='/index.php/account/bookings'.($organisation!==null?'?organisation='.(int)$organisation['id']:'');
+    $groups['Facilities & hire']=['bookings'=>$link('Bookings',$bookingBase)];if($surface==='app'&&$organisation!==null){foreach(['availability'=>'Availability calendar','rules'=>'Availability rules','blocks'=>'Blocks & special events','policy'=>'Booking policy & public venue'] as $key=>$label){$groups['Facilities & hire']['booking-'.$key]=$link($label,$bookingBase.'&view='.$key);}}if($page==='bookings'){$active=in_array($screen,['list','detail','review','guest','verify'],true)?'bookings':'booking-'.match($screen){'rule','facility'=>'rules','block'=>'blocks','customer','customers'=>'policy',default=>$screen};}
     if($surface==='my'){
         $groups['My records']=['person'=>$link('My profile','/index.php/account/records?kind=person'),'provider'=>$link('Service providers','/index.php/account/records?kind=provider')];
     }elseif($organisation!==null){

@@ -173,3 +173,11 @@ Owner requests six usability refinements on the existing M5 branch, not acceptan
 ## Current authority — accepted M5; M6 specification gate (F59)
 
 The owner formally accepts M5 for local development and specifically authorises recording acceptance, merging codex/m5-horse-care into main and verifying main CI. This supersedes earlier M5 acceptance/merge holds only. See M5_REVIEW.md §8, DECISIONS.md F59 and the roadmap. Preserve every outstanding launch requirement, unexecuted browser/accessibility/security/privacy check and future development backlog item; M0-B remains mandatory before hosting. Do not begin M6 implementation until its specification is approved. No deployment, live email/data/payments, physical desktop control or restricted system changes are authorised. Preserve untracked owner backlog/Reference material without staging or editing it.
+
+## Current authority — complete local M6 (F60)
+
+Owner approves the complete docs/M6_FACILITIES_AND_PUBLIC_HIRE.md for local implementation from accepted M5 main ff8f8f4 (CI 50139457040 passed), on codex/m6-facilities-public-hire under F48. Earlier M6 specification/implementation holds are superseded for this scope only. Prioritise straightforward booking and public availability, with first booking as the approval request. See M6_REVIEW.md for schema/preservation/evidence/current work. No M6 main merge or M7 before owner acceptance; no system changes, real data/mail/payment, hosting or physical desktop control. Preserve all outstanding launch/backlog material, including unrelated untracked owner files.
+
+## M6 handover — local package ready for UAT
+
+Local M6 is implemented on codex/m6-facilities-public-hire; see docs/M6_REVIEW.md for migration preservation, actual tests and CI. Private practical guide: C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m6-uat.html; regenerate with bin/prepare-m6-uat.php --desk without resetting records. Final local regression: 161 tests/1,186 assertions; 44 exact UAT-screen checks; remaining manual/launch gates stay open. M6 is not accepted: do not merge, deploy or begin M7. Preserve unrelated owner untracked files and all existing private synthetic fixtures.

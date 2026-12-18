@@ -19,7 +19,7 @@ Proposed dependency-led build sequence for Codex. Product scope is agreed at hig
 | M3 Personal and livery foundations | Standard my. portal, horse identity/local records, residency, package/capacity, customer history | Formally owner-accepted for local development 17 Dec 2026 after focused UAT; M3_REVIEW.md records evidence/carried gates; no live billing |
 | M4 Core Record Management | Approved complete core profiles, Directory, customers, private photographs, providers and existing-horse admissions | Owner-accepted after final UAT (F57), merged to main 4a2549d; both MariaDB CI jobs passed (50078514243) |
 | M5 Horse Care and Extended Operations | Care histories/documents, appointments, shared calendar/reminders and simple staff rota | Formally owner-accepted 17 Dec 2026 (F59); merge/main CI authorised; M5_REVIEW.md §8 records acceptance and outstanding launch/testing gates |
-| M6 Facilities and public hire | Location facility calendar, reservations, approval/bans, guest booking and public profile | Specification approval mandatory before implementation (F59); D02/D11/D12/D19 guest/hold/pricing/publishing; booking race tests; communications and privacy subset available |
+| M6 Facilities and public hire | Location facility calendar, reservations, approval/bans, guest booking and public profile | Complete local implementation authorised under F60/F48; M6_FACILITIES_AND_PUBLIC_HIRE.md M6-01–M6-09; owner UAT/acceptance and merge remain gated |
 | M7 Club and events | Memberships, external venue records, teams, communications, events/classes, guest entry/results | D13/D14, D03 participant authority, approved scoring/privacy; organiser/operator split and RC/EV cases |
 | M8 Finance, payments and subscriptions | Financial foundations/manual transactions, recurring charges, invoices, external payments, entitlements, platform subscription income, reports/exports | D04/D08/D09/D10 and invoice/period/correction/tax/terms approval; provider sandbox, idempotency/refund tests; no real funds without launch approval |
 | M9 Operational launch | Admin tools, Takeout/closure, backups/restore, monitoring, support, incident procedures | All relevant launch gates met; explicit owner sign-off; privacy/cessation and admin security tested |
@@ -179,3 +179,7 @@ M5 implementation checkpoint: complete local package on codex/m5-horse-care, bot
 ## Current acceptance checkpoint — F59
 
 M5 is owner-accepted for local development; its merge to main and CI verification are specifically authorised. Historical M5 UAT holds above are superseded only for this acceptance/publication. M6 implementation must not begin until its specification is approved. Preserve every outstanding launch requirement and deferred/future backlog item; acceptance does not waive M0-B, privacy/logging, browser/accessibility/security or production operational gates. No deployment is authorised.
+
+## Current M6 checkpoint — F60
+
+M6 facilities/public hire is approved as one complete local package on codex/m6-facilities-public-hire, from accepted/passing M5 main ff8f8f4. Follow M6_FACILITIES_AND_PUBLIC_HIRE.md and M6_REVIEW.md for delivered scope/evidence. This supersedes the prior M6 planning hold, not outstanding launch/backlog requirements. No M6 merge, deployment or M7 implementation before explicit owner acceptance/authority.

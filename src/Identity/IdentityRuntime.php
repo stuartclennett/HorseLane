@@ -10,7 +10,7 @@ use RuntimeException;
 
 final readonly class IdentityRuntime
 {
-    public function __construct(public IdentityService $identity, public OrganisationService $organisations,public \HorseLane\Horses\HorseService $horses,public ?\HorseLane\Records\CoreRecords $records=null,public ?\HorseLane\Care\CareService $care=null) {}
+    public function __construct(public IdentityService $identity, public OrganisationService $organisations,public \HorseLane\Horses\HorseService $horses,public ?\HorseLane\Records\CoreRecords $records=null,public ?\HorseLane\Care\CareService $care=null,public ?\HorseLane\Booking\BookingService $bookings=null,public ?\HorseLane\Booking\GuestAccess $guests=null) {}
     public static function load(Config $config): self
     {
         $path=realpath($config->identityConfig??'');$root=(string)realpath(dirname(__DIR__,2));
@@ -28,6 +28,7 @@ final readonly class IdentityRuntime
         $identity=new IdentityService($pdo,$transport,$key);
         $organisations=new OrganisationService($pdo,$identity,$transport);
         $horses=new \HorseLane\Horses\HorseService($pdo,$identity,$organisations);
-        return new self($identity,$organisations,$horses,new \HorseLane\Records\CoreRecords($pdo,$identity,$organisations,$horses),new \HorseLane\Care\CareService($pdo,$identity,$organisations));
+        $bookings=new \HorseLane\Booking\BookingService($pdo,$identity);
+        return new self($identity,$organisations,$horses,new \HorseLane\Records\CoreRecords($pdo,$identity,$organisations,$horses),new \HorseLane\Care\CareService($pdo,$identity,$organisations),$bookings,new \HorseLane\Booking\GuestAccess($bookings,$transport,new Throttle($pdo,$key)));
     }
 }
