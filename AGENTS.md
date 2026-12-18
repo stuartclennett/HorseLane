@@ -181,3 +181,5 @@ Owner approves the complete docs/M6_FACILITIES_AND_PUBLIC_HIRE.md for local impl
 ## M6 handover — local package ready for UAT
 
 Local M6 is implemented on codex/m6-facilities-public-hire; see docs/M6_REVIEW.md for migration preservation, actual tests and CI. Private practical guide: C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m6-uat.html; regenerate with bin/prepare-m6-uat.php --desk without resetting records. Final local regression: 161 tests/1,186 assertions; 44 exact UAT-screen checks; remaining manual/launch gates stay open. M6 is not accepted: do not merge, deploy or begin M7. Preserve unrelated owner untracked files and all existing private synthetic fixtures.
+
+M6 implementation 442e543 passed CI 50253056500 on both MariaDB 11.8.9/11.8.10 (161 tests/1,186 assertions each). Documentation-only evidence follows on the same branch. Owner UAT/acceptance remains pending; no main merge or M7 authority.

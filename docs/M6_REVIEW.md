@@ -1,6 +1,6 @@
 # M6 — Facilities and public hire
 
-**Status:** implemented locally; verification completing on codex/m6-facilities-public-hire; not owner-accepted. Accepted M5 main ff8f8f44f58d60e4999e334e31b26e0de3a028c2 passed CI 50139457040. Authority: M6_FACILITIES_AND_PUBLIC_HIRE.md and F48/F60. No merge, deployment, M7 or system changes.
+**Status:** ready for owner UAT on codex/m6-facilities-public-hire; not owner-accepted. Accepted M5 main ff8f8f44f58d60e4999e334e31b26e0de3a028c2 passed CI 50139457040. Authority: M6_FACILITIES_AND_PUBLIC_HIRE.md and F48/F60. No merge, deployment, M7 or system changes.
 
 ## 1. Schema and implementation review
 
@@ -71,4 +71,4 @@ M0-B, real-data/logging privacy, real mail/payments, production load/abuse, scan
 
 Complete local package is ready for owner UAT, not accepted or merged. Final consolidated command: HORSELANE_TEST_CONFIG=<protected test JSON> php -d xdebug.mode=off vendor/bin/phpunit — **161 tests / 1,186 assertions passed**. Trusted local bin/verify-m6-uat.php --ca=<protected public CA> passed **44 checks**. PHP lint passed **170 files**; published asset consistency, Composer strict validation and platform requirements passed. Composer audit --locked passed with **zero advisories** after rerunning with network access; the sandbox attempt could not contact Packagist and was not treated as a pass. Existing CLI Xdebug settings were not changed.
 
-Reviewed staging: **65 files**, zero matches against nine protected credential/password values and no private-key material. No private guide, credentials, mailbox, upload, backup, original branding archive or unrelated owner Ideas/Reference material is included. The original approved M6 specification is included under its fixed filename. Branch CI is pending publication; final run evidence will be added after execution.
+Reviewed staging: **65 files**, zero matches against nine protected credential/password values and no private-key material. No private guide, credentials, mailbox, upload, backup, original branding archive or unrelated owner Ideas/Reference material is included. The original approved M6 specification is included under its fixed filename. Implementation commit 442e5435591a35a8113c4c4a0ac6f1b358937c8a passed [GitHub Actions 50253056500](https://github.com/stuartclennett/HorseLane/actions/runs/50253056500): both MariaDB 11.8.9 and 11.8.10 jobs passed, each with 161 tests / 1,186 assertions, 170-file PHP lint, asset consistency, Composer validation/platform checks and zero dependency advisories. This evidence update is documentation-only; its own CI is checked separately before handover.
