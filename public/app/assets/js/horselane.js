@@ -68,3 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Explicit diary ratings: an untouched slider never posts an observation.
+document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=slider.dataset.ratingSlider;const select=document.querySelector('[data-rating-select="'+key+'"]');const output=document.querySelector('[data-rating-output="'+key+'"]');slider.addEventListener('input',()=>{select.value=slider.value;output.textContent=slider.value+'/10';});select.addEventListener('change',()=>{if(select.value){slider.value=select.value;output.textContent=select.value+'/10';}});});

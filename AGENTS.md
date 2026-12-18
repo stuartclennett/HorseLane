@@ -16,6 +16,16 @@
 - Prefer small, coherent changes; reuse shared domain services and UI components. Follow existing conventions, or the approved architecture for new code. Document new configuration/dependencies. Use the standing authorisation below for routine milestone work; preserve unrelated owner changes and never expose secrets.
 - Add versioned migrations and appropriate tests for changed behaviour. Use real MariaDB for database integration and concurrency tests, not SQLite as a substitute. Every HorseLane table migration, including infrastructure tables, must explicitly specify ENGINE=InnoDB regardless of server defaults. Run the relevant checks and report exact commands, results and anything not run. Do not claim passing tests without execution.
 
+## Public marketing website — independently maintained
+
+- Cease development of the public marketing website. The owner maintains it independently and deploys it manually to Plesk.
+- Do not modify, delete or replace any existing marketing website files, including published shared-asset copies within its directories. Shared asset publishing must respect this boundary.
+- Exclude the marketing website from all future deployment packages, deployment scripts and synchronisation operations. Do not run existing operations that would write to its directories; scope application operations accordingly first.
+- Continue the authorised HorseLane application milestone, including personal and organisation portals, administration, shared services and database functionality.
+- Public-facing application functionality remains in scope, including facility bookings, event listings and competition entries. Public application routes are distinct from the independently maintained marketing website.
+- Flag any future requirement for integration with the marketing website for owner discussion before implementation.
+- These standing instructions supersede earlier marketing development or publishing instructions. They do not authorise deployment or alter existing milestone, security or approval gates.
+
 ## Standing development authorisation
 
 Within an explicitly approved milestone, proceed autonomously without further owner confirmation for:
@@ -183,3 +193,9 @@ Owner approves the complete docs/M6_FACILITIES_AND_PUBLIC_HIRE.md for local impl
 Local M6 is implemented on codex/m6-facilities-public-hire; see docs/M6_REVIEW.md for migration preservation, actual tests and CI. Private practical guide: C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m6-uat.html; regenerate with bin/prepare-m6-uat.php --desk without resetting records. Final local regression: 161 tests/1,186 assertions; 44 exact UAT-screen checks; remaining manual/launch gates stay open. M6 is not accepted: do not merge, deploy or begin M7. Preserve unrelated owner untracked files and all existing private synthetic fixtures.
 
 M6 implementation 442e543 passed CI 50253056500 on both MariaDB 11.8.9/11.8.10 (161 tests/1,186 assertions each). Documentation-only evidence follows on the same branch. Owner UAT/acceptance remains pending; no main merge or M7 authority.
+
+## Current authority — local M6.5 alongside pending M6 (F62)
+
+Owner approves docs/M6_5_HORSE_DIARY.md on the existing codex/m6-facilities-public-hire branch, explicitly superseding its original M6 acceptance/main prerequisite and dedicated-branch suggestion. Preserve M6 functionality/evidence. Implement only personal author-private diary, subjective scores, graphs and direct PDF under F48. Owner separately approved dompdf/dompdf via Composer; no remote generation or system changes. Both M6 and M6.5 remain pending owner acceptance; no merge, deployment or M7. Use one private combined UAT guide; existing fixture/history must not be reset. See docs/M6_5_REVIEW.md for current evidence. Marketing-file protections above remain binding.
+
+M6.5 handover: see docs/M6_5_REVIEW.md. Combined private guide remains C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m6-uat.html; regenerate via bin/prepare-m6-5-uat.php --desk (or existing M6 --desk). Olivia Banks uses horses Willow 15 and Bramble 16. Migration 0016 was rehearsed and applied with protected backup/original-row preservation. Marketing publication is excluded in bin/publish-assets.php; never run an operation that writes its files. Both milestones are ready for owner UAT, not accepted/merged; retain all launch/privacy/browser/accessibility gates.

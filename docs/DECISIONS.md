@@ -201,3 +201,11 @@ On 17 December 2026 the owner formally accepts M5 for local development and expl
 ## F60 — Confirmed complete local M6 authorisation
 
 On 18 December 2026 the owner approves M6_FACILITIES_AND_PUBLIC_HIRE.md completely, from accepted/passing M5 main, on a dedicated M6 branch under F48. First booking itself is the optional first-time approval request; organisation-wide None/First Time Customers/All Bookings, 24-hour configurable pending holds, consecutive slots, exact snapshots, public privacy and verified guests are binding. Reuse existing identity/Directory/facility/calendar/notification infrastructure. Preserve every launch gate and future backlog. No M6 merge or M7 before M6 acceptance, and no live mail/payments/data, deployment, system changes or desktop control. M6_REVIEW.md records reviewed additive schema and delegated bounded engineering defaults, not new product-policy approval.
+
+## F61 — Independently maintained marketing website
+
+Owner maintains/deploys marketing independently to Plesk. Cease its development; never change/delete/replace existing marketing files. Exclude marketing from future deployment packages/scripts/synchronisation and shared-asset publication. Public application booking/event/entry functionality remains approved application scope. Discuss marketing integration before implementation. No deployment authority is granted.
+
+## F62 — Complete local M6.5 on pending M6 branch
+
+Owner approves M6_5_HORSE_DIARY.md and explicitly overrides its original requirement to await M6 acceptance/merge and create another branch. Work on codex/m6-facilities-public-hire, preserve M6 evidence and add M6.5 before M7. Both milestones await owner acceptance; no merge/deployment/M7. Author-private entries and scores never follow horse-sharing grants to another author or organisation. Commercial My Horse limits remain deferred. Owner separately approves Composer dompdf/dompdf for local direct PDF generation; external fetching and executable features disabled. No new service/system dependency.

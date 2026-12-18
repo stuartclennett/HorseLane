@@ -94,3 +94,7 @@ The existing passport ueln is labelled Unique Life Number (UELN), not a new iden
 ## Approved M5 care and calendar scope — F57
 
 M5_HORSE_CARE.md supersedes earlier care-planning holds for its complete local slice: common specialist care and cases, original private documents, explicit due dates, multi-horse appointments/outcomes, manual external activities, shared month/week/agenda and fixed 7/1-day in-app/synthetic-email reminders. Standalone horses and independently managed locations remain first-class, with no organisation/account duplication or subscription prerequisite. Keep private costs/notes/documents distinct from explicit operational sharing and preserve source identities/history. No clinical advice, automatic vaccination/dose schedules, financial posting, live delivery or hosted deployment.
+
+## M6.5 personal diary — F62
+
+Owner-approved M6_5_HORSE_DIARY.md delivers local author-private diary independently of organisation membership or subscription. Current personal horse ownership or explicit current record-care authority permits creating entries; only the author can read/edit/export them. Ending grants or archiving a horse preserves the author’s journal/corrections; no later author/yard receives it. Subjective condition/behaviour ratings are distinct from structured M5 clinical/body-condition observations. Personal diary is not public/shared care; future commercial feature limits and Takeout/closure gates remain open.
