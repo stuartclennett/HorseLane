@@ -11,7 +11,7 @@ final readonly class ReminderService
 {
     public const OFFSETS=[7,1];
     public const HOUR='09:00';
-    public function __construct(private CareService $care){}
+    public function __construct(private CareService $care,private ?\HorseLane\Booking\BookingService $bookings=null){}
     private function source(string $kind,int $id):?array
     {$table=$kind==='due'?'care_due':'care_appointments';return $this->care->rows("SELECT * FROM $table WHERE id=?",[$id])[0]??null;}
     private function active(string $kind,array $r):bool
@@ -54,6 +54,7 @@ final readonly class ReminderService
     /** Worker owns short transactions. Email is never sent while holding a database lock. */
     public function work(\Closure $send,int $limit=100):array
     {
+        if($this->bookings){foreach($this->bookings->rows("SELECT DISTINCT organisation_id FROM hire_bookings WHERE status='pending' AND expires_at<=?",[$this->bookings->stamp()]) as $o){$this->bookings->context([],(int)$o['organisation_id'],static fn()=>null);}}
         $counts=['inapp'=>0,'email'=>0,'skipped'=>0,'uncertain'=>0,'retry'=>0,'failed'=>0];
         // A prior worker lost after claiming an email has an uncertain outcome, never an automatic resend.
         $this->care->run("UPDATE care_notifications SET state='uncertain' WHERE state='processing' AND channel='email' AND claimed_at<DATE_SUB(?,INTERVAL 1 HOUR)",[$this->care->stamp()]);
@@ -61,6 +62,16 @@ final readonly class ReminderService
             $this->care->pdo->beginTransaction();
             try{
                 $job=$this->care->rows("SELECT * FROM care_notifications WHERE state='pending' AND scheduled_at<=? ORDER BY scheduled_at,id LIMIT 1 FOR UPDATE SKIP LOCKED",[$this->care->stamp()])[0]??null;if(!$job){$this->care->pdo->commit();break;}
+                if($job['source_kind']==='booking'){
+                    $payload=$this->bookings?\HorseLane\Booking\BookingNotifications::payload($this->bookings,$job):null;
+                    $pref=$job['account_id']===null?($job['guest_id']===null?[]:$this->care->rows('SELECT email_enabled FROM hire_guest_preferences WHERE guest_id=?',[$job['guest_id']])):$this->care->rows('SELECT email_enabled FROM care_notification_preferences WHERE account_id=?',[$job['account_id']]);
+                    if(!$payload||(!$job['essential']&&$job['channel']==='email'&&$pref&&!(bool)$pref[0]['email_enabled'])){$this->care->run("UPDATE care_notifications SET state='skipped' WHERE id=?",[$job['id']]);$this->care->pdo->commit();++$counts['skipped'];continue;}
+                    $email=$payload['email'];unset($payload['email']);
+                    if($job['channel']==='inapp'){$this->care->run("UPDATE care_notifications SET state='sent',sent_at=?,payload_json=? WHERE id=?",[$this->care->stamp(),json_encode($payload,JSON_THROW_ON_ERROR),$job['id']]);$this->care->pdo->commit();++$counts['inapp'];continue;}
+                    $this->care->run("UPDATE care_notifications SET state='processing',claimed_at=?,attempts=attempts+1 WHERE id=?",[$this->care->stamp(),$job['id']]);$this->care->pdo->commit();
+                    $fresh=$this->bookings?\HorseLane\Booking\BookingNotifications::payload($this->bookings,$job):null;$latestPref=$job['account_id']!==null?$this->care->rows('SELECT email_enabled FROM care_notification_preferences WHERE account_id=?',[$job['account_id']]):($job['guest_id']!==null?$this->care->rows('SELECT email_enabled FROM hire_guest_preferences WHERE guest_id=?',[$job['guest_id']]):[]);if(!$fresh||(!$job['essential']&&$latestPref&&!(bool)$latestPref[0]['email_enabled'])){$this->care->run("UPDATE care_notifications SET state='skipped' WHERE id=?",[$job['id']]);++$counts['skipped'];continue;}$email=$fresh['email'];unset($fresh['email']);$payload=$fresh;
+                    try{$send($email,$payload,$job['delivery_key']);$this->care->run("UPDATE care_notifications SET state='sent',sent_at=?,payload_json=? WHERE id=?",[$this->care->stamp(),json_encode($payload,JSON_THROW_ON_ERROR),$job['id']]);++$counts['email'];}catch(UndeliveredReminder){$retry=(int)$job['attempts']<2;$this->care->run('UPDATE care_notifications SET state=? WHERE id=?',[$retry?'pending':'skipped',$job['id']]);++$counts[$retry?'retry':'failed'];break;}catch(Throwable){$this->care->run("UPDATE care_notifications SET state='uncertain' WHERE id=?",[$job['id']]);++$counts['uncertain'];}continue;
+                }
                 $r=$this->source($job['source_kind'],(int)$job['source_id']);$payload=$r?$this->payload($job['source_kind'],(int)$job['source_id'],(int)$job['account_id']):null;
                 $pref=$this->care->rows('SELECT email_enabled FROM care_notification_preferences WHERE account_id=?',[$job['account_id']]);$enabled=$job['channel']!=='email'||!$pref||(bool)$pref[0]['email_enabled'];
                 if(!$r||!$payload||!$enabled||!$this->active($job['source_kind'],$r)||(int)$r['revision']!==(int)$job['source_revision']||($job['source_kind']==='due'?$payload['date']<(new DateTimeImmutable('@'.$this->care->now()))->setTimezone(new DateTimeZone('Europe/London'))->format('Y-m-d'):$r['ends_at']<$this->care->stamp())||!in_array((int)$job['account_id'],$this->recipients($job['source_kind'],$r),true)){$this->care->run("UPDATE care_notifications SET state='skipped' WHERE id=?",[$job['id']]);$this->care->pdo->commit();++$counts['skipped'];continue;}

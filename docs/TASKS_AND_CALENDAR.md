@@ -52,3 +52,7 @@ Detailed recurring task/chore/service-request/maintenance-to-booking/charge work
 ## M5 owner UAT defaults — F58
 
 Collection filters start at all permitted records; normal calendar month/week periods remain. Primary calendar navigation does not inherit a current horse. Explicit filters remain available and persist through period navigation; staff location restrictions and source-level authorisation always apply. Rota candidate lists include eligible active site-scoped staff in an all-locations management context, while shift saving still requires the staff member’s assigned site. See UI_Design.md F58 and M5_HORSE_CARE.md.
+
+## M6 source adapter — F60
+
+The same private calendar now projects authorised confirmed/pending hire bookings and explicit facility blocks, while M5 manual events remain a single source. An event reserves only explicitly selected facilities; informational publication reserves nothing. The public resource-day view uses bounded rule-generated availability plus authoritative intervals, not duplicated events or unbounded materialised slots. Facility blocks and booking changes share transaction/conflict rules; private sources are never public customer lists. Calendar display bounds do not limit reservation conflict checks. M7 classes/entries, recurrence and broader task allocation remain deferred.

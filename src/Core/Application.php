@@ -33,6 +33,12 @@ final readonly class Application
                 $status = !$request->https ? 400 : 413;
                 return $this->finish($this->error($renderer, $status, $id), $headers, $request, $surface, 'request-rejected', $id, $started);
             }
+            if($request->path==='/hire'&&$surface==='book'&&$this->config->allowsIdentity($request->peer)){
+                $headers['X-HorseLane-Environment']=$this->config->environment;
+                if($session===null){$directory=$this->config->privateRoot.'/sessions/book';if(!is_dir($directory)&&!mkdir($directory,0700)){throw new \RuntimeException('Private guest session storage unavailable.');}Session::start($this->config->privateRoot,'book');$session=&$_SESSION;}
+                $runtime=\HorseLane\Identity\IdentityRuntime::load($this->config);$response=(new \HorseLane\Http\BookingPortal($this->config,$renderer,$runtime))->handle($request,$surface,$host,$session);
+                return $this->finish($response,$headers,$request,$surface,'public-hire',$id,$started);
+            }
             if (str_starts_with($request->path, '/account/')) {
                 if (!$this->config->allowsIdentity($request->peer)) {
                     return $this->finish($this->error($renderer,404,$id),$headers,$request,$surface,'account-unavailable',$id,$started);
@@ -65,11 +71,11 @@ final readonly class Application
                     $headers['Allow'] = 'GET, HEAD' . ($request->path === '/design-system' ? ', POST' : '');
                 }
             } elseif ($routeName === 'home') {
-                $response = $this->config->allowsIdentity($request->peer)&&in_array($surface,['my','app'],true)
+                $response = $surface==='book'&&$this->config->allowsIdentity($request->peer)?new Response('',302,['Location'=>'/index.php/hire']):($this->config->allowsIdentity($request->peer)&&in_array($surface,['my','app'],true)
                     ? new Response('',302,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')])
                     : ($this->config->allowsDevelopment($request->peer)
                     ? new Response('', 302, ['Location' => $surface === 'app' ? '/index.php/design-system' : '/index.php/preview'])
-                    : $this->error($renderer, 403, $id));
+                    : $this->error($renderer, 403, $id)));
             } elseif ($routeName === 'protected') {
                 // No identity, role, tenant or entitlement is fabricated in M1.
                 $response = $this->error($renderer, 403, $id);

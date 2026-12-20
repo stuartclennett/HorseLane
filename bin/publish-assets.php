@@ -11,7 +11,7 @@ foreach ($files as $file) {
         continue;
     }
     $relative = substr(str_replace('\\', '/', $file->getPathname()), strlen(str_replace('\\', '/', $root . '/assets')) + 1);
-    foreach (['marketing', 'my', 'app', 'admin', 'book'] as $surface) {
+    foreach (['my', 'app', 'admin', 'book'] as $surface) {
         $target = $root . '/public/' . $surface . '/assets/' . $relative;
         if ($check) {
             if (!is_file($target) || hash_file('sha256', $file->getPathname()) !== hash_file('sha256', $target)) {
@@ -28,5 +28,5 @@ foreach ($files as $file) {
         }
     }
 }
-echo $check ? "Asset copies checked.\n" : "Shared assets published to the five independent public roots.\n";
+echo $check ? "Application asset copies checked; independently maintained marketing excluded.\n" : "Shared assets published to the four application public roots; marketing excluded.\n";
 exit($failed ? 1 : 0);

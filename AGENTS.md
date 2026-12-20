@@ -16,6 +16,16 @@
 - Prefer small, coherent changes; reuse shared domain services and UI components. Follow existing conventions, or the approved architecture for new code. Document new configuration/dependencies. Use the standing authorisation below for routine milestone work; preserve unrelated owner changes and never expose secrets.
 - Add versioned migrations and appropriate tests for changed behaviour. Use real MariaDB for database integration and concurrency tests, not SQLite as a substitute. Every HorseLane table migration, including infrastructure tables, must explicitly specify ENGINE=InnoDB regardless of server defaults. Run the relevant checks and report exact commands, results and anything not run. Do not claim passing tests without execution.
 
+## Public marketing website — independently maintained
+
+- Cease development of the public marketing website. The owner maintains it independently and deploys it manually to Plesk.
+- Do not modify, delete or replace any existing marketing website files, including published shared-asset copies within its directories. Shared asset publishing must respect this boundary.
+- Exclude the marketing website from all future deployment packages, deployment scripts and synchronisation operations. Do not run existing operations that would write to its directories; scope application operations accordingly first.
+- Continue the authorised HorseLane application milestone, including personal and organisation portals, administration, shared services and database functionality.
+- Public-facing application functionality remains in scope, including facility bookings, event listings and competition entries. Public application routes are distinct from the independently maintained marketing website.
+- Flag any future requirement for integration with the marketing website for owner discussion before implementation.
+- These standing instructions supersede earlier marketing development or publishing instructions. They do not authorise deployment or alter existing milestone, security or approval gates.
+
 ## Standing development authorisation
 
 Within an explicitly approved milestone, proceed autonomously without further owner confirmation for:
@@ -173,3 +183,43 @@ Owner requests six usability refinements on the existing M5 branch, not acceptan
 ## Current authority — accepted M5; M6 specification gate (F59)
 
 The owner formally accepts M5 for local development and specifically authorises recording acceptance, merging codex/m5-horse-care into main and verifying main CI. This supersedes earlier M5 acceptance/merge holds only. See M5_REVIEW.md §8, DECISIONS.md F59 and the roadmap. Preserve every outstanding launch requirement, unexecuted browser/accessibility/security/privacy check and future development backlog item; M0-B remains mandatory before hosting. Do not begin M6 implementation until its specification is approved. No deployment, live email/data/payments, physical desktop control or restricted system changes are authorised. Preserve untracked owner backlog/Reference material without staging or editing it.
+
+## Current authority — complete local M6 (F60)
+
+Owner approves the complete docs/M6_FACILITIES_AND_PUBLIC_HIRE.md for local implementation from accepted M5 main ff8f8f4 (CI 50139457040 passed), on codex/m6-facilities-public-hire under F48. Earlier M6 specification/implementation holds are superseded for this scope only. Prioritise straightforward booking and public availability, with first booking as the approval request. See M6_REVIEW.md for schema/preservation/evidence/current work. No M6 main merge or M7 before owner acceptance; no system changes, real data/mail/payment, hosting or physical desktop control. Preserve all outstanding launch/backlog material, including unrelated untracked owner files.
+
+## M6 handover — local package ready for UAT
+
+Local M6 is implemented on codex/m6-facilities-public-hire; see docs/M6_REVIEW.md for migration preservation, actual tests and CI. Private practical guide: C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m6-uat.html; regenerate with bin/prepare-m6-uat.php --desk without resetting records. Final local regression: 161 tests/1,186 assertions; 44 exact UAT-screen checks; remaining manual/launch gates stay open. M6 is not accepted: do not merge, deploy or begin M7. Preserve unrelated owner untracked files and all existing private synthetic fixtures.
+
+M6 implementation 442e543 passed CI 50253056500 on both MariaDB 11.8.9/11.8.10 (161 tests/1,186 assertions each). Documentation-only evidence follows on the same branch. Owner UAT/acceptance remains pending; no main merge or M7 authority.
+
+## Current authority — local M6.5 alongside pending M6 (F62)
+
+Owner approves docs/M6_5_HORSE_DIARY.md on the existing codex/m6-facilities-public-hire branch, explicitly superseding its original M6 acceptance/main prerequisite and dedicated-branch suggestion. Preserve M6 functionality/evidence. Implement only personal author-private diary, subjective scores, graphs and direct PDF under F48. Owner separately approved dompdf/dompdf via Composer; no remote generation or system changes. Both M6 and M6.5 remain pending owner acceptance; no merge, deployment or M7. Use one private combined UAT guide; existing fixture/history must not be reset. See docs/M6_5_REVIEW.md for current evidence. Marketing-file protections above remain binding.
+
+M6.5 handover: see docs/M6_5_REVIEW.md. Combined private guide remains C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m6-uat.html; regenerate via bin/prepare-m6-5-uat.php --desk (or existing M6 --desk). Olivia Banks uses horses Willow 15 and Bramble 16. Migration 0016 was rehearsed and applied with protected backup/original-row preservation. Marketing publication is excluded in bin/publish-assets.php; never run an operation that writes its files. Both milestones are ready for owner UAT, not accepted/merged; retain all launch/privacy/browser/accessibility gates.
+
+M6.5 implementation 896c052 passed GitHub Actions 50351437686 on both MariaDB 11.8.9/11.8.10: 167 tests/1,240 assertions each, lint/assets/Composer/audit passed. See M6_5_REVIEW.md for exact HTTPS/PDF/headless evidence and unexecuted manual gates. Evidence-only follow-up remains on the same M6 branch; both milestones await owner acceptance.
+
+## Current owner UAT hold — F63
+
+M6/M6.5 remain unconfirmed. Owner requests diary fixture/UI refinements recorded in M6_5_HORSE_DIARY.md and M6_5_REVIEW.md; keep both milestones’ UAT items unchanged. Do not push these local changes before further owner authority; this supersedes routine F48 push permission for the current work. No merge, deployment or M7. Private Olivia fixture cleanup is backed up and author-scoped; do not reset or recreate it.
+
+## Permanent owner-UAT identities — F64
+
+Use the private canonical registry C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/uat-profiles.private.json for every future milestone. Load bin/support/UatProfiles.php in local CLI fixture/guide preparation and reuse its account(role), rather than registering milestone-specific users. Primary roles: Alex Morton (organisation owner), Olivia Banks (personal owner/customer), Jamie Cole (location-scoped staff), Robin Hayes (reader), Sophie Bennett (borrower). Guests Maya Ellis/Nina Ward use verified guest codes, not accounts/passwords. Customer/personal and manager/staff are role aliases, not duplicate identities. Maintain distinct actors where consent/negative permission tests need them.
+
+Owner explicitly authorises consolidating useful demonstration records and overwriting conflicting manual UAT edits within the designated dataset with fictional profile information. Twelve superseded demonstration logins are closed, not deleted; original business/horse IDs, history and existing scoped grants are retained. The separate non-demonstration account/records and isolated generated automated fixtures remain untouched. Never load this registry or its passwords into automated tests, source control, public pages or production. Do not reseed/reset it; future fixtures extend existing data.
+
+Combined private guide: runtime/dev/m6-uat.html under that AppData root; regenerate via php bin/prepare-m6-5-uat.php --desk. All primary profiles/passwords belong at its top. This owner request supersedes F63’s unchanged-UAT-items hold for regeneration only; the no-push, no-merge/deployment/M7 hold remains. See M6_5_REVIEW.md for consolidation/backup/verification evidence.
+
+Current M6 owner-UAT refinement (F65): rules now show effective dates/weekdays and readable preview/conflict tables with explicit Preview → Save readiness. Saved Indoor School rule 10 was verified unchanged; its public 17:00–21:00 slots apply Monday–Thursday, not the Saturday guide date. See M6_REVIEW.md §8 and regenerated private guide for exact tests/links. Keep all current work local: no commit/push, acceptance, merge, deployment or M7 authority is inferred.
+
+Current M6 guest UAT refinement (F66): new booking policies default to None; preserve existing deliberate choices. Primary demo organisation 8 explicitly uses None. Guest verification remains required; preference saves return to its calendar with guest identity/session retained and do not cancel bookings. See M6_REVIEW.md §9 for default-only migration 0017, preservation and targeted evidence. Keep the existing publication hold and pending acceptance of both milestones.
+
+## Current authority — M6 / M6.5 accepted; publication and main merge (F67)
+
+Owner reports successful UAT on 20 December 2026 and accepts M6/M6.5 including implemented corrections. Run final applicable regression and CI; commit/push the reviewed outstanding combined-branch work; merge into main only after passing checks and verify main CI. This specific instruction supersedes the earlier no-push/merge/acceptance holds for this package, not future milestones. Keep minor usability/cosmetic work in the feature-complete end-to-end review backlog; do not expand current scope. Do not deploy or begin M7 implementation until its specification is agreed and implementation authorised. Preserve M0-B and all outstanding security/privacy/browser/accessibility/launch requirements without inventing passes.
+
+Accepted M6/M6.5 branch f1cfd92 passed CI 50664863968 on both MariaDB versions (174 tests/1,297 assertions each). Main integration is authorised by F67; see both milestone reviews for actual subsequent main CI. Do not deploy or start M7 without an agreed specification and owner implementation authority.

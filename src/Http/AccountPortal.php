@@ -16,7 +16,7 @@ final readonly class AccountPortal
 
     public function handle(Request $request,string $surface,string $host,array &$session): Response
     {
-        $pages=['register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','invitation','horses','livery','records','care'];
+        $pages=['register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','invitation','horses','livery','records','care','bookings','diary'];
         $page=substr($request->path,strlen('/account/'));
         if(!in_array($page,$pages,true)){return new Response('Page unavailable',404);}
         if(!in_array($request->method,['GET','HEAD','POST'],true)){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD, POST']);}
@@ -44,6 +44,8 @@ final readonly class AccountPortal
         if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')]);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){
+            if($request->method==='GET'&&$page==='bookings'){$return=[];foreach(['organisation','facility','location','id','contact'] as $key){$n=filter_var($request->query[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($n!==false){$return[$key]=$n;}}if(in_array($request->query['view']??'', ['list','detail','availability'],true)){$return['view']=$request->query['view'];}if(is_string($request->query['date']??null)&&preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/D',$request->query['date'])){$return['date']=$request->query['date'];}if(is_array($request->query['slots']??null)&&count($request->query['slots'])<=48){$return['slots']=array_values(array_filter($request->query['slots'],static fn($v)=>is_string($v)&&preg_match('/\A[0-9]+:[0-9]+\z/D',$v)));}$session['after_login']=['page'=>'bookings','query'=>$return];}
+            if($request->method==='GET'&&$page==='diary'&&$surface==='my'){$return=[];foreach(['id','horse'] as $key){$n=filter_var($request->query[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($n!==false){$return[$key]=$n;}}if(in_array($request->query['view']??'', ['list','detail','new','edit'],true)){$return['view']=$request->query['view'];}$session['after_login']=['page'=>'diary','query'=>$return];}
             if($request->method==='GET'&&$page==='care'){
                 $return=[];foreach(['id','organisation','location','horse','participant'] as $key){$n=filter_var($request->query[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($n!==false){$return[$key]=$n;}}
                 foreach(['kind'=>['record','case','document','due','appointment','shift'],'section'=>['overview','history','documents','cases','due','appointments','calendar','rota','notifications'],'view'=>['list','detail','new','edit','complete']] as $key=>$allowed){if(in_array($request->query[$key]??null,$allowed,true)){$return[$key]=$request->query[$key];}}$session['after_login']=['page'=>'care','query'=>$return];
@@ -56,6 +58,8 @@ final readonly class AccountPortal
             return new Response('',303,['Location'=>'/index.php/account/login']);
         }
         if($page==='logout'&&$request->method!=='POST'){return new Response('',303,['Location'=>'/index.php/account/settings']);}
+        if($page==='bookings'){return (new BookingPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}
+        if($page==='diary'){return (new DiaryPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
         if($page==='care'){return (new CarePortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
         if($page==='records'){return (new RecordPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
         if($request->method==='GET'&&$surface==='app'&&$page==='livery'&&$screen==='customer-edit'&&$entity!==null){
@@ -141,7 +145,7 @@ final readonly class AccountPortal
                         $token=$identity->authenticate($value('email'),$value('password'),$surface,$request->peer);
                         if($token===null){throw new FormError('email','Sign-in unsuccessful. Check your details or try again later.');}
                         $session['identity_reference']=$token;unset($session['login_email']);Session::rotate($session);$destination=$surface==='app'?'organisations':'home';$message=null;
-                        $return=$session['after_login']??null;unset($session['after_login']);if(is_array($return)&&in_array($return['page']??null,['horses','livery','records','care'],true)&&is_array($return['query']??null)){$session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$return['page'].'?'.http_build_query($return['query'],'','&',PHP_QUERY_RFC3986)]);}if($surface==='app'){$accessible=$organisations->organisations($token,$surface);if(count($accessible)===1){$session['organisation_id']=(int)$accessible[0]['id'];$destination='livery';$nextOrg=$session['organisation_id'];$nextScreen='overview';}}break;
+                        $return=$session['after_login']??null;unset($session['after_login']);if(is_array($return)&&in_array($return['page']??null,['horses','livery','records','care','bookings','diary'],true)&&is_array($return['query']??null)){$session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$return['page'].'?'.http_build_query($return['query'],'','&',PHP_QUERY_RFC3986)]);}if($surface==='app'){$accessible=$organisations->organisations($token,$surface);if(count($accessible)===1){$session['organisation_id']=(int)$accessible[0]['id'];$destination='livery';$nextOrg=$session['organisation_id'];$nextScreen='overview';}}break;
                     case 'logout':
                         $identity->logout($reference,$surface,($input['everywhere']??'')==='1');$session=[];Session::rotate($session);$destination='login';$message='Signed out as requested.';break;
                     case 'recovery':$identity->requestRecovery($value('email'),$request->peer);$destination='reset';$message='If eligible, a recovery code is in the private synthetic mailbox.';break;

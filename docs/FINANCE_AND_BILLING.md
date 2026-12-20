@@ -73,3 +73,7 @@ Optional receipts remain proposed: FB-04 is conditional on approval of receipt-o
 ## Current milestone sequencing — F57
 
 Financial foundations/manual transactions, provider payments, subscriptions, platform subscription income and reports/exports are consolidated into M8 under DEVELOPMENT_ROADMAP.md, preserving existing decisions and gates. M5 care costs are informational integer-pence values and create no expense, charge, invoice, payment or payer liability. Earlier milestone numbers remain historical. Live financial transactions and detailed unapproved finance policy remain separately gated.
+
+## M6 booking boundary — F60
+
+M6 stores exact GBP per-slot and total quote snapshots with access, rule/policy versions and cancellation conditions. It records reservations and explicit cancellations, not payments, invoices, VAT calculations, debts or refunds. Show Payment not processed by HorseLane; confirmation is distinct from payment. No repricing of existing reservations. M8 remains responsible for the retained financial foundations, provider flows, payment links/refunds, subscriptions and reports; its policies and all live-money/privacy/hosting gates remain unchanged.

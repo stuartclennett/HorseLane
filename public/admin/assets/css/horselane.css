@@ -73,3 +73,9 @@ body:has(.hl-account-shell) { min-height: 100dvh; display: flex; flex-direction:
 .hl-calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .5rem; }
 .hl-calendar-day { min-width: 0; min-height: 9rem; border: 1px solid var(--hl-border); border-radius: .4rem; padding: .65rem; background: #fff; }
 .hl-calendar-event { overflow-wrap: anywhere; border-left: .2rem solid var(--hl-primary); padding-left: .4rem; font-size: .85rem; }
+
+/* Shared public multi-resource schedule: columns at desktop, stacked resources on phones. */
+.hl-hire-public{display:block}.hl-resource-calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}.hl-resource-calendar form{padding:0!important;border:0;box-shadow:none}.hl-hire-slot{padding:.5rem;border-bottom:1px solid var(--bs-border-color)}
+
+/* Personal diary: natural wrapping, shared Country Estate surfaces. */
+.hl-diary-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.hl-diary-entry{border-left:3px solid var(--hl-sage,#78856e)}.hl-diary-chart{display:block;width:100%;max-width:100%;height:auto;color:var(--hl-forest,#274536)}

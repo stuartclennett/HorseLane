@@ -19,8 +19,9 @@ Proposed dependency-led build sequence for Codex. Product scope is agreed at hig
 | M3 Personal and livery foundations | Standard my. portal, horse identity/local records, residency, package/capacity, customer history | Formally owner-accepted for local development 17 Dec 2026 after focused UAT; M3_REVIEW.md records evidence/carried gates; no live billing |
 | M4 Core Record Management | Approved complete core profiles, Directory, customers, private photographs, providers and existing-horse admissions | Owner-accepted after final UAT (F57), merged to main 4a2549d; both MariaDB CI jobs passed (50078514243) |
 | M5 Horse Care and Extended Operations | Care histories/documents, appointments, shared calendar/reminders and simple staff rota | Formally owner-accepted 17 Dec 2026 (F59); merge/main CI authorised; M5_REVIEW.md §8 records acceptance and outstanding launch/testing gates |
-| M6 Facilities and public hire | Location facility calendar, reservations, approval/bans, guest booking and public profile | Specification approval mandatory before implementation (F59); D02/D11/D12/D19 guest/hold/pricing/publishing; booking race tests; communications and privacy subset available |
-| M7 Club and events | Memberships, external venue records, teams, communications, events/classes, guest entry/results | D13/D14, D03 participant authority, approved scoring/privacy; organiser/operator split and RC/EV cases |
+| M6 Facilities and public hire | Location facility calendar, reservations, approval/bans, guest booking and public profile | Owner-accepted for local development 20 Dec 2026, including implemented UAT corrections (F67); regression/CI gates authorised main merge; M6_REVIEW.md records actual evidence and remaining launch gates |
+| M6.5 Personal horse diary | Author-private journal, intentional condition/behaviour scores, adjustable single-horse graphs and direct PDF | Owner-accepted for local development 20 Dec 2026 with M6 and implemented UAT corrections (F67); M6_5_REVIEW.md records actual evidence; regression/CI gates authorised main merge |
+| M7 Club and events | Memberships, external venue records, teams, communications, events/classes, guest entry/results | Specification must be agreed before implementation; no M7 implementation authority yet. Retain D13/D14, D03 participant authority, approved scoring/privacy and organiser/operator split/RC/EV cases |
 | M8 Finance, payments and subscriptions | Financial foundations/manual transactions, recurring charges, invoices, external payments, entitlements, platform subscription income, reports/exports | D04/D08/D09/D10 and invoice/period/correction/tax/terms approval; provider sandbox, idempotency/refund tests; no real funds without launch approval |
 | M9 Operational launch | Admin tools, Takeout/closure, backups/restore, monitoring, support, incident procedures | All relevant launch gates met; explicit owner sign-off; privacy/cessation and admin security tested |
 
@@ -179,3 +180,17 @@ M5 implementation checkpoint: complete local package on codex/m5-horse-care, bot
 ## Current acceptance checkpoint — F59
 
 M5 is owner-accepted for local development; its merge to main and CI verification are specifically authorised. Historical M5 UAT holds above are superseded only for this acceptance/publication. M6 implementation must not begin until its specification is approved. Preserve every outstanding launch requirement and deferred/future backlog item; acceptance does not waive M0-B, privacy/logging, browser/accessibility/security or production operational gates. No deployment is authorised.
+
+## Current M6 checkpoint — F60
+
+M6 facilities/public hire is approved as one complete local package on codex/m6-facilities-public-hire, from accepted/passing M5 main ff8f8f4. Follow M6_FACILITIES_AND_PUBLIC_HIRE.md and M6_REVIEW.md for delivered scope/evidence. This supersedes the prior M6 planning hold, not outstanding launch/backlog requirements. No M6 merge, deployment or M7 implementation before explicit owner acceptance/authority.
+
+## M6.5 owner override — F62
+
+Insert M6.5 Personal Horse Diary between M6 and M7. Complete M6.5_HORSE_DIARY.md locally on codex/m6-facilities-public-hire without waiting for M6 acceptance/merge. Preserve completed M6 and its evidence. Both milestones remain pending acceptance; do not merge, deploy or start M7. Marketing is independently maintained and excluded from application publishing/synchronisation.
+
+## Accepted M6 / M6.5 and next gate — F67 (20 December 2026)
+
+Owner reports successful UAT and accepts both milestones subject to the already implemented corrections. Complete normal regression and branch CI, publish the reviewed combined branch, merge to main and verify main CI. This supersedes their prior acceptance/publication/merge holds only. Do not deploy or begin M7 implementation until its specification is agreed and implementation is authorised. M0-B remains mandatory before hosting.
+
+Defer minor usability/cosmetic polish to a comprehensive end-to-end review once HorseLane is feature complete; preserve that review/backlog before operational launch rather than expanding the current milestone. All required security, accessibility, browser, logging privacy and launch work remains applicable. Unexecuted checks remain outstanding, not passed. Earlier milestone checkpoints retain their historical context.

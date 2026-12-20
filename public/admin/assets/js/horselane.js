@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const showFieldError=(control,message)=>{
         if(!control.id)control.id='field-'+Math.random().toString(36).slice(2);
         const id=control.id+'-error';let feedback=document.getElementById(id);
-        if(!feedback){feedback=document.createElement('div');feedback.id=id;feedback.className='invalid-feedback d-block';control.insertAdjacentElement('afterend',feedback);}
+        if(!feedback){feedback=document.createElement('div');feedback.id=id;feedback.className='invalid-feedback d-block';(control.matches('input[type=checkbox],input[type=radio]')?control.closest('.form-check')||control:control).insertAdjacentElement('afterend',feedback);}
         feedback.textContent=message;control.classList.add('is-invalid');control.setAttribute('aria-invalid','true');
         control.setAttribute('aria-describedby',[...new Set((control.getAttribute('aria-describedby')||'').split(' ').filter(Boolean).concat(id))].join(' '));
         for(let parent=control.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const linkError=(control,message,summary)=>{if(!summary)return;const link=document.createElement('a');link.className='d-block';link.href='#'+control.id;link.textContent=(document.querySelector('label[for="'+CSS.escape(control.id)+'"]')?.textContent.trim()||control.name)+': '+message;link.addEventListener('click',()=>control.focus());summary.appendChild(link);};
     document.querySelectorAll('form[data-field-errors]').forEach(form=>{
         const errors=JSON.parse(form.dataset.fieldErrors||'{}');for(const [name,message] of Object.entries(errors)){
-            const control=Array.from(form.elements).find(c=>c.name===name&&c.type!=='hidden');if(control){showFieldError(control,message);linkError(control,message,document.querySelector('[data-error-summary]'));}
+            const control=Array.from(form.elements).find(c=>(c.name===name||c.name===name+'[]')&&c.type!=='hidden');if(control){showFieldError(control,message);linkError(control,message,document.querySelector('[data-error-summary]'));}
         }
     });
     document.querySelectorAll('form[method="post"]').forEach(form=>form.addEventListener('submit',event=>{
@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
     // Allow the shared submit handler to present every native field failure accessibly.
     document.querySelectorAll('form[method="post"]').forEach(form=>form.noValidate=true);
+    const hireAllDay=document.querySelector('#booking-all_day');if(hireAllDay){const update=()=>{for(const key of ['start-time','end-time']){const control=document.querySelector('#booking-'+key);if(control){control.disabled=hireAllDay.checked;control.closest('.mb-3').hidden=hireAllDay.checked;}}};hireAllDay.addEventListener('change',update);update();}
     const careVenue=document.querySelector('#care-venue-ref');if(careVenue){const updateVenue=()=>{for(const key of ['name','address']){const control=document.querySelector('#care-venue-'+key);if(control){control.closest('.mb-3').hidden=careVenue.value!=='text';control.disabled=careVenue.value!=='text';}}};careVenue.addEventListener('change',updateVenue);updateVenue();}
     const careDate=document.querySelector('#care-date'),careEndDate=document.querySelector('#care-end-date');if(careDate&&careEndDate){let previous=careDate.value;careDate.addEventListener('change',()=>{if(!careEndDate.value||careEndDate.value===previous)careEndDate.value=careDate.value;previous=careDate.value;});}
     const careProvider=document.querySelector('#care-provider-id'),careCategory=document.querySelector('#care-category'),documentType=document.querySelector('#care-document-type');
@@ -67,3 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Explicit diary ratings: an untouched slider never posts an observation.
+document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=slider.dataset.ratingSlider;const chosen=slider.form.querySelector('[data-rating-chosen="'+key+'"]');const output=slider.form.querySelector('[data-rating-output="'+key+'"]');const choose=()=>{chosen.value='1';output.textContent=slider.value+'/10';};slider.addEventListener('input',choose);slider.addEventListener('change',choose);slider.addEventListener('pointerup',choose);});
+
+// A changed rule needs a fresh preview before either save action is enabled.
+document.querySelectorAll('[data-rule-form]').forEach(form=>{const stale=event=>{if(!event.target.matches('input:not([type=hidden]),select,textarea'))return;form.querySelectorAll('[data-rule-save]').forEach(button=>button.disabled=true);form.querySelector('[data-rule-preview-note]').textContent='Rule details changed. Update the preview before saving.';};form.addEventListener('input',stale);form.addEventListener('change',stale);});

@@ -197,3 +197,37 @@ Engineering implementation: reuse FormError metadata/shared feedback and existin
 ## F59 — Confirmed M5 acceptance and publication authority
 
 On 17 December 2026 the owner formally accepts M5 for local development and explicitly authorises recording acceptance, merging the accepted M5 branch into main and verifying main CI. This supersedes F57/F58 M5 acceptance/merge holds, not their security or product requirements. Accepted source/evidence tip 05052501248dae07b7836c19aa34f287b4a400fc passed CI 50135773871. Preserve all outstanding launch requirements and future backlog items. No unexecuted check is promoted to passed. M6 implementation remains prohibited until its specification is approved; this instruction authorises neither M6 implementation nor hosting/live data/mail/payments/system changes. M0-B and all privacy/accessibility/browser/security/operational gates persist. See M5_REVIEW.md §8 and the roadmap.
+
+## F60 — Confirmed complete local M6 authorisation
+
+On 18 December 2026 the owner approves M6_FACILITIES_AND_PUBLIC_HIRE.md completely, from accepted/passing M5 main, on a dedicated M6 branch under F48. First booking itself is the optional first-time approval request; organisation-wide None/First Time Customers/All Bookings, 24-hour configurable pending holds, consecutive slots, exact snapshots, public privacy and verified guests are binding. Reuse existing identity/Directory/facility/calendar/notification infrastructure. Preserve every launch gate and future backlog. No M6 merge or M7 before M6 acceptance, and no live mail/payments/data, deployment, system changes or desktop control. M6_REVIEW.md records reviewed additive schema and delegated bounded engineering defaults, not new product-policy approval.
+
+## F61 — Independently maintained marketing website
+
+Owner maintains/deploys marketing independently to Plesk. Cease its development; never change/delete/replace existing marketing files. Exclude marketing from future deployment packages/scripts/synchronisation and shared-asset publication. Public application booking/event/entry functionality remains approved application scope. Discuss marketing integration before implementation. No deployment authority is granted.
+
+## F62 — Complete local M6.5 on pending M6 branch
+
+Owner approves M6_5_HORSE_DIARY.md and explicitly overrides its original requirement to await M6 acceptance/merge and create another branch. Work on codex/m6-facilities-public-hire, preserve M6 evidence and add M6.5 before M7. Both milestones await owner acceptance; no merge/deployment/M7. Author-private entries and scores never follow horse-sharing grants to another author or organisation. Commercial My Horse limits remain deferred. Owner separately approves Composer dompdf/dompdf for local direct PDF generation; external fetching and executable features disabled. No new service/system dependency.
+
+## F63 — M6.5 owner UAT refinements; publication hold
+
+Owner requests concise distinct Olivia seed records, read-only activity/score text, slider-only ratings and no timezone form field. Retain intentional new-rating choice, server validation, author isolation and historical timestamps (Europe/London for new entries; existing stored zone for edits). Tidy duplicate/repetitive synthetic entries without imposing one-entry-per-day as a product constraint. Keep M6/M6.5 UAT items unchanged. Both milestones remain unconfirmed; do not push these changes, merge, deploy or start M7. This explicit hold supersedes routine F48 branch-push authority for these pending refinements.
+
+## F64 — Canonical demonstration identities across milestones
+
+Owner requests one reusable primary account per test role with useful demonstration records from earlier milestones consolidated into it; future milestones reuse the same profiles. Explicit clarification permits overwriting conflicting owner-edited/synthetic contact information within this dataset with consistent fiction, while preserving non-demonstration data, security and isolated automated fixtures. Use the private canonical registry, with distinct owner, personal/customer, scoped staff, reader and borrower identities plus code-only guests. Earlier per-milestone logins are retired; no email/name inference, new global grants or application identity-merge feature is introduced. Regenerate M6/M6.5 UAT with all credentials at the top of the private guide. This supersedes the prior unchanged-guide request, not pending milestone acceptance or the no-push/main/deployment/M7 restrictions.
+
+## F65 — First M6 availability UAT feedback
+
+Owner requests effective rule dates/ongoing labels, readable slot/conflict tables, obvious primary Preview → Save progression and investigation of the saved Indoor School 17:00–21:00 rule without altering/duplicating it. The matching stored rule is Cheap evenings, ID 10, active/public from 18 December 2026, ongoing, Monday–Thursday; venue/facility publication and visitor access are enabled. Public Monday 21 December includes eight evening slots through 21:00; Saturday 26 December correctly excludes the rule. Calendar generation already uses all applicable rules; add explicit derived range labels and regression coverage rather than changing selected weekdays/publication. Engineering implementation uses the server-session fingerprint of a valid preview and revalidates on save; this is UI freshness/duplicate-submit protection, not a new authorisation grant. M6/M6.5 remain unaccepted/unmerged; no push, deployment or M7.
+
+## F66 — Default None and guest confirmation refinements (20 December 2026)
+
+Owner changes the default organisation approval mode to None, retaining First Time Customers and All Bookings. Preserve deliberate existing settings; configure primary demonstration organisation 8 to None for ordinary UAT. Guest email verification remains independent and required. Preference saves return to the relevant public calendar with success feedback, preserving guest/venue/eligibility and booking state. Remove only the preference form’s redundant Cancel; add navigation-only Return to Bookings immediately left of explicit Cancel booking and display the verified guest name beside End Guest Access. Migration 0017 is default-only, not a data backfill. Existing pending/confirmed reservations are not silently approved/cancelled by changing policy. Both milestones remain pending; no push/merge/deployment/M7 authority.
+
+## F67 — Formal M6 / M6.5 acceptance and main publication
+
+On 20 December 2026 the owner reports successful UAT and formally accepts M6 and M6.5 for local development, including the implemented corrections. Explicitly authorises final regression/CI, committing/pushing the outstanding combined-branch work, merging to main and verifying main CI. This supersedes F63–F66 publication/acceptance/merge holds for this accepted package only; no standing main publication authority for later milestones is inferred. No deployment or M7 implementation until its specification is agreed and implementation authorised.
+
+Minor usability/cosmetic refinements may be deferred to a comprehensive feature-complete end-to-end review; do not expand accepted milestone scope. Preserve all existing backlog, unexecuted accessibility/browser/security requirements, logging privacy gate and M0-B. Owner UAT acceptance is owner-reported evidence, not proof that every outstanding technical/manual check was executed.

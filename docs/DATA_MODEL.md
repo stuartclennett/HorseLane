@@ -257,3 +257,19 @@ M5_HORSE_CARE.md governs the approved common care model. 0011 adds explicit-Inno
 One appointment participant locks and resolves to at most one completed care record; unrelated due items are never resolved by category similarity. Due dates are entered explicitly, distinct from arranged appointment times. Scoped FKs, unique outcomes, optimistic revisions and canonical-alias traversal protect history and concurrency. Costs create no financial posting. Responsible arranger and payer are independent descriptive values; no customer account or yard liability is inferred. Original document revisions remain privately retrievable under current and historical visibility checks.
 
 Test rehearsal passed before dev execution. Pre-0011 snapshot: 44 tables, SHA256 b37460832ff464fee424c057f7bb213e306ede8954267a2f29631ec6e679ce59; 1,014 original rows unchanged. Pre-0012 snapshot: 56 tables, SHA256 d86239069efcf9f2d19301b6bec6ab6b2a25cf719d87bd243445a7ecaedea770; 1,015 original rows unchanged. Detailed final evidence belongs in M5_REVIEW.md. Recover additively by retaining data/reverting code or reviewed forward repair; no destructive automatic down/restore or system privileges change.
+
+## Reviewed M6 schema — 0013–0015 (F60)
+
+0013 adds hire_policies (First Time Customers, 24 hours, unpublished for existing/new organisations), per-facility hire/publication settings, compact recurring rules, verified organisation-scoped guest/contact channels, expiring hashed challenges/sessions, Directory contact approval/ban/internal-access extensions, bookings with immutable quoted slot/terms/contact snapshots, multi-facility blocks and private audit history. It extends the existing notification queue source constraint and guest/essential/deduplication fields. 0014 adds bounded person access receipts for bookings authorised through an explicit current contact link; after withdrawal these are read-only and do not expose later records or confer management/internal-hire rights. 0015 adds scoped guest optional-email preferences without creating accounts.
+
+All new tables explicitly use InnoDB. Facility/location/contact references are validated against the tenant on every command; composite tenant FKs reinforce the resource boundary. No person/account/horse merge or email/name matching grants record access. Guests use Directory contacts, never duplicate accounts. Verified booking-account/guest channels enforce bans across entry routes; an unverified/shared tenant-contact email alone is not identity proof or a ban match. Current customer details use the existing authorised projection; historical booking snapshots remain labelled historical. Current maximum riders comes from the existing facility profile and remains informational.
+
+No destructive down/reset: retain added rows/history when reverting application code; review any forward repair or restore separately. Protected pre-migration snapshots and original-row comparisons are recorded in M6_REVIEW.md. Existing facility/person/horse/calendar/media and financial histories are not rewritten or repriced.
+
+## M6.5 personal diary — F62
+
+Additive migration 0016_personal_horse_diary introduces horse_diary_entries (author account, original personal horse/canonical identity FK, historical name, authored UTC and local timestamp/timezone, text, two integer scores, exact activity, operation uniqueness, revision and soft-removal) and metadata-only horse_diary_audit. No tenancy/horse record is copied or transferred; every query scopes author through a valid my session. Existing tables/rows unchanged.
+
+## Booking approval default amendment — F66
+
+Migration 0017 changes only hire_policies.approval’s default to none. Existing stored choices are untouched; lazy policy creation explicitly selects none. The primary owner-UAT venue is separately configured to None through the normal audited policy service. No booking, guest verification or preference schema changes.

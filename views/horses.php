@@ -14,6 +14,7 @@ case 'edit':
     if(!$isOwn&&!($horse['editable']??false)){ ?><p>You have read-only access.</p><?php break; }
     $form('Horse details','horses',$profileFields($horse),['action'=>'horse-edit','horse_id'=>$entity,'version'=>$horse['version']],'Save horse','horse-edit-'.$entity);break;
 case 'detail':
+    if($isOwn||($horse['care_record']??false)){ ?><p><a class="btn btn-outline-primary" href="/index.php/account/diary?horse=<?= $entity ?>">Horse diary</a> <a class="btn btn-primary" href="/index.php/account/diary?view=new&amp;horse=<?= $entity ?>">Add diary entry</a></p><?php }
     if($isOwn||($horse['care_read']??false)){echo $this->render('components/horse-care-actions',['surface'=>'my','horse'=>$entity,'canRecord'=>$isOwn||($horse['care_record']??false)]);}
     echo $this->render('components/vet-summary',['providers'=>$providers??[]]);
     if($isOwn){ ?><div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-outline-primary" href="/index.php/account/records?kind=horse&amp;view=detail&amp;id=<?= $entity ?>">Horse details</a><a class="btn btn-outline-primary" href="/index.php/account/records?kind=admission&amp;view=new&amp;horse=<?= $entity ?>">Arrange arrival at a yard</a></div><?php }
