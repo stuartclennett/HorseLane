@@ -32,9 +32,10 @@ final readonly class DiaryService
     }
     public function save(string $ref,?int $id,array $input):int
     {
-        $values=self::fields($input);$op=$input['operation']??'';if(!is_string($op)||!preg_match('/\A[a-f0-9]{32}\z/D',$op)){throw new FormError('operation','Reload this form and try again.');}
-        return $this->identity->asActor($ref,'my',function($actor)use($id,$input,$values,$op){
+        $op=$input['operation']??'';if(!is_string($op)||!preg_match('/\A[a-f0-9]{32}\z/D',$op)){throw new FormError('operation','Reload this form and try again.');}
+        return $this->identity->asActor($ref,'my',function($actor)use($id,$input,$op){
             $author=(int)$actor['account_id'];$old=$id?$this->entry($author,$id,true):null;
+            $values=self::fields(array_replace($input,['timezone'=>$old['timezone']??'Europe/London']));
             if(!$id){$existing=$this->rows('SELECT id FROM horse_diary_entries WHERE author_id=? AND operation_key=? FOR UPDATE',[$author,$op]);if($existing){return (int)$existing[0]['id'];}
                 $horse=filter_var($input['horse']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$horse){throw new FormError('horse','Choose an authorised horse.');}
                 try{$h=$this->access()->horse($this->context($actor),$horse,true);}catch(\DomainException){throw new FormError('horse','Choose a horse you currently have authority to record for.');}

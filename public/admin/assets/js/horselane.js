@@ -70,4 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Explicit diary ratings: an untouched slider never posts an observation.
-document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=slider.dataset.ratingSlider;const select=document.querySelector('[data-rating-select="'+key+'"]');const output=document.querySelector('[data-rating-output="'+key+'"]');slider.addEventListener('input',()=>{select.value=slider.value;output.textContent=slider.value+'/10';});select.addEventListener('change',()=>{if(select.value){slider.value=select.value;output.textContent=select.value+'/10';}});});
+document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=slider.dataset.ratingSlider;const chosen=slider.form.querySelector('[data-rating-chosen="'+key+'"]');const output=slider.form.querySelector('[data-rating-output="'+key+'"]');const choose=()=>{chosen.value='1';output.textContent=slider.value+'/10';};slider.addEventListener('input',choose);slider.addEventListener('change',choose);slider.addEventListener('pointerup',choose);});
+
+// A changed rule needs a fresh preview before either save action is enabled.
+document.querySelectorAll('[data-rule-form]').forEach(form=>{const stale=event=>{if(!event.target.matches('input:not([type=hidden]),select,textarea'))return;form.querySelectorAll('[data-rule-save]').forEach(button=>button.disabled=true);form.querySelector('[data-rule-preview-note]').textContent='Rule details changed. Update the preview before saving.';};form.addEventListener('input',stale);form.addEventListener('change',stale);});

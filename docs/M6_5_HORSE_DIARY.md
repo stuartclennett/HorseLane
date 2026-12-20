@@ -3,7 +3,7 @@
 **Owner-requested milestone:** 18 December 2026  
 **Repository destination:** `docs/M6_5_HORSE_DIARY.md`  
 **Sequence:** M6 Facilities and Public Hire → M6.5 Personal Horse Diary → M7 Riding Clubs and Competitions.  
-**Authority:** Owner authorises complete local implementation on the existing `codex/m6-facilities-public-hire` branch before M6 acceptance (18 December 2026, F62). This explicitly supersedes the original M6 acceptance/merge prerequisite. Both milestones remain pending acceptance. This is a small, self-contained addition, not a redesign of horse care or the calendar.
+**Authority:** Owner authorises complete local implementation on the existing `codex/m6-facilities-public-hire` branch before M6 acceptance (18 December 2026, F62). This explicitly supersedes the original M6 acceptance/merge prerequisite. Both milestones are formally owner-accepted for local development on 20 December 2026, including implemented UAT corrections (F67). Passing regression/CI gates the specifically authorised publication/main merge. This is a small, self-contained addition, not a redesign of horse care or the calendar.
 
 ## 1. Purpose
 
@@ -34,11 +34,11 @@ Activity options, in this order:
 4. Event or Show
 5. Hacking
 
-Both sliders use the same scale: **1 = Awful; 10 = Perfect**. Display both end labels and the selected numerical value, e.g. 7/10. Each must be keyboard-controllable and accessible with visible labels and focus. Validate integer range on the server. Suggested UI default: start at 5/10 but show the initial value explicitly; require an intentional rating selection before submission so an untouched default does not silently become a historical observation. Editing preloads stored scores.
+Both sliders use the same scale: **1 = Awful; 10 = Perfect**. Display both end labels and the selected numerical value, e.g. 7/10. Each must be keyboard-controllable and accessible with visible labels and focus. Validate integer range on the server. Suggested UI default: start at 5/10 but show the initial value explicitly; require an intentional rating selection before submission so an untouched default does not silently become a historical observation. Editing preloads stored scores. Use only the two sliders with visible numerical outputs; do not add duplicate score dropdowns. Clicking or adjusting a new slider intentionally selects its rating; untouched new defaults still require a choice.
 
 Condition and behaviour scores are the owner's subjective diary observations, not formal body-condition assessments, veterinary measurements, diagnoses or an automatically calculated health score. Never equate these scores to the existing M5 structured weight/body-condition records.
 
-Allow more than one entry per horse/date, including historical backdated entries. Store authored date/time correctly and display UK date format and 24-hour time (Europe/London default); handle daylight-saving transitions. New entries default to now but never replace the user's selected entry timestamp on save. Apply existing validation, stale-update and duplicate-submission protections. Allow the author to edit their own entries and correct/remove an unwanted entry using a deliberate, accessible action, consistent with application retention rules.
+Allow more than one entry per horse/date, including historical backdated entries. Store authored date/time correctly and display UK date format and 24-hour time (Europe/London default); handle daylight-saving transitions. Do not present a timezone field in diary forms: use Europe/London internally for new entries and preserve the stored zone of existing entries when editing. New entries default to now but never replace the user's selected entry timestamp on save. Apply existing validation, stale-update and duplicate-submission protections. Allow the author to edit their own entries and correct/remove an unwanted entry using a deliberate, accessible action, consistent with application retention rules.
 
 ## 3. Personal diary presentation
 
@@ -46,6 +46,7 @@ Provide **Diary** in the personal portal and contextual diary access from each h
 
 - An attractive, readable, chronologically ordered journal or timeline, not a dense data table.
 - Group entries by date, displaying weekday/date and entry time. Preserve text and line breaks rather than truncating the entry in the reading view.
+- The read-only entry view explicitly labels Activity, Condition and Behaviour as simple text (scores out of 10), without editable controls.
 - Show horse's stable name (especially in an all-horse diary), activity, and both scores with clear text such as Condition 8/10 and Behaviour 9/10. Colour is optional and must not be the only meaning cue.
 - When several entries share a date, order deterministically by authored time and stable ID. Proposed reading default: newest first for easy daily use, with an oldest-first option for reading chronologically.
 - Global diary collection defaults to all the owner's permitted diary entries, all horses, all dates and all activities. Allow horse, activity and date-range filters and a visible clear/reset action; contexts explicitly opened from an individual horse may show that horse's diary with an obvious way to return to all horses.
@@ -94,9 +95,10 @@ Keep the author's historical diary when a horse changes yard or leaves their car
 
 ## 7. Delivery and practical acceptance
 
+- Reuse the canonical owner-UAT accounts from the protected `uat-profiles.private.json` registry (F64) across future milestones; do not create another per-milestone user set. This also applies to diary fixtures.
 - Reuse F48 routine authority; use the existing `codex/m6-facilities-public-hire` branch under the subsequent owner override (F62). Add reviewed, non-destructive InnoDB migrations and update roadmap/decisions/UI/owner portal docs. Preserve previous milestone numbering and reports.
 - Reuse existing portal auth, role/ownership scope, CSRF/Origin, prepared statements, validation and audit protections. Escape free text in HTML and PDF; do not accept executable markup. Protect all list/entry/chart/export endpoints.
-- Use realistic fictional entries for two horses with several scores/dates and multiple entries on one day. No real diary content, hosted deployment, live email, physical desktop control or system changes. Run focused tests and one consolidated CI/regression pass on both MariaDB targets.
+- Use realistic, concise and distinct fictional entries for two horses with several scores/dates. Avoid duplicated or repetitive seed prose. Multiple same-day entries remain supported and covered by technical tests; owner UAT fixture tidy-up may retain one visible entry per horse/date. No real diary content, hosted deployment, live email, physical desktop control or system changes. Run focused tests and one consolidated CI/regression pass on both MariaDB targets.
 - Verify date/time defaults and editing, historical entries, exact allowed activities, range validation, chronological display, filtering, score graphs (including multiple same-day observations), complete multi-page PDF contents and permissions/negative cases.
 - Produce `docs/M6_5_REVIEW.md` and a brief private UAT guide. Keep owner UAT to three practical checks: (1) add/edit a diary entry on each horse, (2) browse diary and change graph period, (3) download and inspect the PDF. Report actual verification and outstanding manual/accessibility/launch gates succinctly.
 - Stop on the milestone branch awaiting owner acceptance. Do not merge M6.5, deploy or begin M7 without separate approval.
@@ -104,3 +106,7 @@ Keep the author's historical diary when a horse changes yard or leaves their car
 ## 8. Explicitly out of scope
 
 Social/gallery features, photos attached to diary entries, public sharing, training plans, reminders for diary writing, AI analysis or clinical interpretation, expense/invoice generation, offline editing, new role/permission frameworks. Existing future requirements (medication, feeding, emergency sharing, PWA/read-only offline, insurance and commercial plans) remain in the backlog.
+
+## 9. Owner UAT refinements — 18 December 2026
+
+Owner requests concise distinct Olivia fixtures, explicit read-only activity/scores, no visible timezone field and slider-only score entry. These supersede the original numeric-select UI engineering choice, not intentional ratings, server-side validation, author privacy, historical continuity or multiple-entry support. Keep existing M6/M6.5 UAT items unchanged. Both milestones remain unaccepted; do not push these refinements, merge, deploy or begin M7.

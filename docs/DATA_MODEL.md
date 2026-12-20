@@ -269,3 +269,7 @@ No destructive down/reset: retain added rows/history when reverting application 
 ## M6.5 personal diary — F62
 
 Additive migration 0016_personal_horse_diary introduces horse_diary_entries (author account, original personal horse/canonical identity FK, historical name, authored UTC and local timestamp/timezone, text, two integer scores, exact activity, operation uniqueness, revision and soft-removal) and metadata-only horse_diary_audit. No tenancy/horse record is copied or transferred; every query scopes author through a valid my session. Existing tables/rows unchanged.
+
+## Booking approval default amendment — F66
+
+Migration 0017 changes only hire_policies.approval’s default to none. Existing stored choices are untouched; lazy policy creation explicitly selects none. The primary owner-UAT venue is separately configured to None through the normal audited policy service. No booking, guest verification or preference schema changes.

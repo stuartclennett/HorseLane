@@ -2,7 +2,7 @@
 
 **Owner-agreed requirements:** 18 December 2026  
 **Repository destination:** `docs/M6_FACILITIES_AND_PUBLIC_HIRE.md`  
-**Status:** owner-approved for complete local implementation on 18 December 2026 (F60/F48), from accepted M5 main ff8f8f4 with passing CI 50139457040. M6 owner acceptance/merge remain gated.
+**Status:** owner-approved for complete local implementation on 18 December 2026 (F60/F48), from accepted M5 main ff8f8f4 with passing CI 50139457040. Formally owner-accepted for local development on 20 December 2026, including implemented UAT corrections (F67); publication/main merge are specifically authorised after passing regression/CI. No deployment or M7.
 
 ## 1. Purpose and delivery boundary
 
@@ -26,7 +26,7 @@ Only authorised organisation-level administrators change booking policy.
 | First Time Customers | The first booking by an unapproved customer requires an administrator decision; later bookings from that verified, approved customer confirm automatically |
 | All Bookings | Every otherwise eligible customer booking requires approval |
 
-New organisations default to **First Time Customers**. Backfill an appropriate non-destructive default for existing organisations and describe it in the migration. The setting applies across the entire organisation, not per location/facility. Changing the setting affects new bookings; do not silently approve/cancel existing pending or confirmed bookings.
+New organisations default to **None** (owner UAT amendment, 20 December 2026). Change the database default and missing-policy creation only; never overwrite existing deliberately configured None, First Time Customers or All Bookings values. The primary demonstration organisation uses None for ordinary UAT. Guest email verification remains mandatory independently of approval mode. The setting applies across the entire organisation, not per location/facility. Changing the setting affects new bookings; do not silently approve/cancel existing pending or confirmed bookings.
 
 ### 2.1 Lightweight approval (no standalone pre-approval)
 
@@ -69,9 +69,11 @@ Examples:
 - Saturday/Sunday, 08:00–17:00, internal only, alternative (possibly zero) internal rate.
 - Separate non-overlapping evening/seasonal rules, including different access/rates.
 
+The rules collection displays each effective start/end date, explicitly labels a missing end as Ongoing (no end date), and shows applicable weekdays. Creation/editing makes Preview slots and conflicts the initial primary action, with a visible explanation of the final Save availability rule step. Present proposed slots and conflicts in readable tables with dates, 24-hour times, statuses, prices/access and conflict details. Show blocking overlaps across the full effective period even when outside the sampled week. Existing reservations/blocks remain visible without repricing or removing agreements. Changed details require a fresh preview; final save still revalidates authority, current conflicts and protected reservations.
+
 A rule from 08:00 to 17:00 with hourly slots exposes nine slots, starting at 08:00 and ending at 17:00. End is exclusive for overlap checks. Present a useful preview (sample dates, count, times, prices, access and conflicts) before saving. Reject invalid/ambiguous overlapping active rule definitions for the same facility and interval; adjacent, non-overlapping rules are valid. Reject opening periods not compatible with the chosen slot duration or explain non-bookable remainder; straightforward deterministic validation preferred. Do not introduce rule-priority inheritance or AI/natural-language scheduling now.
 
-Use facility/location time zone (UK default Europe/London); date ranges/day-of-week are local calendar concepts. Store and compare actual booking instants consistently, handle DST, and do not offer ambiguous/nonexistent slots without deterministic handling. Generate availability for a bounded requested calendar window from rules and current reservations/blocks, rather than creating unbounded future database rows. Use efficient indexes, bounded queries and pagination. A configurable forward booking horizon and minimum notice are sensible engineering defaults if needed; document them and do not impose an undisclosed restriction on users.
+Use facility/location time zone (UK default Europe/London); date ranges/day-of-week are local calendar concepts. Store and compare actual booking instants consistently, handle DST, and do not offer ambiguous/nonexistent slots without deterministic handling. The displayed calendar hours must accommodate all applicable rules for the selected date, including early/evening extensions, rather than fixed opening/closing limits. Publication, access, effective dates and weekdays still determine whether a rule contributes slots; a Monday–Thursday rule must not appear on a Saturday. Generate availability for a bounded requested calendar window from rules and current reservations/blocks, rather than creating unbounded future database rows. Use efficient indexes, bounded queries and pagination. A configurable forward booking horizon and minimum notice are sensible engineering defaults if needed; document them and do not impose an undisclosed restriction on users.
 
 ### 3.2 Access distinction
 
@@ -187,7 +189,7 @@ Messages include appropriate booking reference, facility, location, date/time, p
 
 Retain Country Estate/Lora/Bootstrap, original platform identity, appropriate organisation logo size, shared breadcrumbs/sidebar/offcanvas, distinct collection/detail/edit pages, default max content width around 1440px with justified wider facility calendars and tables, accessible validation highlighting with retained non-sensitive fields, plain equestrian terminology, no duplicate confirmations or redundant menus, automatic single-organisation selection and all-location default. Public flows should be simple and use only necessary steps. Use controls with adjacent labels, meaningful status feedback, keyboard/focus and accessible responsive calendars; do not rely exclusively on colour.
 
-Keep the approval workflow deliberately small. Demonstrate it in UAT using the default First Time Customers, then show None and All Bookings. If complexity is a material usability problem, report the exact issue and simpler proposed option rather than building speculative approval infrastructure.
+Keep the approval workflow deliberately small. Use None for ordinary UAT; deliberately select First Time Customers or All Bookings for optional approval checks, then restore None. If complexity is a material usability problem, report the exact issue and simpler proposed option rather than building speculative approval infrastructure.
 
 ## 10. Verification, migration and delivery
 
@@ -207,7 +209,7 @@ Keep the approval workflow deliberately small. Demonstrate it in UAT using the d
 | M6-01 | Administrator creates/edits a compact date-range/weekdays/time/slot-duration/rate/access rule, previews correct slots and exceptions; no per-slot manual creation or silent cancellation. |
 | M6-02 | Public calendar at a location shows multiple facilities and available/booked/unavailable slots plus explicitly public events, with no private customer/horse/booking leakage; mobile view usable. |
 | M6-03 | Registered and verified guest customers can browse, select/review consecutive slots, submit and manage booking without unnecessary re-entry or compulsory account; internal-only access is enforced. |
-| M6-04 | All three approval modes work with First Time Customers default; first booking itself is the request, approval persists organisation-wide, bans override, pending hold expiry frees capacity and stale approval fails. |
+| M6-04 | All three approval modes work with None default without overwriting existing configuration; first booking itself is the request, approval persists organisation-wide, bans override, pending hold expiry frees capacity and stale approval fails. |
 | M6-05 | Atomic consecutive bookings, multi-facility blocks, cancellation/expiry and concurrent conflicts are verified against real MariaDB; adjacent intervals valid; no duplicate booking or double reservation. |
 | M6-06 | Organisation booking table/calendar and approval actions work across permitted locations with filters, meaningful states and scoped access; personal confirmed bookings and guest management reflect the same source records. |
 | M6-07 | Booking lifecycle and 7/1-day reminder messages are correctly generated via M5 synthetic infrastructure, deduplicated and revoked on cancellation/expiry; secure guest management link requires actual authorisation. No live payment links, mail or transaction processing. |
@@ -225,3 +227,7 @@ M8: financial foundations, VAT/accounting, charges, invoices, refunds, payment l
 Other future work: recurring customer booking series, waitlists, advanced discounts/resource scheduling/AI-assisted availability creation, external calendar sync, WhatsApp, social/gallery, advanced care/feed/authorised carers, PWA/offline data, public livery marketplace features beyond existing approved descriptive availability. Maintain existing backlog and launch requirements.
 
 M9: operational launch, all outstanding M0-B/privacy/real data, real mail/payments, security/accessibility, admin, recovery, operational gates. No hosted deployment as part of M6.
+
+## Guest confirmation UAT refinements — 20 December 2026
+
+Saving Optional Email Reminders displays success feedback and returns to the relevant public venue calendar, preserving verified guest access, booking date/facility/location and eligibility. It never cancels or reprices a booking. The preference form has no Cancel link/button. Place Return to Bookings immediately left of Cancel Booking; it is a navigation link to the calendar, not a cancellation action. Display the verified current guest name beside End Guest Access; never obtain that identity label from unverified query/form data. Only the existing secure explicit cancellation POST changes a booking to cancelled.

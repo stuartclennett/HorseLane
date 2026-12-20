@@ -25,6 +25,11 @@ final class DiaryTest extends DatabaseTestCase
         $a=$this->actor();$b=$this->actor('Ella Banks');$h=$this->horse($a);$s=$this->diary();$id=$s->save($a['my'],null,$this->input($h));self::$pdo->prepare("INSERT INTO horse_shares(person_id,horse_id,recipient_account_id,kind,party_name,recipient_email_key,code_hash,state,can_edit,can_read_care,can_record_care,starts_on,responsibilities,created_at) VALUES (?,?,?,'loan','Ella Banks',?,?,'accepted',1,1,1,'2020-01-01','Synthetic loan',UTC_TIMESTAMP(6))")->execute([$a['person_id'],$h,$b['account_id'],$b['email'],hash('sha256',random_bytes(32))]);
         self::assertSame(0,$s->entries($b['my'])['total']);$this->denied(fn()=>$s->detail($b['my'],$id));$own=$s->save($b['my'],null,$this->input($h,['body'=>'Borrower private journal']));self::assertSame(1,$s->entries($b['my'])['total']);self::$pdo->prepare("UPDATE horse_shares SET state='ended' WHERE horse_id=?")->execute([$h]);self::assertSame('Borrower private journal',$s->detail($b['my'],$own)['body']);$this->denied(fn()=>$s->save($b['my'],null,$this->input($h)));self::assertSame(1,$s->entries($a['my'])['total']);
     }
+    public function testHiddenTimezoneDefaultsAndHistoricalZonePreservation():void
+    {
+        $a=$this->actor();$h=$this->horse($a);$s=$this->diary();$id=$s->save($a['my'],null,$this->input($h,['timezone'=>'America/New_York']));self::assertSame('Europe/London',$s->detail($a['my'],$id)['timezone']);
+        self::$pdo->prepare("UPDATE horse_diary_entries SET timezone='America/New_York',authored_at='2026-12-18 21:30:00' WHERE id=?")->execute([$id]);$s->save($a['my'],$id,$this->input($h,['revision'=>'1','time'=>'17:30','timezone'=>'Europe/London']));$r=$s->detail($a['my'],$id);self::assertSame('America/New_York',$r['timezone']);self::assertSame('2026-12-18 22:30:00',$r['authored_at']);self::assertSame('17:30:00',$r['local_time']);
+    }
     protected function tearDown():void
     {foreach($this->actors as $a){self::$pdo->prepare('DELETE FROM horse_diary_audit WHERE author_id=?')->execute([$a['account_id']]);self::$pdo->prepare('DELETE FROM horse_diary_entries WHERE author_id=?')->execute([$a['account_id']]);}foreach($this->actors as $a){self::$pdo->prepare('DELETE FROM horse_shares WHERE recipient_account_id=?')->execute([$a['account_id']]);}$this->cleanCare();}
 }
