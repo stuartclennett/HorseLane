@@ -74,3 +74,9 @@ document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=sli
 
 // A changed rule needs a fresh preview before either save action is enabled.
 document.querySelectorAll('[data-rule-form]').forEach(form=>{const stale=event=>{if(!event.target.matches('input:not([type=hidden]),select,textarea'))return;form.querySelectorAll('[data-rule-save]').forEach(button=>button.disabled=true);form.querySelector('[data-rule-preview-note]').textContent='Rule details changed. Update the preview before saving.';};form.addEventListener('input',stale);form.addEventListener('change',stale);});
+
+// New member details are relevant only when an existing Directory contact is not selected.
+document.querySelectorAll('form').forEach(form=>{const select=form.querySelector('#event-contact_id'),fields=form.querySelectorAll('[data-new-member-field]');if(!select||!fields.length)return;const refresh=()=>fields.forEach(field=>{field.hidden=select.value!=='';field.querySelectorAll('input').forEach(input=>input.disabled=field.hidden);});select.addEventListener('change',refresh);refresh();});
+
+// Rider identity is an explicit selection; a typed name never links another account.
+document.querySelectorAll('[data-entry-rider]').forEach(group=>{const self=group.querySelector('[name$="[rider_is_booker]"]'),name=group.querySelector('[name$="[rider_name]"]'),represented=group.querySelector('[name$="[represented_contact_id]"]'),booker=group.closest('form').querySelector('#event-contact_id');if(!self||!name)return;const original=name.value;const refresh=()=>{const other=represented&&represented.value!=='';name.readOnly=self.checked||other;if(other){name.value=represented.selectedOptions[0].textContent;}else if(self.checked){name.value=booker&&booker.value!==''?booker.selectedOptions[0].textContent:original;}};self.addEventListener('change',refresh);represented?.addEventListener('change',refresh);booker?.addEventListener('change',refresh);refresh();});

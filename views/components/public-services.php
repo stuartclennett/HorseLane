@@ -1,0 +1,2 @@
+<?php use HorseLane\Support\Html as H; ?>
+<nav class="d-flex flex-wrap gap-3 mb-3" aria-label="Public application services"><a href="<?= H::escape('/index.php/hire'.($organisation?'?organisation='.(int)$organisation:'')) ?>"<?= $current==='hire'?' aria-current="page"':'' ?>>Facility hire</a><a href="<?= H::escape('/index.php/events'.($organisation?'?organisation='.(int)$organisation:'')) ?>"<?= $current==='events'?' aria-current="page"':'' ?>>Events & tuition</a><a href="/index.php/events">All upcoming events</a></nav>

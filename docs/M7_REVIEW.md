@@ -1,0 +1,86 @@
+# M7 — Clubs, competitions and tuition
+
+**Status:** local implementation complete; final publication/CI verification in progress. **Owner UAT and acceptance remain pending.** Work is on `codex/m7-clubs-competitions-tuition`, authorised by F68. No main merge, deployment or M8 authority.
+
+Baseline: accepted M6/M6.5 main `c59cdb92c85375556be4bd37066bedbd72dbd9c0`, with [final main CI 50665759303](https://github.com/stuartclennett/HorseLane/actions/runs/50665759303) passing both MariaDB versions. The approved scope is `M7_CLUBS_COMPETITIONS_AND_TUITION.md`; existing specifications/decisions and Country Estate design remain authoritative.
+
+## 1. Delivered workflows
+
+| Approved journey | Implementation |
+| --- | --- |
+| Premises-free clubs | Configurable annual/monthly membership types, exact zero/non-zero fees, snapshotted periods, manual enrolment/renewal, verified applications, confirmed guardian references and retained account history. No dummy location or duplicate login. |
+| Teams and communication | Dated team membership, scoped manager, external/linked attendance, verified audience preview and deduplicated synthetic operational messages. Team management grants no wider Directory/finance/other-team access. |
+| Events and venue hire | One common event/class/session model, public/private/unlisted visibility, independent eligibility, owned or reusable external venues, explicit venue confirmation and atomic multi-facility parent reservation with one whole-hire amount. External references never claim another tenant's availability. |
+| Competition entry | Registered or verified guest entry, multiple horse/rider selections and combined review/terms, configured M6 approval/bans, capacity and duplicate checks, capped pending holds, explicit withdrawal/approval and immutable fee/terms snapshots. Booker, rider and payer remain distinct. |
+| Event day and results | Contextual roster, manually maintained running positions/start times/attendance/results, protected corrections, CSV and dedicated print view. Public projection requires explicit adult consent and excludes declared/known juniors and protected represented riders. |
+| Private tuition and clinics | Instructor activity/designation, 30/45/60-minute appointments, bounded recurring generation with breaks/gaps, readable preview/conflicts, individual/group sessions, explicit moves/price changes and own instructor blocking. Account-linked instructors cannot overlap across venues/organisations. |
+| Owned lesson facilities | Ordinary availability creates no physical block. A confirmed/held private lesson reserves only its sold interval using the same M6 tenant mutex/conflict predicate. M6 hire versus lesson races cannot both win. Expiry/withdrawal releases only its generated reservation; separate clinic/event whole-area hire remains intact. |
+| Shared identity, calendar and notifications | Existing personal/organisation month/week/agenda source projections; generated blocks are not duplicate calendar events. Existing verified guest sessions and durable queue/preferences/worker reused. Current designated staff can read only their own teaching roster and use app sessions for attendance/own unavailability; revocation is rechecked. |
+
+Initial guest/account association uses existing two-party contact confirmation. Email equality alone grants nothing. Verified activation captures bounded historical entries/memberships; unlinking retains authorised history read-only and exposes no later guest records. History receipts do not grant original-booker cancellation rights. Active account-bound membership remains independent of an optional customer relationship.
+
+No invoice, payment, refund, federation scoring, paid service, frontend framework, new mandatory infrastructure or real delivery was introduced. Expected GBP amounts are not payment confirmations. Public transactional pages remain application functionality, separate from the independently maintained marketing website.
+
+## 2. Schema, preservation and recovery
+
+- **0018:** instructor activity; club types/periods/guardians/teams/attendance; common events/items/orders/entries; instructor availability/blocks; operational messages/recipients and protected audit; existing notification-source extension.
+- **0019:** explicit account/booking-contact reference without customer-profile-sharing authority.
+- **0020:** bounded entry history receipts and optional local hirer contact.
+- **0021:** optimistic instructor-block revisions.
+- **0022:** source-linked ordinary lesson reservations. `event_items.reservation_block_id` links the interval; `hire_blocks.participation_order_id` identifies its authorised order. A block must have an actual creating account or a source order. Nullable `created_by` represents accountless guest provenance without falsely attributing an operator action. Generic M6 block editing cannot alter a generated lesson reservation.
+
+Every new table explicitly specifies InnoDB. Composite tenant FKs, service authorisation, parameterised SQL and current locking reinforce isolation. Original migration files and historical prices/relationships are unchanged. No database-account privilege, service, Apache, hosts, certificate or global permission changes.
+
+| Protected snapshot before dev execution | Original rows compared unchanged |
+| --- | --- |
+| Before 0018–0021: 72 tables; SHA256 `28b6193545abfae86147e50a9f1b16a59848b26643d4fde74ed9908a011e9847` | 1,937 |
+| Before 0022, including established M7 demonstrations: 90 tables; SHA256 `8872f2e41bc964f0e216a32322cf1c42269a192fb2cacd53841a9f766879905f` | 2,226 |
+
+Executed using the existing `bin/snapshot-local.php --dev`, scoped `bin/migrate.php --environment=dev --config=<private migration file>` and read-only `bin/verify-m4-preservation.php`. The existing snapshot/comparison utilities retain their filenames; protected snapshot files stay outside Git/web roots. Test rehearsals preceded each development application.
+
+Recovery is reviewed additive retention/forward repair, not destructive automatic down/reset. MariaDB DDL may partially commit; an interrupted migration is not blindly rerun. Retain generated reservation/history rows and original protected evidence when reverting code. The designated fixture manifest refuses blind recreation of a partial phase.
+
+## 3. Actual verification
+
+| Executed check | Actual result |
+| --- | --- |
+| Full local `php -d xdebug.mode=off vendor/bin/phpunit` using isolated test credentials | Latest full checkpoint: **191 tests / 1,468 assertions passed**. The final identified-payer regression was then added and passed in the focused run below; final cold branch CI is recorded after execution. Earlier checkpoints 187/1,406 and 188/1,425 are superseded. |
+| Focused MariaDB M6/M7 service/concurrency runs | Final combined M6/M7 run: **37 tests / 352 assertions passed**. The added explicit stale-price check then passed **1 test / 8 assertions**. Separate owned-reservation tests passed 2/23; instructor/activation tests 2/38; payer/represented-rider tests 2/14. Cold CI executes the complete final test set. |
+| PHP lint and application asset consistency | **212 files passed**; four application asset roots consistent; marketing excluded. Subsequent focused syntax checks passed; final CI runs lint again. |
+| Composer strict validation, platform requirements, locked audit | Passed; **zero advisories**; no new dependency/lock change. |
+| Full headless Edge layout/interaction regression | **1,342 checks passed**, widths 320/375/768/1024/1440 and selected reflow approximations. This is not a native 200% zoom, assistive-technology or cross-browser certification. |
+| Guarded HTTPS regression | M2 **111 checks**, M3 **87**, M4 **131**, M5 **2 tests/169 assertions**, M6 **2/178**, M6.5 **1/92** passed. Final M7 **3 tests/214 assertions passed**, including owned reservations, shared-calendar deduplication and public privacy. M6 was repeated on the final reservation implementation: **2 tests/178 assertions passed**. TLS/Origin/CSRF/cookies stayed strict and exact private application configuration was restored. |
+| Established local synthetic worker | **26 in-app / 33 local-file email** outcomes, zero failures, retries, uncertain outcomes or skips in the executed run. Later fixture additions may enqueue further legitimate synthetic jobs; no real mail transport exists. |
+
+Coverage includes real MariaDB last-place/instructor races, M6 hire versus atomic event and ordinary lesson reservations, duplicate/idempotent submissions, stale terms, protected history, guardian/member eligibility for the actual rider and event date, tenant/teacher/team negative access, public participant privacy, independent guest verification/approval and notification reauthorisation/deduplication.
+
+The first HTTPS preflight used an incorrect public-CA filename and refused to run; the existing correct CA was used without weakening TLS. Running M2 and M3 back-to-back initially produced **HTTP 429** at M3 `link_offer_review`; redacted request metadata confirmed the expected POST limit. Pacing subsequent suites through normal 60-second windows passed. No counters/limits/security settings were cleared or relaxed. These transient verification issues are resolved, not concealed as initial passes.
+
+## 4. Practical owner UAT
+
+One private walkthrough: `C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m7-uat.html`. It lists all permanent fictional profiles/passwords first, with six grouped journeys, direct links and expected outcomes. Jamie's limited teaching and owned-school lessons are parts of the tuition journey, not additional prerequisite chains. Run `php bin/prepare-m7-uat.php --desk` to refresh private code retrieval; this does not reset records. Codes remain scoped, expiring, single-use and absent from public pages/URLs.
+
+Prepared examples reuse Alex Morton, Olivia Banks, Jamie Cole and the other canonical identities. Bracken Vale Riding Club has current adult/junior/guardian/non-account members and a team; the Winter Show has classes, Olivia's established entries and a separate Nina pending request. Alex Morton Tuition has private lessons, clinic sessions with a break and a limited Jamie teaching assignment. Willowbrook has the separate two-ring hire and ordinary Indoor School lessons. Existing M1–M6.5 data, user-entered rules, canonical horses and non-demonstration records were not reset or consolidated again.
+
+Working entry points:
+
+- Club: `https://app.horselane.test/index.php/account/events?organisation=9&section=members`
+- Winter Show: `https://book.horselane.test/index.php/events?organisation=9&view=detail&id=2`
+- Tuition: `https://app.horselane.test/index.php/account/events?organisation=10`
+- Jamie's own roster: `https://app.horselane.test/index.php/account/events?organisation=10&section=teaching&view=detail&id=13`
+- Owned-school lesson: `https://app.horselane.test/index.php/account/events?organisation=8&view=detail&id=6`
+- Personal participation: `https://my.horselane.test/index.php/account/events?section=personal`
+
+Owner UAT concerns practical workflow and human visual/accessibility judgement. Do not manually repeat the automated security/concurrency suite. Memberships/invitations/entries needed for review are already established; fresh guest verification is the deliberate security step.
+
+## 5. Boundaries and outstanding requirements
+
+Owner acceptance and merge authority are outstanding. No deployment or M8 implementation. Preserve M0-B, production admin/MFA, logging privacy before secret-bearing URL/real-data use, retention/Takeout/closure, backup/recovery/operational-launch requirements and previously unexecuted browser/accessibility/security checks. None is marked passed by local UAT or headless automation.
+
+Generation is bounded to the declared event horizon (maximum one year/500 generated sessions per operation); an operator explicitly extends future bounds and previews additional windows. No automatic travel optimisation, cross-organisation venue synchronisation, complex team scoring, automatic financial posting or specialist competition engine. Those remain the approved later gates. Minor cosmetic/usability refinement belongs in the comprehensive feature-complete end-to-end review rather than expanding M7.
+
+## 6. Publication verification
+
+File review staged **64 authorised files** and scanned **392 tracked files** against **10 actual protected password values**, with **zero credential/private-key hits**. Private configuration/registry/passwords, certificates, backups, uploads, runtime data and unrelated owner Ideas/Reference files are excluded. All 22 marketing files retain aggregate SHA256 `a171df4ceb1d26844d0efdd207ca2918a8f9e02cdf2aeb8d51e7721d5f87caf7`; no marketing change is staged.
+
+Reviewed branch commit and both MariaDB CI results follow only after execution. Main remains the accepted M6/M6.5 baseline until the owner separately accepts/authorises M7 merge.

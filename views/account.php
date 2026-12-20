@@ -5,7 +5,7 @@ $text=static fn(string $label,array $extra=[]):array=>['label'=>$label,...$extra
 $email=$text('Email address',['type'=>'email','autocomplete'=>'username','help'=>'Use a fictional address ending in .example.']);
 $password=$text('Password',['type'=>'password','autocomplete'=>'new-password','help'=>'15 to 128 characters. Paste and password managers are supported.']);
 $code=$text('Verification code',['autocomplete'=>'one-time-code','help'=>'Paste the code from the private synthetic mailbox. Codes are never placed in URLs.']);
-$types=$text('Activity type',['type'=>'select','options'=>['livery'=>'Livery','club'=>'Riding club','venue'=>'Venue']]);
+$types=$text('Activity type',['type'=>'select','options'=>['livery'=>'Livery','club'=>'Riding club','venue'=>'Venue','instructor'=>'Equestrian instructor']]);
 $timezone=$text('Time zone',['value'=>'Europe/London']);
 $values=$values??[];
 $selectedCustomer=$selectedCustomer??null;$search=$search??'';$screen=$screen??($page==='horses'?'list':'overview');$entity=$entity??null;$siteFilter=$siteFilter??null;$packageFilter=$packageFilter??null;$invitationKind=$invitationKind??'share';
