@@ -1,6 +1,6 @@
 # M7 — Clubs, competitions and tuition
 
-**Status:** local implementation complete; final publication/CI verification in progress. **Owner UAT and acceptance remain pending.** Work is on `codex/m7-clubs-competitions-tuition`, authorised by F68. No main merge, deployment or M8 authority.
+**Status:** local implementation complete and published with passing branch CI; ready for owner UAT. **Owner UAT and acceptance remain pending.** Work is on `codex/m7-clubs-competitions-tuition`, authorised by F68. No main merge, deployment or M8 authority.
 
 Baseline: accepted M6/M6.5 main `c59cdb92c85375556be4bd37066bedbd72dbd9c0`, with [final main CI 50665759303](https://github.com/stuartclennett/HorseLane/actions/runs/50665759303) passing both MariaDB versions. The approved scope is `M7_CLUBS_COMPETITIONS_AND_TUITION.md`; existing specifications/decisions and Country Estate design remain authoritative.
 
@@ -83,4 +83,6 @@ Generation is bounded to the declared event horizon (maximum one year/500 genera
 
 File review staged **64 authorised files** and scanned **392 tracked files** against **10 actual protected password values**, with **zero credential/private-key hits**. Private configuration/registry/passwords, certificates, backups, uploads, runtime data and unrelated owner Ideas/Reference files are excluded. All 22 marketing files retain aggregate SHA256 `a171df4ceb1d26844d0efdd207ca2918a8f9e02cdf2aeb8d51e7721d5f87caf7`; no marketing change is staged.
 
-Reviewed branch commit and both MariaDB CI results follow only after execution. Main remains the accepted M6/M6.5 baseline until the owner separately accepts/authorises M7 merge.
+Implementation commit `ebdd94c86854e63e13386c3c5aec1dbd6fcdfab0` is pushed to the milestone branch. [GitHub Actions 50677838654](https://github.com/stuartclennett/HorseLane/actions/runs/50677838654) passed on MariaDB **11.8.9 and 11.8.10**, each with **192 tests / 1,475 assertions**, plus lint, asset consistency, Composer validation/platform checks and dependency audit. The initial 11.8.9 container download hit the registry's `toomanyrequests: Data limit exceeded` before tests; a failed-job-only retry passed without configuration/test changes. This cold final suite supersedes the earlier local checkpoints above.
+
+After the final fixture extension, the existing synthetic worker delivered a further **2 in-app / 2 local-file email** outcomes, with zero failures/retries/uncertain/skipped outcomes. The private grouped guide was regenerated without resetting data. Evidence-only documentation follows on the same branch; its final CI is verified separately. Main remains the accepted M6/M6.5 baseline until the owner separately accepts/authorises M7 merge.

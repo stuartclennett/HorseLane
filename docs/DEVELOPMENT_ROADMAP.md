@@ -200,3 +200,5 @@ Publication completed: accepted M6/M6.5 merged to main as bed97e532dd504fda3f923
 ## Current M7 implementation checkpoint — F68
 
 The owner has approved M7_CLUBS_COMPETITIONS_AND_TUITION.md, including the instructor activity, clubs, competitions, private lessons and clinics. Earlier M7 specification holds are superseded for this local package. Implementation/evidence and the private grouped UAT reference are in M7_REVIEW.md. M7 still requires owner UAT acceptance before main merge; no deployment or M8 authority. Preserve the feature-complete end-to-end cosmetic/usability review and all launch/privacy/security/accessibility/browser/M0-B requirements.
+
+M7 local delivery is ready for owner UAT: implementation ebdd94c passed branch CI 50677838654 on both MariaDB versions (192 tests / 1,475 assertions each). See M7_REVIEW.md for the private grouped walkthrough and actual verification. M7 remains unaccepted and unmerged; M8 and deployment remain gated.
