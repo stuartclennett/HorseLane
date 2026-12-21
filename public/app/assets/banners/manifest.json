@@ -1,0 +1,262 @@
+{
+  "seasonsByMonth": {
+    "spring": [
+      3,
+      4,
+      5
+    ],
+    "summer": [
+      6,
+      7,
+      8
+    ],
+    "autumn": [
+      9,
+      10,
+      11
+    ],
+    "winter": [
+      12,
+      1,
+      2
+    ]
+  },
+  "timeZone": "Europe/London",
+  "relativeTo": "assets/banners/",
+  "pages": {
+    "account": {
+      "autumn": {
+        "file": "account/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 188078
+      },
+      "spring": {
+        "file": "account/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 202628
+      },
+      "summer": {
+        "file": "account/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 188222
+      },
+      "winter": {
+        "file": "account/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 195126
+      }
+    },
+    "bookings": {
+      "autumn": {
+        "file": "bookings/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 165408
+      },
+      "spring": {
+        "file": "bookings/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 166630
+      },
+      "summer": {
+        "file": "bookings/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 164370
+      },
+      "winter": {
+        "file": "bookings/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 167314
+      }
+    },
+    "calendar": {
+      "autumn": {
+        "file": "calendar/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 163544
+      },
+      "spring": {
+        "file": "calendar/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 172992
+      },
+      "summer": {
+        "file": "calendar/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 166888
+      },
+      "winter": {
+        "file": "calendar/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 173970
+      }
+    },
+    "diary": {
+      "autumn": {
+        "file": "diary/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 181454
+      },
+      "spring": {
+        "file": "diary/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 183544
+      },
+      "summer": {
+        "file": "diary/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 167680
+      },
+      "winter": {
+        "file": "diary/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 191222
+      }
+    },
+    "events-results": {
+      "autumn": {
+        "file": "events-results/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 166954
+      },
+      "spring": {
+        "file": "events-results/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 176232
+      },
+      "summer": {
+        "file": "events-results/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 172016
+      },
+      "winter": {
+        "file": "events-results/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 165564
+      }
+    },
+    "health-care": {
+      "autumn": {
+        "file": "health-care/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 183944
+      },
+      "spring": {
+        "file": "health-care/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 174166
+      },
+      "summer": {
+        "file": "health-care/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 177250
+      },
+      "winter": {
+        "file": "health-care/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 176016
+      }
+    },
+    "home": {
+      "autumn": {
+        "file": "home/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 169676
+      },
+      "spring": {
+        "file": "home/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 178112
+      },
+      "summer": {
+        "file": "home/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 180604
+      },
+      "winter": {
+        "file": "home/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 174296
+      }
+    },
+    "horse-profile": {
+      "autumn": {
+        "file": "horse-profile/autumn.webp",
+        "width": 965,
+        "height": 396,
+        "bytes": 135734
+      },
+      "spring": {
+        "file": "horse-profile/spring.webp",
+        "width": 965,
+        "height": 396,
+        "bytes": 151848
+      },
+      "summer": {
+        "file": "horse-profile/summer.webp",
+        "width": 965,
+        "height": 396,
+        "bytes": 165026
+      },
+      "winter": {
+        "file": "horse-profile/winter.webp",
+        "width": 965,
+        "height": 396,
+        "bytes": 159952
+      }
+    },
+    "my-horses": {
+      "autumn": {
+        "file": "my-horses/autumn.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 161920
+      },
+      "spring": {
+        "file": "my-horses/spring.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 172996
+      },
+      "summer": {
+        "file": "my-horses/summer.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 176114
+      },
+      "winter": {
+        "file": "my-horses/winter.webp",
+        "width": 1254,
+        "height": 294,
+        "bytes": 168660
+      }
+    }
+  }
+}

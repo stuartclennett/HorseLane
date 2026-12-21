@@ -9,6 +9,15 @@ class BookingTest extends \HorseLane\Tests\Support\DatabaseTestCase
     use \HorseLane\Tests\Support\CareFixture {setUp as fixtureSetUp;tearDown as fixtureTearDown;}
     protected BookingService $booking;
     protected function setUp():void{$this->fixtureSetUp();$this->booking=new BookingService(self::$pdo,$this->identity,fn()=>$this->now);}
+    public function testUxDashboardShowsAuthorisedBookingDecisionWithSeparateHoldAndVisit():void
+    {
+        $owner=$this->actor('Alex Morton');$customer=$this->actor('Maya Ellis');[$org,$site,$fac]=$this->venue($owner);$auth=$this->auth($customer);
+        $id=$this->reserve($auth,$org,$fac[0],$this->selection($auth,$org,$fac[0]));
+        $runtime=new \HorseLane\Identity\IdentityRuntime($this->identity,$this->org,$this->horses,null,$this->care,$this->booking);
+        $dashboard=(new \HorseLane\Organisations\OrganisationDashboard($runtime))->load($owner['app'],$this->org->workspace($owner['app'],$org));
+        self::assertCount(1,$dashboard['decisions']);$d=$dashboard['decisions'][0];self::assertSame('Maya Ellis',$d['name']);self::assertSame('£12.50',$d['amount']);self::assertStringContainsString('id='.$id,$d['href']);self::assertNotSame($d['expiry'],$d['when']);
+        $this->booking->change($this->auth($owner,'app'),$org,$id,1,'decline');$dashboard=(new \HorseLane\Organisations\OrganisationDashboard($runtime))->load($owner['app'],$this->org->workspace($owner['app'],$org));self::assertSame([],$dashboard['decisions']);
+    }
     protected function auth(array $a,string $surface='my'):array{return ['reference'=>$a[$surface],'surface'=>$surface];}
     protected function venue(array $owner):array
     {

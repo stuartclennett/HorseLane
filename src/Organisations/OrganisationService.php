@@ -67,7 +67,7 @@ final readonly class OrganisationService
     {
         $tenant=$this->view($reference,$org);$accessible=$this->organisations($reference);
         return $this->identity->asActor($reference,'app',function($actor)use($tenant,$accessible,$org,$remember){
-            $q=$this->pdo->prepare("SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.organisation_id=? AND g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) LIMIT 1 FOR UPDATE");$q->execute([$org,$actor['account_id'],$this->date(),$this->date()]);if(!$q->fetchColumn()){throw new DomainException('Access denied.');}$caps=[];
+            $q=$this->pdo->prepare("SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.organisation_id=? AND g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) LIMIT 1 FOR UPDATE");$q->execute([$org,$actor['account_id'],$this->date(),$this->date()]);if(!$q->fetchColumn()){throw new DomainException('You do not have access to this page.');}$caps=[];
             foreach(['organisation.manage','activity.read','activity.manage','location.read','location.manage','facility.read','facility.manage','contact.read','contact.manage','staff.read','horse.read','horse.manage'] as $cap){$caps[$cap]=$this->allowed($org,$actor['account_id'],$cap);}
             $sites=[];foreach($tenant['locations'] as $site){foreach(['location.read','location.manage','facility.read','facility.manage','horse.read','horse.manage'] as $cap){if($this->allowed($org,$actor['account_id'],$cap,(int)$site['id'])){$sites[$cap][]=(int)$site['id'];}}}
             $q=$this->pdo->prepare("SELECT id,type,name,state FROM organisation_activities WHERE organisation_id=? AND state<>'archived' ORDER BY id");$q->execute([$org]);$activities=$q->fetchAll();
@@ -84,7 +84,7 @@ final readonly class OrganisationService
             $row = $this->lockOrganisation($org);
             $grants = $this->pdo->prepare("SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.organisation_id=? AND g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) FOR UPDATE");
             $grants->execute([$org, $actor['account_id'], $this->date(), $this->date()]);
-            if (!$grants->fetch()) { throw new DomainException('Access denied.'); }
+            if (!$grants->fetch()) { throw new DomainException('You do not have access to this page.'); }
             $out = ['organisation' => ['id'=>$org,'name'=>$row['name'],'timezone'=>$row['timezone'],'state'=>$row['state']], 'locations'=>[], 'facilities'=>[], 'activities'=>[], 'contacts'=>[], 'invitations'=>[], 'staff'=>[]];
             foreach ($this->rows('locations', $org) as $location) {
                 if ($this->allowed($org, $actor['account_id'], 'location.read', (int) $location['id'])) {
@@ -274,7 +274,7 @@ final readonly class OrganisationService
         $this->write($reference,$org,'activity.manage',null,function($actor) use($org,$activity): void {
             $this->resource('organisation_activities',$org,$activity);
             $q=$this->pdo->prepare("SELECT id FROM activity_entitlements WHERE organisation_id=? AND activity_id=? AND feature='activity.enable' AND source='synthetic' AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?) FOR UPDATE");$q->execute([$org,$activity,$this->date(),$this->date()]);
-            if(!$q->fetch()){throw new DomainException('Synthetic activity entitlement required. Draft configuration remains available.');}
+            if(!$q->fetch()){throw new DomainException('This activity is not enabled. You can still complete its setup.');}
             $this->pdo->prepare("UPDATE organisation_activities SET state='ready' WHERE organisation_id=? AND id=?")->execute([$org,$activity]);$this->audit($org,$actor,'activity.ready',$activity);
         });
     }
@@ -305,12 +305,12 @@ final readonly class OrganisationService
     {if(!$this->pdo->inTransaction()){throw new \RuntimeException('A scoped transaction is required.');}$this->requireCapability($org,$actor,$cap,$location);}
     private function write(string $reference,int $org,string $cap,?int $location,Closure $operation,array $related=[]): mixed
     { return $this->identity->asActor($reference,'app',function($actor) use($org,$cap,$location,$operation){$this->lockOrganisation($org);$this->requireCapability($org,$actor['account_id'],$cap,$location);return $operation($actor['account_id']);},$related); }
-    private function lockOrganisation(int $org): array { $q=$this->pdo->prepare('SELECT * FROM organisations WHERE id=? FOR UPDATE');$q->execute([$org]);return $q->fetch()?:throw new DomainException('Access denied.'); }
+    private function lockOrganisation(int $org): array { $q=$this->pdo->prepare('SELECT * FROM organisations WHERE id=? FOR UPDATE');$q->execute([$org]);return $q->fetch()?:throw new DomainException('You do not have access to this page.'); }
     private function allowed(int $org,int $actor,string $cap,?int $location=null): bool
     {
         $q=$this->pdo->prepare('SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id JOIN accounts a ON a.id=g.account_id WHERE g.organisation_id=? AND g.account_id=? AND c.capability=? AND a.status=\'active\' AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) AND (g.location_id IS NULL OR g.location_id=?) LIMIT 1 FOR UPDATE');$q->execute([$org,$actor,$cap,$this->date(),$this->date(),$location]);return (bool)$q->fetchColumn();
     }
-    private function requireCapability(int $org,int $actor,string $cap,?int $location=null): void { if(!$this->allowed($org,$actor,$cap,$location)){throw new DomainException('Access denied.');} }
+    private function requireCapability(int $org,int $actor,string $cap,?int $location=null): void { if(!$this->allowed($org,$actor,$cap,$location)){throw new DomainException('You do not have access to this page.');} }
     private function resource(string $table,int $org,int $id): array { $this->table($table);$q=$this->pdo->prepare('SELECT * FROM '.$table.' WHERE organisation_id=? AND id=? FOR UPDATE');$q->execute([$org,$id]);return $q->fetch()?:throw new DomainException('Resource unavailable.'); }
     private function rows(string $table,int $org): array { $this->table($table);$q=$this->pdo->prepare('SELECT * FROM '.$table.' WHERE organisation_id=? ORDER BY id');$q->execute([$org]);$rows=$q->fetchAll();foreach($rows as &$row){unset($row['code_hash'],$row['recipient_email_key']);}return $rows; }
     private function table(string $table): void { if(!in_array($table,['locations','facilities','contacts','organisation_activities','organisation_access_assignments','invitations'],true)){throw new \RuntimeException('Invalid repository table.');} }

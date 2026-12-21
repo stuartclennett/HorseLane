@@ -17,3 +17,7 @@
 
 # Owner-supplied branding archive is source material, never a release asset.
 /[Hh][Oo][Rr][Ss][Ee][Ll][Aa][Nn][Ee]-[Bb][Rr][Aa][Nn][Dd].[Zz][Ii][Pp]
+
+# M7.5 handover source remains local; runtime scenery and active specifications are versioned.
+/HorseLane-UX-Codex.zip
+/docs/ux/

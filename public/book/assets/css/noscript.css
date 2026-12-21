@@ -1,0 +1,6 @@
+/* Server-rendered fallbacks: navigation and forms remain usable without JavaScript. */
+.hl-menu-btn,.hl-js-only,.hl-rating-actions,[data-horse-search]{display:none!important}
+@media(max-width:991.98px){
+ .hl-shell{display:block}.hl-account-sidebar.offcanvas-lg{position:static;visibility:visible!important;transform:none!important;width:100%!important;height:auto!important;max-height:none;overflow:visible}
+ .hl-account-sidebar .offcanvas-header{display:none}.hl-account-sidebar .offcanvas-body{overflow:visible;display:block}
+}

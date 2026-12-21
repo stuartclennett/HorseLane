@@ -35,7 +35,7 @@ final class AccountViewTest extends TestCase
         self::assertStringContainsString('Add horse',$html);
         self::assertStringNotContainsString('name="customer_name"',$html);
         $html=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>99,'data'=>$data]);
-        self::assertStringContainsString('unavailable in your current scope',$html);
+        self::assertStringContainsString('You do not have access to this record or location.',$html);
     }
     public function testHorseCardsFilterCurrentPackagesWithoutDroppingUnadmittedHorses():void
     {
@@ -58,7 +58,7 @@ final class AccountViewTest extends TestCase
         $site=$this->page('livery',['surface'=>'app','screen'=>'horses','siteFilter'=>3,'packageFilter'=>9,'data'=>$data]);
         self::assertStringContainsString('No horses match these filters',$site);
         $foreign=$this->page('livery',['surface'=>'app','screen'=>'horses','packageFilter'=>99,'data'=>$data]);
-        self::assertStringContainsString('package is unavailable in your current scope',$foreign);
+        self::assertStringContainsString('You do not have access to this livery package.',$foreign);
         self::assertStringNotContainsString('Resident &lt;horse&gt;',$foreign);
     }
     public function testRelationshipCollectionsNavigateToDedicatedActions():void
@@ -78,7 +78,7 @@ final class AccountViewTest extends TestCase
     }
     private function page(string $page,array $changes=[]):string
     {
-        return (new Renderer(dirname(__DIR__,2).'/views'))->with(['organisationShell'=>$changes['organisationShell']??null])->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
+        return (new Renderer(dirname(__DIR__,2).'/views'))->with(['organisationShell'=>$changes['organisationShell']??null])->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','developmentPages'=>true,'actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
     }
     public function testStableRegisteredNamesAndContextualHorseActions():void
     {
