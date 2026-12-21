@@ -237,3 +237,7 @@ M7 publication checkpoint: implementation ebdd94c passed branch CI 50677838654 o
 ## Current M7 owner refinement — F69
 
 Before acceptance, deliver the shared named organisation dashboard, persistent/revalidated last organisation, account-level development creation allowance and activity/capability-aware combined navigation. See M7_REVIEW.md §7, UI_Design.md and ARCHITECTURE.md. Migration 0023 is additive account metadata; preserve all existing data and scoped security. The private M7 guide now starts with a focused shared-shell walkthrough using the permanent profiles. Work remains on codex/m7-clubs-competitions-tuition; no merge, deployment or M8 authority.
+
+## Current M7 owner corrections — F70
+
+Complete the member contacts, Shows → Classes → Entries, independent publication/status/eligibility, automatic competition confirmation, inline organiser participant entry, public-calendar links and shared sidebar coverage on the existing M7 branch. See M7_REVIEW.md §8 for evidence and the changed-only private m7-uat.html guide. Migrations 0024/0025 preserve original fields/history. Owner explicitly keeps privileged admin activation pending; do not add TOTP, grant Alex admin rights or bypass E07. Stable lookup data is not an activated admin maintenance UI; that requirement remains outstanding. No merge, deployment or M8 authority.

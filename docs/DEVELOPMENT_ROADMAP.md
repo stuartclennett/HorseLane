@@ -204,3 +204,5 @@ The owner has approved M7_CLUBS_COMPETITIONS_AND_TUITION.md, including the instr
 M7 local delivery is ready for owner UAT: implementation ebdd94c passed branch CI 50677838654 on both MariaDB versions (192 tests / 1,475 assertions each). See M7_REVIEW.md for the private grouped walkthrough and actual verification. M7 remains unaccepted and unmerged; M8 and deployment remain gated.
 
 M7 owner refinement F69 requires the permanent shared organisation dashboard/context/navigation and development account creation allowance before acceptance. This is part of the current M7 branch, not M8. See M7_REVIEW.md §7 and the focused opening section of the private grouped UAT guide. No acceptance/merge/deployment authority is inferred.
+
+M7 owner UAT corrections F70 are part of the same unmerged branch; see M7_REVIEW.md §8. Privileged lookup administration remains explicitly pending owner approval of its MFA/provisioning prerequisites. No M7 acceptance or M8 authority is inferred.

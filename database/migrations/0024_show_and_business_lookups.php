@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+// Additive current metadata. Original show/class fields and entry snapshots remain unchanged.
+return [
+    "CREATE TABLE business_lookup_values (list_key VARCHAR(40) NOT NULL,code VARCHAR(40) NOT NULL,label VARCHAR(120) NOT NULL,active BOOLEAN NOT NULL DEFAULT 1,sort_order INT NOT NULL DEFAULT 0,revision INT UNSIGNED NOT NULL DEFAULT 1,PRIMARY KEY(list_key,code)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+    "INSERT INTO business_lookup_values(list_key,code,label,sort_order) VALUES ('class_type','in-hand','In-hand',10),('class_type','ridden','Ridden',20),('class_type','show-jumping','Show Jumping',30),('class_type','dressage','Dressage',40),('discipline','show-jumping','Show jumping',10),('discipline','dressage','Dressage',20),('discipline','eventing','Eventing',30),('discipline','showing','Showing / in-hand',40),('discipline','flatwork','Flatwork',50),('discipline','polework','Polework',60),('discipline','hacking','Hacking',70),('discipline','other','Other',80)",
+    "ALTER TABLE organised_events ADD COLUMN is_published BOOLEAN NOT NULL DEFAULT 0, ADD COLUMN operational_status VARCHAR(12) NOT NULL DEFAULT 'active', ADD CONSTRAINT ck_event_operation CHECK(operational_status IN ('active','cancelled','completed')), ENGINE=InnoDB",
+    "UPDATE organised_events SET is_published=(status IN ('published','completed','cancelled')),operational_status=CASE WHEN status='cancelled' THEN 'cancelled' WHEN status='completed' THEN 'completed' ELSE 'active' END",
+    "ALTER TABLE event_items ADD COLUMN class_type_code VARCHAR(40) NULL, ADD COLUMN class_type_list VARCHAR(40) NOT NULL DEFAULT 'class_type', ADD COLUMN discipline_list VARCHAR(40) NOT NULL DEFAULT 'discipline', ADD COLUMN judge_name VARCHAR(120) NOT NULL DEFAULT '', ADD COLUMN jump_height_cm SMALLINT UNSIGNED NULL, ADD CONSTRAINT ck_class_height CHECK(jump_height_cm IS NULL OR jump_height_cm<=250), ADD FOREIGN KEY(class_type_list,class_type_code) REFERENCES business_lookup_values(list_key,code), ADD FOREIGN KEY(discipline_list,discipline) REFERENCES business_lookup_values(list_key,code), ENGINE=InnoDB",
+];

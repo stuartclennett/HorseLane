@@ -289,3 +289,9 @@ Protected pre-0022 snapshot: 90 tables, SHA256 8872f2e41bc964f0e216a32322cf1c422
 ## Organisation workspace metadata — F69 / migration 0023
 
 account_workspace_preferences stores one nullable last_organisation_id per account, revalidated before use; it grants nothing. account_creation_entitlements stores a development-only organisation_limit override per account. Existing created_by provenance supplies creation usage, independent of staff/member associations. Both tables explicitly use InnoDB; no business/history rows are rewritten. Recovery retains these additive metadata tables while reverting application code or applying a forward repair, rather than destructive down/reset.
+
+## M7 show metadata and lookup references — F70
+
+0024 adds business_lookup_values with immutable composite identifiers, retirement/revisions, and class-type/discipline FKs; show is_published and operational_status are separate from visibility and the compatible runtime status. Classes gain nullable type code, judge name and jump height in cm. Existing timing/facility IDs and historical entry fee/terms snapshots remain unchanged. 0025 conservatively leaves legacy cancelled shows unadvertised where earlier publication cannot be established, without changing their status/entries/history. It follows the already-rehearsed immutable 0024 checksum; no migration-history rewriting or database reset.
+
+Club contact fields reuse contacts.profile_json, existing telephone methods and address fields, with profile revision checks. No parallel member-person/address database is created. Inline entry review creates no contact; final confirmation creates one local contact atomically and an idempotent retry reuses the order.

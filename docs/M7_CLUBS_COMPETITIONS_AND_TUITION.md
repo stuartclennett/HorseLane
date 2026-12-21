@@ -29,6 +29,8 @@ A venue or yard with no club/instructor activity can still organise its own comp
 
 ### 2.1 Memberships
 
+F70: New member forms provide Email address, Confirm email address, Mobile phone, Other phone, Address and Postcode; validate matching emails. Member editing includes these details using tenant Directory profiles. Existing authorised live personal details are read-only; a club cannot overwrite a canonical personal profile or another tenant. Summaries display email/mobile and one effective Status; label the retained historical membership snapshot Membership Type. New contacts assert no independent account-claim age eligibility until the existing authorised process confirms it.
+
 Add a club member register integrated with the organisation Directory, including people without HorseLane accounts. A person may belong to multiple clubs and remain an independent personal horse owner. Membership is a dated relationship to the club, not a new account. Distinguish payer/guardian from participating rider.
 
 - Configurable membership types (e.g. Adult, Junior, Family, Non-riding). Labels and eligibility descriptions are illustrative, not hardcoded constraints or an automated family-discount engine.
@@ -84,16 +86,11 @@ Use one reservation service, transaction/locking strategy and capacity invariant
 
 ### 4.1 Event and classes
 
-A competition organiser creates the event, selects its venue, specifies rings/facilities, and adds classes. Multiple classes can use the same ring sequentially or different rings concurrently. Each class includes:
+The competition workflow is **Shows → Classes → Entries**. A show retains identification, organiser, venue and publication information, plus Start Date, End Date, Entries Open Date, Entries Close Date (default Start Date), Entry Eligibility (Public / Members Only), and Status (Active / Cancelled / Completed). Publication is an independent explicit flag; visibility is independent again. Unpublished/private records cannot acquire public entry authority from Active status. Validate date relationships and preserve existing timed agreements when only editing their date representation.
 
-- Number/reference and name, discipline and optional level/height/test description.
-- Linked owned facility or external area description.
-- Scheduled start/end or provisional timetable, with optional running order published later.
-- Entry opening/closing (inherit event defaults with optional overrides), maximum entries or explicitly unlimited, exact GBP fee, rules/eligibility and public/member-restricted entry. Optional accept-entries-on-the-day flag; staff still enforce capacity and accepted-entry rules.
-- Status (open/closed, full derived from available capacity, cancelled/completed as appropriate).
-- Optional rules/instructions text; secure existing document storage if already available for public-safe event rules, not a new document publishing subsystem.
+The class editor has Name, Type (In-hand / Ridden / Show Jumping / Dressage), optional Jump Height in cm for jumping, Ring Name, Judge Name, Start Time, Entry Price, Accept Entries on the Day, Maximum Entries and Rules & Notes. Multi-day shows add the class day. Retain any existing owned-facility association internally; do not require instructor or generic session fields. Do not infer a new physical reservation from a ring name or calendar advertisement. Existing resource/time agreements and historic entry fees remain protected. New provisional class intervals use a bounded one-hour internal interval; existing intervals are retained and timetable changes affecting entrants remain explicit, not silently rescheduled. The on-day flag retains the authorised organiser exception after ordinary entry closing; public online entries obey the published date window.
 
-Use a controlled discipline list with an Other option (show jumping, dressage, eventing, showing/in-hand, etc.). Level/rules may be descriptive. Do not encode British federation competition rules, medical/vaccination checks or discipline-specific scoring in M7.
+Class types and disciplines use stable business lookup codes, retirement and retained historical references. Privileged lookup administration is pending the owner's separate admin/MFA activation decision; do not expose a writer through ordinary organisation access. No federation validation or specialist scoring engine.
 
 ### 4.2 Entries and capacity
 
@@ -102,8 +99,8 @@ Allow a responsible booker to enter one or several classes in one review/submit 
 - Registered customers select authorised existing horses and represented riders. Guest customers use the existing verified M6 flow and supply essential competition-specific horse stable/registered name and rider details, using event-scoped contacts/references and only necessary identity information. No full account or public-facing horse record required. Do not auto-merge identities or expose unrelated private horse data.
 - Public entry may be open to guests irrespective of membership. Member-only classes/activities enforce verified current membership or explicitly validated club entitlement; admin may record eligible offline members. Guest email alone is not proof of club membership.
 - Optional basic acknowledgement of event terms and eligibility/rules; record the accepted terms/version. Do not build a configurable questionnaire/form engine.
-- Each class has separate participant capacity. Confirmed entries (and non-expired pending holds if approval is required) count towards it. All selected entries succeed together or show conflicts without partial silent acceptance. Staff can record in-person entries without fabricating an account or falsely claiming payment.
-- Reuse organisation booking approval settings and bans. Default None; First Time Customers and All Bookings remain optional organisation-wide choices. Guest verification is independent. Existing M6 pending-hold expiry applies, capped at entry closing/start where appropriate; enforce capacity on approval and simultaneous requests. Declining, expiry or authorised withdrawal releases future places. Do not cancel valid historical participation as a side effect of changing policy/eligibility.
+- Each class has separate participant capacity. Confirmed entries and any existing non-expired legacy pending holds count towards it. All selected entries succeed together or show conflicts without partial silent acceptance. Staff can record in-person entries without fabricating an account or falsely claiming payment.
+- New valid competition entries confirm automatically, including first-time customers. Organisation hire/tuition approval policies remain unchanged and do not apply to competition classes. Guest verification, eligibility, opening/closing dates, capacity and organisation bans remain mandatory. Existing pending competition records remain explicit legacy holds, not silently approved/discarded: an authorised organiser may confirm or decline after current safety checks, preserving original snapshots. Expiry/history remains visible. Do not use competition confirmation to approve a customer for facility hire or tuition.
 - Entry confirmation is not payment confirmation. Record fee/terms and historical snapshots for M8. No live charge/refund, shopping-cart checkout or payment-gateway dependency in M7.
 
 ### 4.3 Running orders and results
