@@ -241,3 +241,7 @@ Before acceptance, deliver the shared named organisation dashboard, persistent/r
 ## Current M7 owner corrections — F70
 
 Complete the member contacts, Shows → Classes → Entries, independent publication/status/eligibility, automatic competition confirmation, inline organiser participant entry, public-calendar links and shared sidebar coverage on the existing M7 branch. See M7_REVIEW.md §8 for evidence and the changed-only private m7-uat.html guide. Migrations 0024/0025 preserve original fields/history. Owner explicitly keeps privileged admin activation pending; do not add TOTP, grant Alex admin rights or bypass E07. Stable lookup data is not an activated admin maintenance UI; that requirement remains outstanding. No merge, deployment or M8 authority.
+
+## Current focused M7 editor correction — F71
+
+Correct populated event/show dates with existing entries; preserve exact timestamps on unrelated saves. Replace the event editor's Business Activity and scattered venue controls with inferred internal activity and one own/existing-external/new Venue section, including atomic inline external venue creation. Use everyday equestrian/business labels; see UI_Design.md and M7_REVIEW.md §9. No schema/system changes or wider redesign. Existing M7 branch, acceptance/admin holds and no merge/deployment/M8 restrictions remain.

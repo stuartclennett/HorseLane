@@ -199,3 +199,11 @@ Deferred explicitly:
 ## Owner pre-acceptance refinement — F69
 
 Apply the shared organisation dashboard, remembered/revalidated context, creation allowance and activity-aware navigation requirements in UI_Design.md and ARCHITECTURE.md across all organisation portals. Verify Alex Morton's existing club, yard and tuition organisations and the existing scoped staff. This is shared shell work within the pending M7 package, not M8 billing or an exclusive organisation-type model. Preserve the grouped UAT journeys and existing data.
+
+## Focused event editor correction — F71
+
+This supersedes the older separate venue/activity controls. Remove Business Activity from event/show editors; retain an existing internal association and infer a compatible current activity for new records from event type and organisation. Multiple activities remain supported; selecting a venue creates no activity/subscription.
+
+Provide one Venue section with own location, existing external venue or inline new external venue. Reuse existing IDs and preserve established HorseLane/facility relationships; no guessed cross-organisation link. New venue creation and event saving share the existing transaction, and the form operation reuses the same new venue on retry. No private location/venue address is automatically copied to public information. An older event's saved venue name without a linked venue remains selectable without forcing migration or duplication. Existing resource selection/reservation/conflict checks remain authoritative.
+
+Shows with entries use the same date/time editor as shows without them. Populate existing dates and optional start/end times. Saving only notes or other unrelated fields must not move any of the four event/entry-window timestamps. Use the stored event timezone and retain sub-minute precision when a displayed minute is unchanged. Optional blank start/end times represent all-day bounds for a new/explicitly changed period. Apply the permanent everyday-language standard in UI_Design.md. No wider redesign, admin activation, deployment or next milestone.

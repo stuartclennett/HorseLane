@@ -10,5 +10,5 @@ foreach($fields as $key=>$spec):[$label,$type]=$spec;$required=$spec[2]??false;$
 <?php if($type==='select'): ?><select id="<?= $fid ?>" name="<?= H::escape($key) ?>" class="form-select<?= $invalid ?>"<?= $required?' required':'' ?><?= Feedback::attributes($fieldErrors,$key,$fid) ?>><option value="">Choose / none</option><?php foreach($options as $k=>$text): ?><option value="<?= H::escape($k) ?>"<?= (string)$value===(string)$k?' selected':'' ?>><?= H::escape($text) ?></option><?php endforeach; ?></select>
 <?php elseif($type==='textarea'): ?><textarea id="<?= $fid ?>" name="<?= H::escape($key) ?>" class="form-control<?= $invalid ?>" rows="4" maxlength="4000"<?= $required?' required':'' ?><?= Feedback::attributes($fieldErrors,$key,$fid) ?>><?= H::escape($value) ?></textarea>
 <?php else: ?><input id="<?= $fid ?>" name="<?= H::escape($key) ?>" type="<?= H::escape($type) ?>" class="form-control<?= $invalid ?>" value="<?= H::escape($value) ?>"<?= $required?' required':'' ?><?= Feedback::attributes($fieldErrors,$key,$fid) ?>><?php endif; ?>
-<?php endif; ?><?= Feedback::message($fieldErrors,$key,$fid) ?></div>
+<?php endif; ?><?php if(!empty($spec[4])): ?><p class="form-text"><?= H::escape($spec[4]) ?></p><?php endif; ?><?= Feedback::message($fieldErrors,$key,$fid) ?></div>
 <?php endforeach; ?>
