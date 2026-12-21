@@ -65,7 +65,7 @@ final readonly class AccountPortal
             $requested=$request->method==='POST'?($request->input['organisation']??$request->input['organisation_id']??null):($request->query['organisation']??null);
             $explicit=$requested!==null;$context=filter_var($requested??$session['organisation_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if($explicit&&$context===false){return new Response('Organisation unavailable.',403);}
-            if($context!==false){try{$organisationShell=$organisations->workspace($reference,$context);$session['organisation_id']=$context;}catch(DomainException){unset($session['organisation_id']);if($explicit){return new Response('Organisation access is no longer available.',403);}}}
+            if($context!==false){try{$organisationShell=$organisations->workspace($reference,$context);if((int)($session['organisation_id']??0)!==$context){unset($session['hire_selection'],$session['hire_rule_preview'],$session['event_quote'],$session['event_return'],$session['booking_notice'],$session['event_notice']);}$session['organisation_id']=$context;}catch(DomainException){unset($session['organisation_id']);if($explicit){return new Response('Organisation access is no longer available.',403);}}}
             if($page==='dashboard'&&$organisationShell===null){$landing=$organisations->landing($reference);return new Response('',303,['Location'=>$landing!==null?'/index.php/account/dashboard?organisation='.$landing:'/index.php/account/organisations']);}
             $view=$this->view->with(['organisationShell'=>$organisationShell]);
         }
