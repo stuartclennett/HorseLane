@@ -132,3 +132,9 @@ New inline/member contact creation does not assert independent account-claim age
 - Actual canonical Alex views returned 200 for member creation, the existing In-hand class editor, Nina’s still-pending order and the show editor. Preparation regenerated the same private m7-uat.html with the permanent profiles/passwords at the top and **five changed-only groups**, direct links/expected outcomes and private guest-code retrieval. No previously successful unrelated UAT is requested. Nina’s resolution remains an owner action.
 
 Outstanding: privileged lookup maintenance UI and remaining configurable-list adapters stay pending the owner's admin/MFA decision; this is not claimed implemented/verified. All established launch/privacy/manual testing gates remain. M7 awaits owner acceptance; no merge, deployment or M8.
+
+### F70 publication result
+
+Implementation e8840b2a620cf1b5b850924f93ec045c8b618d21 is pushed to codex/m7-clubs-competitions-tuition. [CI 50773163062](https://github.com/stuartclennett/HorseLane/actions/runs/50773163062) passed MariaDB **11.8.9 and 11.8.10**, each with **206 tests / 1,585 assertions**, lint, asset consistency, strict Composer/platform checks and zero dependency advisories. The initial 11.8.9 image download was registry-rate-limited before tests; its failed-job-only retry passed without code/test changes. This final complete suite includes the later focused assertions and supersedes checkpoint counts above.
+
+The 41 included files were reviewed against 10 protected password values with zero credential/private-key/excluded-file hits. No private guide/passwords, snapshots, runtime logs, uploads, marketing or unrelated owner files are committed. The evidence-only follow-up remains on the same branch and its CI is checked separately. Main remains unchanged; M7 is pending owner acceptance, with admin lookup activation/adapters explicitly outstanding and all launch/manual gates retained.
