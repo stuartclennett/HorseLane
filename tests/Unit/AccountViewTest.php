@@ -78,7 +78,7 @@ final class AccountViewTest extends TestCase
     }
     private function page(string $page,array $changes=[]):string
     {
-        return (new Renderer(dirname(__DIR__,2).'/views'))->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
+        return (new Renderer(dirname(__DIR__,2).'/views'))->with(['organisationShell'=>$changes['organisationShell']??null])->render('account',array_replace(['page'=>$page,'surface'=>'my','environment'=>'test','actor'=>['display_name'=>'Fictional actor'],'data'=>[],'error'=>null,'fieldErrors'=>[],'postedAction'=>'','values'=>[],'notice'=>null,'csrf'=>str_repeat('a',64),'operation'=>str_repeat('b',32)],$changes));
     }
     public function testStableRegisteredNamesAndContextualHorseActions():void
     {
@@ -122,7 +122,8 @@ final class AccountViewTest extends TestCase
         self::assertSame(0,$x->query('//aside//section[@aria-label="Development tools"]')->length);self::assertSame(0,$x->query('//main//*[@class="hl-reference-notice mb-4"]')->length);
         $html=$this->page('settings');
         self::assertStringContainsString('Design reference',$html);self::assertStringContainsString('Change password',$html);self::assertStringContainsString('Change login email',$html);
-        $html=$this->page('password',['surface'=>'app','data'=>['navigation_organisation'=>['id'=>1,'name'=>'Fictional yard']]]);
+        $shell=['organisation'=>['id'=>1,'name'=>'Fictional yard'],'types'=>['livery'],'sites'=>['horse.read'=>[1]],'capabilities'=>['organisation.manage'=>false,'activity.read'=>false,'contact.read'=>false],'facilities'=>[]];
+        $html=$this->page('password',['surface'=>'app','organisationShell'=>$shell]);
         @$dom->loadHTML($html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING);$x=new \DOMXPath($dom);
         self::assertSame('/index.php/account/settings',$x->evaluate('string(//aside//a[@aria-current="page"]/@href)'));
         self::assertSame(1,$x->query('//aside//a[contains(@href,"view=horses")]')->length);

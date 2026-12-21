@@ -628,3 +628,11 @@ Owner final M4 UAT passed; M4 is accepted and merged to main with both MariaDB C
 ## Current local M6 authority — F60
 
 The owner approves M6_FACILITIES_AND_PUBLIC_HIRE.md completely from accepted M5 main. It governs local facilities/public hire, optional organisation-wide approval with first booking as request, safe public projection, verified guest/account access, recurring rules, exact quote/history, atomic slots/blocks and synthetic notifications. This supersedes conflicting older proposed booking/public-flow details only for the approved slice. M7 competitions, M8 finance/payment/subscriptions and M9 launch requirements remain retained and unauthorised here. No M6 merge, hosting, real data/mail/payment or restricted system changes are authorised before separate approval; preserve all backlog and launch gates.
+
+## Current local M7 authority — F68
+
+Owner approves M7_CLUBS_COMPETITIONS_AND_TUITION.md as one local milestone after accepted/passing M6/M6.5 main. Add premises-free equestrian instructor activities alongside livery, club and venue; support clubs/members/guardian representation/teams, common events and owned/external venue arrangements, competition entries/manual results, private lessons and clinics. An activity is not a person, operational location or subscription. Reuse current identity, Directory, horse consent, reservations, guests, calendars and notifications; exact GBP fee/terms snapshots are not payment. This approved slice supersedes earlier proposed/open module defaults only where explicitly settled in M7; finance/production/advanced scoring gates remain. See M7_REVIEW.md for actual results. No M7 merge, hosting or M8 authority.
+
+## Organisation workspace standard — F69
+
+Each organisation has a named, activity-aware dashboard and combined permitted navigation; organisation opening/breadcrumbs return there. Persist the last accessible organisation across app sessions with current-access revalidation and sole/chooser/eligible-onboarding fallback. Retain Choose / create organisation and enforce account-level creation allowances server-side, excluding employment/member access. Configurable local development entitlements prepare M8 without commercial pricing or subscription billing. See UI_Design.md and ARCHITECTURE.md for the shared-shell contract; organisation activities remain non-exclusive.

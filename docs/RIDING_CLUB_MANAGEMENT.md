@@ -46,3 +46,7 @@ Family/junior membership pricing, eligibility, guardian verification/visibility 
 ## Current sequencing and calendar integration — F57
 
 DEVELOPMENT_ROADMAP.md now places facilities/public hire in M6, clubs/competitions in M7, finance/payments/subscriptions in M8 and operational launch in M9. Retain all existing requirements/gates. M5 manual external events are not bookings/entries; when this module is authorised, project eligible source records into the existing shared calendar/reminder service rather than duplicating manual events or schedulers. No implementation of this module is authorised by M5.
+
+## Approved local M7 implementation — F68
+
+M7_CLUBS_COMPETITIONS_AND_TUITION.md supersedes earlier proposed membership/team workflow defaults for the approved local slice: configurable annual/monthly exact fees (including zero), dated terms/history, manual renewal, simple verified applications, explicit staff-confirmed junior/guardian representation, scoped team management and audience-previewed synthetic operational messages. No email-only identity linking or public member/contact directory. Membership eligibility is date-aware and concerns the participating rider, independently of the booker/payer. Finance, automatic subscriptions, advanced team scoring and launch guardian/privacy gates remain deferred.

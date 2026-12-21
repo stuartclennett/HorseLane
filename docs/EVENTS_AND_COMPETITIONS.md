@@ -61,3 +61,7 @@ Stripe is preferred; Connect/funds flow remains subject to D10 review. Disciplin
 ## Current sequencing and calendar integration — F57
 
 DEVELOPMENT_ROADMAP.md now places facilities/public hire in M6, clubs/competitions in M7, finance/payments/subscriptions in M8 and operational launch in M9. Retain all existing requirements/gates. M5 manual external events are not bookings/entries; when this module is authorised, project eligible source records into the existing shared calendar/reminder service rather than duplicating manual events or schedulers. No implementation of this module is authorised by M5.
+
+## Approved local M7 implementation — F68
+
+Follow M7_CLUBS_COMPETITIONS_AND_TUITION.md for the approved common event/classes/sessions, atomic multi-class entry and capacity/holds, M6 guest/approval/ban reuse, multi-facility venue reservation, manual running orders/results and instructor/clinic workflows. Public results require explicit adult display consent; junior display is conservatively disabled in this first local slice. Venue directions remain private to authorised participants/management; public-safe venue descriptions are separate. Membership is checked for the actual represented rider at the event date, not merely the booker. Financial snapshots create no invoice/payment/refund. The older proposed defaults/gates above remain historical except where M7 explicitly supersedes them; advanced scoring, cross-organisation availability and finance remain later work.

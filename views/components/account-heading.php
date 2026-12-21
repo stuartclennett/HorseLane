@@ -12,4 +12,4 @@ if($page==='livery'){
     if($collection!==null){foreach($data['livery'][$collection]??[] as $record){if((int)$record['id']===$entity){$name=$record['name']??$record['horse_name'];$heading=in_array($screen,['horse','package','customer'],true)?$name:$heading.' — '.$name;break;}}}
 }
 ?>
-<h1 class="mb-4"><?= H::escape($heading) ?></h1>
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4"><h1 class="mb-0"><?= H::escape($heading) ?></h1><?php if($page==='dashboard'&&!empty($organisationShell['switch'])): ?><a class="btn btn-outline-primary" href="/index.php/account/organisations">Switch Organisation</a><?php endif; ?></div>

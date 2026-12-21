@@ -13,7 +13,7 @@ use PDO;
 final readonly class OrganisationService
 {
     private Closure $clock;
-    public function __construct(private PDO $pdo, private IdentityService $identity, private SyntheticDelivery $delivery, ?Closure $clock = null)
+    public function __construct(private PDO $pdo, private IdentityService $identity, private SyntheticDelivery $delivery, ?Closure $clock = null, private ?int $developmentOrganisationLimit = 25)
     { $this->clock = $clock ?? static fn(): int => time(); }
 
     public function create(string $reference, string $name, string $timezone, string $type, string $operation): int
@@ -24,6 +24,8 @@ final readonly class OrganisationService
             $query = $this->pdo->prepare('SELECT id,creation_digest FROM organisations WHERE created_by=? AND creation_key=? FOR UPDATE');
             $query->execute([$actor['account_id'], $operation]); $old = $query->fetch();
             if ($old) { $this->requireCapability((int) $old['id'], $actor['account_id'], 'organisation.manage'); if (!hash_equals($old['creation_digest'], $digest)) { throw new DomainException('Operation already used with different data.'); } return (int) $old['id']; }
+            $allowance=$this->allowanceFor($actor['account_id']);
+            if(!$allowance['can_create']){throw new DomainException('Organisation creation allowance reached. Existing employment or membership does not consume this allowance.');}
             $this->pdo->prepare('INSERT INTO organisations(public_id,name,timezone,created_by,creation_key,creation_digest,created_at) VALUES (?,?,?,?,?,?,?)')
                 ->execute([bin2hex(random_bytes(16)), $name, $timezone, $actor['account_id'], $operation, $digest, $this->date()]);
             $id = (int) $this->pdo->lastInsertId();
@@ -37,8 +39,42 @@ final readonly class OrganisationService
     public function organisations(string $reference, string $surface = 'app'): array
     {
         return $this->identity->asActor($reference, $surface, function ($actor): array {
-            $q = $this->pdo->prepare("SELECT DISTINCT o.id,o.name,o.state FROM organisations o JOIN organisation_access_assignments g ON g.organisation_id=o.id JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) ORDER BY o.id FOR UPDATE");
+            $q = $this->pdo->prepare("SELECT DISTINCT o.id,o.name,o.state,(SELECT GROUP_CONCAT(DISTINCT a.type ORDER BY a.type SEPARATOR ', ') FROM organisation_activities a WHERE a.organisation_id=o.id AND a.state<>'archived') AS activity_types FROM organisations o JOIN organisation_access_assignments g ON g.organisation_id=o.id JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) ORDER BY o.id FOR UPDATE");
             $q->execute([$actor['account_id'], $this->date(), $this->date()]); return $q->fetchAll();
+        });
+    }
+
+    private function allowanceFor(int $account):array
+    {
+        $q=$this->pdo->prepare('SELECT organisation_limit FROM account_creation_entitlements WHERE account_id=? FOR UPDATE');$q->execute([$account]);$limit=$q->fetchColumn();$limit=$limit===false?$this->developmentOrganisationLimit:(int)$limit;
+        // Current read: the session lookup may have established an older RR snapshot
+        // before this request waited for the account lock held by another creator.
+        $q=$this->pdo->prepare('SELECT id FROM organisations WHERE created_by=? FOR UPDATE');$q->execute([$account]);$used=count($q->fetchAll());
+        return ['limit'=>$limit,'used'=>$used,'can_create'=>$limit!==null&&$used<$limit];
+    }
+
+    public function creationAllowance(string $reference):array
+    {return $this->identity->asActor($reference,'app',fn($actor)=>$this->allowanceFor($actor['account_id']));}
+
+    /** A saved ID is a preference only; current capability grants remain authoritative. */
+    public function landing(string $reference):?int
+    {
+        $accessible=$this->organisations($reference);
+        return $this->identity->asActor($reference,'app',function($actor)use($accessible){$q=$this->pdo->prepare('SELECT last_organisation_id FROM account_workspace_preferences WHERE account_id=?');$q->execute([$actor['account_id']]);$last=(int)$q->fetchColumn();foreach($accessible as $org){if((int)$org['id']===$last){return $last;}}return count($accessible)===1?(int)$accessible[0]['id']:null;});
+    }
+
+    public function workspace(string $reference,int $org,bool $remember=true):array
+    {
+        $tenant=$this->view($reference,$org);$accessible=$this->organisations($reference);
+        return $this->identity->asActor($reference,'app',function($actor)use($tenant,$accessible,$org,$remember){
+            $q=$this->pdo->prepare("SELECT g.id FROM organisation_access_assignments g JOIN assignment_capabilities c ON c.organisation_id=g.organisation_id AND c.assignment_id=g.id WHERE g.organisation_id=? AND g.account_id=? AND c.capability IN ('organisation.read','location.read','facility.read') AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?) LIMIT 1 FOR UPDATE");$q->execute([$org,$actor['account_id'],$this->date(),$this->date()]);if(!$q->fetchColumn()){throw new DomainException('Access denied.');}$caps=[];
+            foreach(['organisation.manage','activity.read','activity.manage','location.read','location.manage','facility.read','facility.manage','contact.read','contact.manage','staff.read','horse.read','horse.manage'] as $cap){$caps[$cap]=$this->allowed($org,$actor['account_id'],$cap);}
+            $sites=[];foreach($tenant['locations'] as $site){foreach(['location.read','location.manage','facility.read','facility.manage','horse.read','horse.manage'] as $cap){if($this->allowed($org,$actor['account_id'],$cap,(int)$site['id'])){$sites[$cap][]=(int)$site['id'];}}}
+            $q=$this->pdo->prepare("SELECT id,type,name,state FROM organisation_activities WHERE organisation_id=? AND state<>'archived' ORDER BY id");$q->execute([$org]);$activities=$q->fetchAll();
+            if($remember){$this->pdo->prepare('INSERT INTO account_workspace_preferences(account_id,last_organisation_id) VALUES (?,?) ON DUPLICATE KEY UPDATE last_organisation_id=VALUES(last_organisation_id)')->execute([$actor['account_id'],$org]);}
+            $q=$this->pdo->prepare('SELECT id FROM teaching_instructors WHERE organisation_id=? AND account_id=? AND active=1');$q->execute([$org,$actor['account_id']]);$teaching=(bool)$q->fetchColumn();
+            $q=$this->pdo->prepare('SELECT id FROM club_teams WHERE organisation_id=? AND manager_account_id=? AND active=1 AND starts_on<=? AND (ends_on IS NULL OR ends_on>=?)');$q->execute([$org,$actor['account_id'],substr($this->date(),0,10),substr($this->date(),0,10)]);$teams=(bool)$q->fetchColumn();
+            return ['organisation'=>$tenant['organisation'],'activities'=>$activities,'types'=>array_values(array_unique(array_column($activities,'type'))),'capabilities'=>$caps,'sites'=>$sites,'locations'=>$tenant['locations'],'facilities'=>$tenant['facilities'],'switch'=>count($accessible)>1,'teaching'=>$teaching,'teams'=>$teams];
         });
     }
 
@@ -295,7 +331,7 @@ final readonly class OrganisationService
     private function date(int $plus=0): string { return gmdate('Y-m-d H:i:s',($this->clock)()+$plus).'.000000'; }
     private function name(string $value): string { $value=trim($value);if(!mb_check_encoding($value,'UTF-8')||mb_strlen($value)<1||mb_strlen($value)>120||preg_match('/[\x00-\x1f\x7f]/',$value)){throw new \HorseLane\Http\FormError('name','Enter a name of 1 to 120 characters.');}return $value; }
     private function zone(string $zone): void { if(!in_array($zone,\DateTimeZone::listIdentifiers(),true)){throw new \HorseLane\Http\FormError('timezone','Choose a valid time zone.');} }
-    private function type(string $type): void { if(!in_array($type,['livery','club','venue'],true)){throw new \HorseLane\Http\FormError('type','Choose an activity type.');} }
+    private function type(string $type): void { if(!in_array($type,['livery','club','venue','instructor'],true)){throw new \HorseLane\Http\FormError('type','Choose an activity type.');} }
     private function key(string $key): void { if(!preg_match('/\A[0-9a-f]{32,64}\z/D',$key)){throw new InvalidArgumentException('Invalid operation key.');} }
     private function digest(array $data): string { return hash('sha256',json_encode($data,JSON_THROW_ON_ERROR)); }
 }

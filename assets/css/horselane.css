@@ -79,3 +79,10 @@ body:has(.hl-account-shell) { min-height: 100dvh; display: flex; flex-direction:
 
 /* Personal diary: natural wrapping, shared Country Estate surfaces. */
 .hl-diary-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.hl-diary-entry{border-left:3px solid var(--hl-sage,#78856e)}.hl-diary-chart{display:block;width:100%;max-width:100%;height:auto;color:var(--hl-forest,#274536)}
+
+/* Authorised M7 running-order printing; ordinary portal layout is unchanged. */
+@page hl-event-list{size:A4 landscape;margin:12mm}
+@media print{.hl-event-print{page:hl-event-list;font-size:10pt}.hl-event-print thead{display:table-header-group}.hl-event-print tr{break-inside:avoid}.hl-event-print a{color:inherit;text-decoration:none}}
+
+/* Desktop navigation participates in shell height; mobile offcanvas retains its own scroll. */
+@media(min-width:992px){.hl-account-sidebar{position:relative;top:0;align-self:stretch;height:auto;min-height:calc(100vh - 76px)}.hl-account-sidebar .offcanvas-body{overflow:visible}}

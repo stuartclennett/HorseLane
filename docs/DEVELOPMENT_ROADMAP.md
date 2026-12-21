@@ -21,7 +21,7 @@ Proposed dependency-led build sequence for Codex. Product scope is agreed at hig
 | M5 Horse Care and Extended Operations | Care histories/documents, appointments, shared calendar/reminders and simple staff rota | Formally owner-accepted 17 Dec 2026 (F59); merge/main CI authorised; M5_REVIEW.md §8 records acceptance and outstanding launch/testing gates |
 | M6 Facilities and public hire | Location facility calendar, reservations, approval/bans, guest booking and public profile | Owner-accepted for local development 20 Dec 2026, including implemented UAT corrections (F67); regression/CI gates authorised main merge; M6_REVIEW.md records actual evidence and remaining launch gates |
 | M6.5 Personal horse diary | Author-private journal, intentional condition/behaviour scores, adjustable single-horse graphs and direct PDF | Owner-accepted for local development 20 Dec 2026 with M6 and implemented UAT corrections (F67); M6_5_REVIEW.md records actual evidence; regression/CI gates authorised main merge |
-| M7 Club and events | Memberships, external venue records, teams, communications, events/classes, guest entry/results | Specification must be agreed before implementation; no M7 implementation authority yet. Retain D13/D14, D03 participant authority, approved scoring/privacy and organiser/operator split/RC/EV cases |
+| M7 Clubs, competitions and tuition | Instructor activity, memberships, teams, communications, event/venue reservations, classes/guest entries/results, private lessons and clinics | Owner-approved for complete local implementation (F68), on codex/m7-clubs-competitions-tuition from passing accepted M6/M6.5 main. M7_CLUBS_COMPETITIONS_AND_TUITION.md and M7_REVIEW.md govern current scope/evidence. No merge, deployment or M8 before owner authority. |
 | M8 Finance, payments and subscriptions | Financial foundations/manual transactions, recurring charges, invoices, external payments, entitlements, platform subscription income, reports/exports | D04/D08/D09/D10 and invoice/period/correction/tax/terms approval; provider sandbox, idempotency/refund tests; no real funds without launch approval |
 | M9 Operational launch | Admin tools, Takeout/closure, backups/restore, monitoring, support, incident procedures | All relevant launch gates met; explicit owner sign-off; privacy/cessation and admin security tested |
 
@@ -196,3 +196,21 @@ Owner reports successful UAT and accepts both milestones subject to the already 
 Defer minor usability/cosmetic polish to a comprehensive end-to-end review once HorseLane is feature complete; preserve that review/backlog before operational launch rather than expanding the current milestone. All required security, accessibility, browser, logging privacy and launch work remains applicable. Unexecuted checks remain outstanding, not passed. Earlier milestone checkpoints retain their historical context.
 
 Publication completed: accepted M6/M6.5 merged to main as bed97e532dd504fda3f9238d0cf4b72d2e69103a; main CI 50665187600 passed both MariaDB versions (174 tests / 1,297 assertions each). A pre-test registry rate-limit failure cleared on the failed-job retry; see milestone reviews. No deployment or M7 implementation; outstanding launch/testing/privacy requirements and feature-complete review backlog remain.
+
+## Current M7 implementation checkpoint — F68
+
+The owner has approved M7_CLUBS_COMPETITIONS_AND_TUITION.md, including the instructor activity, clubs, competitions, private lessons and clinics. Earlier M7 specification holds are superseded for this local package. Implementation/evidence and the private grouped UAT reference are in M7_REVIEW.md. M7 still requires owner UAT acceptance before main merge; no deployment or M8 authority. Preserve the feature-complete end-to-end cosmetic/usability review and all launch/privacy/security/accessibility/browser/M0-B requirements.
+
+M7 local delivery is ready for owner UAT: implementation ebdd94c passed branch CI 50677838654 on both MariaDB versions (192 tests / 1,475 assertions each). See M7_REVIEW.md for the private grouped walkthrough and actual verification. M7 remains unaccepted and unmerged; M8 and deployment remain gated.
+
+M7 owner refinement F69 requires the permanent shared organisation dashboard/context/navigation and development account creation allowance before acceptance. This is part of the current M7 branch, not M8. See M7_REVIEW.md §7 and the focused opening section of the private grouped UAT guide. No acceptance/merge/deployment authority is inferred.
+
+M7 owner UAT corrections F70 are part of the same unmerged branch; see M7_REVIEW.md §8. Privileged lookup administration remains explicitly pending owner approval of its MFA/provisioning prerequisites. No M7 acceptance or M8 authority is inferred.
+
+## Current sequence and acceptance — F73 (21 December 2026)
+
+M7 Clubs, competitions and tuition is owner-accepted after focused UAT, with minor usability/cosmetic work carried into UX/end-to-end review/beta. Acceptance does not close unexecuted accessibility, browser, security, logging privacy, admin activation or launch/M0-B gates. Final regression/CI, M7 main integration and main CI are authorised; see M7_REVIEW.md for evidence.
+
+Insert **M7.5 UX redesign** before M8. Following successful M7 main CI, implement one coordinated package on `codex/m7-5-ux-redesign`: shared design/shell → application-wide terminology → personal portal → livery yard → clubs/shows/instructors → public booking/events → integrated responsive/accessibility/regression verification. `UX_Design.md`, `Terminology.md` and the supplied visual handover define the visual scope; functional specifications and accepted M7 decisions retain behavioural authority. Deliver real portal changes, a grouped private visual UAT and M7_5_REVIEW.md. No M7.5 main merge, LAN/hosted deployment or M8 authority.
+
+Retain M8 finance/payments/subscriptions and M9 operational launch, all deferred module requirements, comprehensive end-to-end review and beta testing. Current M7.5 authority supersedes earlier next-milestone holds for this scope only.

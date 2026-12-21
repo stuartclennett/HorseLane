@@ -273,3 +273,25 @@ Additive migration 0016_personal_horse_diary introduces horse_diary_entries (aut
 ## Booking approval default amendment — F66
 
 Migration 0017 changes only hire_policies.approval’s default to none. Existing stored choices are untouched; lazy policy creation explicitly selects none. The primary owner-UAT venue is separately configured to None through the normal audited policy service. No booking, guest verification or preference schema changes.
+
+## Reviewed M7 additive schema — 0018–0021 (F68)
+
+0018 extends the activity constraint with instructor and adds club membership types/dated snapshotted periods, guardian/member account references, teams/history/attendance, teaching instructors/rules/blocks, common organised events/items, atomic orders/entries, messages/recipient references and protected audit. 0019 provides an explicit account-to-booking-contact reference without customer profile-sharing authority. 0020 adds bounded per-entry historical access receipts and an optional local hirer contact. 0021 adds optimistic instructor-block revisions. Every new table explicitly uses InnoDB; composite tenant FKs reinforce service checks. Existing migration files/data are unchanged. Fees/terms and event-scoped horse/rider names are immutable snapshots except explicit audited amendments; no financial ledger or payment state is created.
+
+Test rehearsal preceded dev execution. Protected pre-migration snapshot: 72 tables, SHA256 28b6193545abfae86147e50a9f1b16a59848b26643d4fde74ed9908a011e9847; all 1,937 original rows compared unchanged after 0018–0021. No destructive down/reset; preserve additive history or review a forward repair. Detailed current verification and limitations belong in M7_REVIEW.md.
+
+### M7 ordinary-lesson reservation amendment — 0022
+
+Private lesson availability is an offer, not a whole-horizon facility block. 0022 adds event_items.reservation_block_id and hire_blocks.participation_order_id. A generated block must retain an originating order or a real creating account; nullable created_by represents an accountless guest without falsely attributing the action to an operator. Existing operator blocks retain their original account provenance. Composite tenant/source FKs reinforce the service proof. M6 hire, event hires and booked lesson intervals share the same organisation mutex and conflict predicate. Expiry/withdrawal releases only an empty lesson's generated block; clinic/event parent hires remain independent. Generated blocks are managed through their originating booking, not editable through the generic block form.
+
+Protected pre-0022 snapshot: 90 tables, SHA256 8872f2e41bc964f0e216a32322cf1c42269a192fb2cacd53841a9f766879905f; all 2,226 existing rows compared unchanged. Reviewed rollback remains additive retention/forward repair, never an automatic destructive down.
+
+## Organisation workspace metadata — F69 / migration 0023
+
+account_workspace_preferences stores one nullable last_organisation_id per account, revalidated before use; it grants nothing. account_creation_entitlements stores a development-only organisation_limit override per account. Existing created_by provenance supplies creation usage, independent of staff/member associations. Both tables explicitly use InnoDB; no business/history rows are rewritten. Recovery retains these additive metadata tables while reverting application code or applying a forward repair, rather than destructive down/reset.
+
+## M7 show metadata and lookup references — F70
+
+0024 adds business_lookup_values with immutable composite identifiers, retirement/revisions, and class-type/discipline FKs; show is_published and operational_status are separate from visibility and the compatible runtime status. Classes gain nullable type code, judge name and jump height in cm. Existing timing/facility IDs and historical entry fee/terms snapshots remain unchanged. 0025 conservatively leaves legacy cancelled shows unadvertised where earlier publication cannot be established, without changing their status/entries/history. It follows the already-rehearsed immutable 0024 checksum; no migration-history rewriting or database reset.
+
+Club contact fields reuse contacts.profile_json, existing telephone methods and address fields, with profile revision checks. No parallel member-person/address database is created. Inline entry review creates no contact; final confirmation creates one local contact atomically and an idempotent retry reuses the order.

@@ -225,3 +225,31 @@ Owner reports successful UAT on 20 December 2026 and accepts M6/M6.5 including i
 Accepted M6/M6.5 branch f1cfd92 passed CI 50664863968 on both MariaDB versions (174 tests/1,297 assertions each). Main integration is authorised by F67; see both milestone reviews for actual subsequent main CI. Do not deploy or start M7 without an agreed specification and owner implementation authority.
 
 Publication completed: accepted M6/M6.5 merged to main as bed97e532dd504fda3f9238d0cf4b72d2e69103a; main CI 50665187600 passed both MariaDB versions (174 tests / 1,297 assertions each). A pre-test registry rate-limit failure cleared on the failed-job retry; see milestone reviews. No deployment or M7 implementation; outstanding launch/testing/privacy requirements and feature-complete review backlog remain.
+
+## Current authority — complete local M7 (F68)
+
+Owner approves docs/M7_CLUBS_COMPETITIONS_AND_TUITION.md as one complete local milestone, including instructor activities, clubs, competitions, private lessons and clinics. Implement on codex/m7-clubs-competitions-tuition from accepted main c59cdb9 (final CI 50665759303 passed both MariaDB versions). Use F48 routine migration/commit/push/CI authority and existing canonical demonstration profiles/data. Deliver one grouped private UAT walkthrough and docs/M7_REVIEW.md. No merge, deployment, M8, system changes, live mail/payment/data or physical desktop control. Earlier M7 specification holds are superseded for this approved scope only.
+
+M7 implementation handover: dedicated branch codex/m7-clubs-competitions-tuition; schema 0018–0022 rehearsed/applied with protected snapshots and original-row preservation. See docs/M7_REVIEW.md for current actual verification/publication status and limits. One private grouped UAT guide at C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/m7-uat.html, regenerated with bin/prepare-m7-uat.php --desk without resetting data; credentials remain only in that private guide/registry. Canonical users are reused, including Jamie's limited instructor designation. M7 remains unaccepted/unmerged; no deployment or M8. Preserve all launch/privacy/browser/accessibility/M0-B requirements and owner untracked Ideas/Reference material.
+
+M7 publication checkpoint: implementation ebdd94c passed branch CI 50677838654 on MariaDB 11.8.9/11.8.10 (192 tests / 1,475 assertions each). Ready for owner UAT; see M7_REVIEW.md and the private grouped guide above. No M7 acceptance, merge, deployment or M8 authority is implied. Evidence-only follow-up stays on this branch.
+
+## Current M7 owner refinement — F69
+
+Before acceptance, deliver the shared named organisation dashboard, persistent/revalidated last organisation, account-level development creation allowance and activity/capability-aware combined navigation. See M7_REVIEW.md §7, UI_Design.md and ARCHITECTURE.md. Migration 0023 is additive account metadata; preserve all existing data and scoped security. The private M7 guide now starts with a focused shared-shell walkthrough using the permanent profiles. Work remains on codex/m7-clubs-competitions-tuition; no merge, deployment or M8 authority.
+
+## Current M7 owner corrections — F70
+
+Complete the member contacts, Shows → Classes → Entries, independent publication/status/eligibility, automatic competition confirmation, inline organiser participant entry, public-calendar links and shared sidebar coverage on the existing M7 branch. See M7_REVIEW.md §8 for evidence and the changed-only private m7-uat.html guide. Migrations 0024/0025 preserve original fields/history. Owner explicitly keeps privileged admin activation pending; do not add TOTP, grant Alex admin rights or bypass E07. Stable lookup data is not an activated admin maintenance UI; that requirement remains outstanding. No merge, deployment or M8 authority.
+
+## Current focused M7 editor correction — F71
+
+Correct populated event/show dates with existing entries; preserve exact timestamps on unrelated saves. Replace the event editor's Business Activity and scattered venue controls with inferred internal activity and one own/existing-external/new Venue section, including atomic inline external venue creation. Use everyday equestrian/business labels; see UI_Design.md and M7_REVIEW.md §9. No schema/system changes or wider redesign. Existing M7 branch, acceptance/admin holds and no merge/deployment/M8 restrictions remain.
+
+## Current focused M7 class correction — F72
+
+Apply plain English to every new/modified screen; comprehensive wording/design review remains future work. Class means show competition; session means facility hire or tuition. Use Organisation → Shows → Show → Edit Class breadcrumbs. Keep saved class times/exact unchanged instants, permit descriptive edits and confirmed/conflict-checked timetable amendments with existing entries retained and synthetic participant updates. Preserve capacities, resources, eligibility and historical fee snapshots. Shared feedback deduplicates problems and never assigns general conflicts to unrelated fields. See M7_REVIEW.md §10 and the same private changed-only UAT guide. Owner-supplied UX_Design.md has a narrowly appended F72 rule; its other proposals and unrelated untracked UX assets are not automatically approved. Existing M7 branch/admin/acceptance holds remain; no merge, deployment or new milestone.
+
+## Current authority — F73: M7 acceptance and M7.5 UX redesign
+
+Owner accepts M7 following focused UAT, authorises final regression/CI and its main merge, and requires passing main CI before starting M7.5. Preserve unexecuted manual accessibility/security/browser/launch requirements and the deferred privileged-admin activation. Then implement all seven UX_Design.md workstreams on a dedicated `codex/m7-5-ux-redesign` branch, using the supplied ZIP README/specification/Terminology/mock-ups/screens/assets. Visual authority is the handover; accepted functionality/security/data authority is unchanged. Reasonable visual/implementation choices are delegated, material choices recorded. Preserve all accounts/data/photos/history and existing shared services. Marketing remains excluded. No physical desktop control, restricted system changes, LAN/hosted deployment, M7.5 main merge or later milestone without separate authority.

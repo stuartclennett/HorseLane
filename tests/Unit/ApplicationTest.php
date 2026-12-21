@@ -69,7 +69,7 @@ final class ApplicationTest extends TestCase
     public function testEnabledPortalRootsOpenActualAccountWorkflowsWithoutChangingReferenceRoute(): void
     {
         $config=new Config('local',true,$this->private,['my.horselane.test'=>'my','app.horselane.test'=>'app'],true,$this->private.'/not-loaded.json');$app=new Application($config,$this->root);$session=[];
-        foreach(['my'=>'home','app'=>'organisations'] as $surface=>$page){$response=$app->handle(new Request('GET',$surface.'.horselane.test','/',true,'127.0.0.1'),$surface,$session);self::assertSame(302,$response->status);self::assertSame('/index.php/account/'.$page,$response->headers['Location']);}
+        foreach(['my'=>'home','app'=>'home'] as $surface=>$page){$response=$app->handle(new Request('GET',$surface.'.horselane.test','/',true,'127.0.0.1'),$surface,$session);self::assertSame(302,$response->status);self::assertSame('/index.php/account/'.$page,$response->headers['Location']);}
         self::assertSame(200,$app->handle(new Request('GET','app.horselane.test','/design-system',true,'127.0.0.1'),'app',$session)->status);
     }
 
