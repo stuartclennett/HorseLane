@@ -10,10 +10,10 @@ document.addEventListener('DOMContentLoaded', () => {
         for(let parent=control.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
         return control;
     };
-    const linkError=(control,message,summary)=>{if(!summary)return;const link=document.createElement('a');link.className='d-block';link.href='#'+control.id;link.textContent=(document.querySelector('label[for="'+CSS.escape(control.id)+'"]')?.textContent.trim()||control.name)+': '+message;link.addEventListener('click',()=>control.focus());summary.appendChild(link);};
+    const linkError=(control,message,summary)=>{if(!summary)return;const existing=Array.from(summary.querySelectorAll('a')).find(a=>a.getAttribute('href')==='#'+control.id||a.textContent.trim()===message);if(existing){existing.addEventListener('click',()=>control.focus());return;}if(Array.from(summary.querySelectorAll('li,p')).some(e=>e.textContent.trim()===message)||summary.textContent.trim()===message)return;const link=document.createElement('a');link.className='d-block';link.href='#'+control.id;link.textContent=(document.querySelector('label[for="'+CSS.escape(control.id)+'"]')?.textContent.trim()||control.name)+': '+message;link.addEventListener('click',()=>control.focus());summary.appendChild(link);};
     document.querySelectorAll('form[data-field-errors]').forEach(form=>{
-        const errors=JSON.parse(form.dataset.fieldErrors||'{}');for(const [name,message] of Object.entries(errors)){
-            const control=Array.from(form.elements).find(c=>(c.name===name||c.name===name+'[]')&&c.type!=='hidden');if(control){showFieldError(control,message);linkError(control,message,document.querySelector('[data-error-summary]'));}
+        const errors=JSON.parse(form.dataset.fieldErrors||'{}');for(const [name,message] of Object.entries(errors)){if(!name)continue;
+            const control=Array.from(form.elements).find(c=>(c.name===name||c.name===name+'[]')&&c.matches('input,select,textarea')&&c.type!=='hidden'&&!c.disabled);if(control){showFieldError(control,message);linkError(control,message,document.querySelector('[data-error-summary]'));}
         }
     });
     document.querySelectorAll('form[method="post"]').forEach(form=>form.addEventListener('submit',event=>{

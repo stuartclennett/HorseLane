@@ -16,6 +16,38 @@ class EventsTest extends DatabaseTestCase
     protected function eventInput(array $extra=[]):array{return array_replace(['title'=>'Summer show','kind'=>'competition','venue_name'=>'Meadow Arena','venue_confirmed'=>'1','starts_at'=>$this->day(8).'T09:00','ends_at'=>$this->day(8).'T17:00','opens_at'=>$this->day().'T00:00','closes_at'=>$this->day(7).'T17:00','status'=>'published','visibility'=>'public','eligibility'=>'open','terms'=>'Follow organiser instructions.','hire_price'=>'0'],$extra);}
     protected function itemInput(array $extra=[]):array{return array_replace(['name'=>'Novice show jumping','discipline'=>'show-jumping','starts_at'=>$this->day(8).'T10:00','ends_at'=>$this->day(8).'T11:00','price'=>'12.50','capacity'=>'2','horse_required'=>'1'],$extra);}
     protected function select(int $item,array $extra=[]):array{return [array_replace(['item_id'=>$item,'horse_name'=>'Willow','registered_name'=>'Willow of Bracken Vale','rider_name'=>'Olivia Banks','public_consent'=>'1'],$extra)];}
+    public function testPopulatedClassCanBeEditedAndRescheduledWithEntriesPreserved():void
+    {
+        $owner=$this->actor('Alex Morton');$rider=$this->actor('Olivia Banks');$org=$this->club($owner);$auth=$this->auth($owner,'app');$e=$this->events->saveEvent($auth,$org,null,$this->eventInput());
+        $input=['name'=>'In-hand showing','class_type_code'=>'in-hand','class_date'=>$this->day(8),'start_time'=>'10:00','price'=>'12.50','capacity'=>'2','area'=>'Ring Two','judge_name'=>'Grace Morgan','instructions'=>'Follow the steward'];
+        $id=$this->events->saveItem($auth,$org,$e,null,$input);$order=$this->enter($this->auth($rider),$org,$this->select($id));$this->enter($this->auth($rider),$org,$this->select($id,['horse_name'=>'Bluebell']));
+        $q=new EventQueries($this->events);$entry=$q->order($this->auth($rider),$org,$order)['entries'][0];
+        // Legacy second precision must not become an amendment merely by opening a minute-precision form.
+        $this->events->sql('UPDATE event_items SET starts_at=?,ends_at=? WHERE id=?',[$this->day(8).' 09:00:23',$this->day(8).' 10:00:23',$id]);
+        $old=$q->detail($auth,$org,$e)['items'][0];$form=array_replace($input,['revision'=>$old['revision'],'instructions'=>'Arrive at the collecting ring in good time.']);
+        $this->events->saveItem($auth,$org,$e,$id,$form);$after=$q->detail($auth,$org,$e)['items'][0];self::assertSame($old['starts_at'],$after['starts_at']);self::assertSame($old['ends_at'],$after['ends_at']);self::assertSame($old['instructions']!==$after['instructions'],true);
+        $move=array_replace($form,['revision'=>$after['revision'],'start_time'=>'12:00']);
+        try{$this->events->saveItem($auth,$org,$e,$id,$move);self::fail('Unconfirmed timetable change saved.');}catch(\HorseLane\Http\FormError $error){self::assertSame('confirm_timetable_change',$error->field);}
+        $this->events->saveItem($auth,$org,$e,$id,$move+['confirm_timetable_change'=>'1']);$moved=$q->detail($auth,$org,$e)['items'][0];self::assertSame($this->day(8).'T12:00',EventFields::local($moved['starts_at']));self::assertSame(3600,strtotime($moved['ends_at'])-strtotime($moved['starts_at']));self::assertSame(2,$moved['reserved']);
+        $afterEntry=$q->order($this->auth($rider),$org,$order)['entries'][0];foreach(['id','item_id','status','price_pence','snapshot_json'] as $key){self::assertSame($entry[$key],$afterEntry[$key]);}
+        self::assertGreaterThan(0,(int)$this->events->rows("SELECT COUNT(*) AS n FROM care_notifications WHERE source_kind='entry' AND source_id=? AND source_revision=? AND event='updated' AND account_id=? AND state='pending'",[$afterEntry['id'],$afterEntry['revision'],$rider['account_id']])[0]['n']);
+        $job=$this->events->rows("SELECT * FROM care_notifications WHERE source_kind='entry' AND source_id=? AND source_revision=? AND event='updated' AND account_id=? AND state='pending'",[$afterEntry['id'],$afterEntry['revision'],$rider['account_id']])[0];$payload=\HorseLane\Events\EventNotifications::payload($this->events,$job);self::assertStringStartsWith('Class updated: ',$payload['title']);self::assertSame('12:00',$payload['time']);
+        $this->events->saveItem($auth,$org,$e,null,array_replace($input,['name'=>'Ridden showing','start_time'=>'14:00']));
+        $conflict=array_replace($move,['revision'=>$moved['revision'],'start_time'=>'14:00','confirm_timetable_change'=>'1']);
+        try{$this->events->saveItem($auth,$org,$e,$id,$conflict);self::fail('Ring overlap saved.');}catch(\HorseLane\Http\FormError $error){self::assertSame('',$error->field);}
+        $this->denied(fn()=>$this->events->saveItem($auth,$org,$e,$id,array_replace($move,['revision'=>$moved['revision'],'capacity'=>'1'])));
+        $this->denied(fn()=>$this->events->saveItem($auth,$org,$e,$id,array_replace($move,['revision'=>$moved['revision'],'class_type_code'=>'ridden'])));
+        $this->denied(fn()=>$this->events->saveItem($this->auth($rider,'app'),$org,$e,$id,array_replace($move,['revision'=>$moved['revision']])));
+        self::assertSame($moved['starts_at'],$q->detail($auth,$org,$e)['items'][0]['starts_at']);
+    }
+    public function testClassTimetableChangeRetainsItsFacilityReservationAndRejectsOverlap():void
+    {
+        $owner=$this->actor();$rider=$this->actor();[$org,$site,$facility]=$this->ownedLessons($owner);$auth=$this->auth($owner,'app');$show=$this->events->saveEvent($auth,$org,null,$this->eventInput(['location_id'=>$site]));$this->events->reserveVenue($auth,$org,$show,['revision'=>'1','facilities'=>[(string)$facility]]);
+        $id=$this->events->saveItem($auth,$org,$show,null,$this->itemInput(['facility_id'=>$facility]));$this->events->saveItem($auth,$org,$show,null,$this->itemInput(['name'=>'Ridden showing','facility_id'=>$facility,'starts_at'=>$this->day(8).'T12:00','ends_at'=>$this->day(8).'T13:00']));$order=$this->enter($this->auth($rider),$org,$this->select($id));$q=new EventQueries($this->events);$before=$q->detail($auth,$org,$show);$block=$this->events->rows('SELECT * FROM hire_blocks WHERE id=?',[$before['event']['block_id']])[0];
+        $form=['revision'=>'1','name'=>'Novice show jumping','class_type_code'=>'show-jumping','class_date'=>$this->day(8),'start_time'=>'12:00','price'=>'12.50','capacity'=>'2','confirm_timetable_change'=>'1'];
+        try{$this->events->saveItem($auth,$org,$show,$id,$form);self::fail('Facility collision saved.');}catch(\HorseLane\Http\FormError $error){self::assertSame('',$error->field);}
+        $form['start_time']='11:00';$this->events->saveItem($auth,$org,$show,$id,$form);$after=$q->detail($auth,$org,$show);self::assertSame($before['event']['block_id'],$after['event']['block_id']);self::assertSame($block,$this->events->rows('SELECT * FROM hire_blocks WHERE id=?',[$block['id']])[0]);self::assertSame('confirmed',$q->order($this->auth($rider),$org,$order)['entries'][0]['status']);
+    }
     protected function enter(array $auth,int $org,array $selections):int{$q=$this->events->quote($auth,$org,$selections,['responsible'=>'1']);return $this->events->enter($auth,$org,$selections,['responsible'=>'1','terms'=>'1','quote_hash'=>$q['hash'],'operation'=>bin2hex(random_bytes(16))]);}
     public function testRegisteredEntriesCapacityDuplicatesPrivacyAndWithdrawal():void
     {

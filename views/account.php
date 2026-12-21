@@ -31,7 +31,8 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 <?= $this->render('components/account-heading',compact('titles','page','screen','entity','data')) ?>
 <?php $crumbs=[['label'=>$surface==='my'?'Personal portal':'Organisations','href'=>$surface==='my'?'/index.php/account/home':'/index.php/account/organisations']];$context=$data['tenant']['organisation']??null;if($context){$crumbs[]=['label'=>$context['name'],'href'=>'/index.php/account/dashboard?organisation='.(int)$context['id']];}if($page==='horses'){$crumbs[]=['label'=>'Horses','href'=>'/index.php/account/horses'];}if($page==='livery'){$crumbs[]=['label'=>'Horses and livery','href'=>'/index.php/account/livery?organisation='.(int)($context['id']??0)];}$crumbs[]=['label'=>ucfirst(str_replace('-',' ',in_array($page,['horses','livery'],true)?$screen:$page))];echo $this->render('components/breadcrumbs',['items'=>$crumbs]); ?>
 
-<?php if($error): ?><div class="alert alert-danger" role="alert" tabindex="-1" data-error-summary id="account-errors"><h2 class="h5">Please review this request</h2><p><?= H::escape($error) ?></p><?php foreach($fieldErrors as $key=>$message): ?><a class="d-block" href="#form-<?= H::escape(in_array($page,['organisation','horses','livery'],true)?$postedAction:$page) ?>-<?= H::escape($key) ?>"><?= H::escape($message) ?></a><?php endforeach; ?></div><?php endif; ?>
+<?php $feedbackTargets=[];foreach(array_keys($fieldErrors) as $key){if(in_array($key,['','revision','version','operation','action'],true)){continue;}$feedbackTargets[$key]='form-'.(in_array($page,['organisation','horses','livery'],true)?$postedAction:$page).'-'.$key;} ?>
+<?= \HorseLane\View\FieldFeedback::summary($error,$fieldErrors,$feedbackTargets) ?>
 <?php if(is_string($notice)): ?><div class="alert alert-success" role="status"><?= H::escape($notice) ?></div><?php endif; ?>
 <?php
 switch($page){

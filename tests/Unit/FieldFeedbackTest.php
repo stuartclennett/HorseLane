@@ -8,6 +8,16 @@ use PHPUnit\Framework\TestCase;
 
 final class FieldFeedbackTest extends TestCase
 {
+    public function testSummaryReportsDistinctProblemsOnceWithoutInventedFieldLinks():void
+    {
+        $html=FieldFeedback::summary('Choose another time.',['start_time'=>'Choose another time.',''=>'The ring is booked.','other'=>'Choose another time.'],['start_time'=>'event-start_time']);
+        self::assertSame(1,substr_count($html,'Choose another time.'));
+        self::assertSame(1,substr_count($html,'The ring is booked.'));
+        self::assertSame(1,substr_count($html,'<a '));
+        self::assertStringContainsString('href="#event-start_time"',$html);
+        self::assertSame('',FieldFeedback::summary(null,[]));
+        self::assertStringContainsString('&lt;check&gt;',FieldFeedback::summary('<check>',[]));
+    }
     public function testCollectionLocationFilterRendersWithoutFieldClosureLocals():void
     {
         $renderer=new \HorseLane\View\Renderer(dirname(__DIR__,2).'/views');
