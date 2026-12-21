@@ -72,7 +72,7 @@ final readonly class Application
                 }
             } elseif ($routeName === 'home') {
                 $response = $surface==='book'&&$this->config->allowsIdentity($request->peer)?new Response('',302,['Location'=>'/index.php/hire']):($this->config->allowsIdentity($request->peer)&&in_array($surface,['my','app'],true)
-                    ? new Response('',302,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')])
+                    ? new Response('',302,['Location'=>'/index.php/account/'.'home'])
                     : ($this->config->allowsDevelopment($request->peer)
                     ? new Response('', 302, ['Location' => $surface === 'app' ? '/index.php/design-system' : '/index.php/preview'])
                     : $this->error($renderer, 403, $id)));

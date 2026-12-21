@@ -16,9 +16,10 @@ final readonly class AccountPortal
 
     public function handle(Request $request,string $surface,string $host,array &$session): Response
     {
-        $pages=['register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','invitation','horses','livery','records','care','bookings','diary','events'];
-        $page=substr($request->path,strlen('/account/'));
+        $pages=['register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','dashboard','invitation','horses','livery','records','care','bookings','diary','events'];
+        $page=substr($request->path,strlen('/account/'));$view=$this->view;
         if(!in_array($page,$pages,true)){return new Response('Page unavailable',404);}
+        if($page==='dashboard'&&$surface!=='app'){return new Response('Page unavailable',404);}
         if(!in_array($request->method,['GET','HEAD','POST'],true)){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD, POST']);}
         $identity=$this->runtime->identity;$organisations=$this->runtime->organisations;$csrf=new Csrf();$error=null;$status=200;$fieldErrors=[];
         $postedAction=is_string($request->input['action']??null)?$request->input['action']:'';
@@ -41,7 +42,7 @@ final readonly class AccountPortal
         }
         $reference=is_string($session['identity_reference']??null)?$session['identity_reference']:'';
         $actor=$reference===''?null:$identity->accountForSession($reference,$surface);
-        if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.($surface==='app'?'organisations':'home')]);}
+        if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.'home']);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){
             if($request->method==='GET'&&$page==='bookings'){$return=[];foreach(['organisation','facility','location','id','contact'] as $key){$n=filter_var($request->query[$key]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($n!==false){$return[$key]=$n;}}if(in_array($request->query['view']??'', ['list','detail','availability'],true)){$return['view']=$request->query['view'];}if(is_string($request->query['date']??null)&&preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/D',$request->query['date'])){$return['date']=$request->query['date'];}if(is_array($request->query['slots']??null)&&count($request->query['slots'])<=48){$return['slots']=array_values(array_filter($request->query['slots'],static fn($v)=>is_string($v)&&preg_match('/\A[0-9]+:[0-9]+\z/D',$v)));}$session['after_login']=['page'=>'bookings','query'=>$return];}
@@ -58,22 +59,32 @@ final readonly class AccountPortal
             if($request->method==='GET'&&in_array($page,['horses','livery'],true)){$return=['view'=>$screen];if($entity!==null){$return['id']=$entity;}if($siteFilter!==null){$return['location']=$siteFilter;}if($packageFilter!==null){$return['package']=$packageFilter;}$org=filter_var($request->query['organisation']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if($org!==false){$return['organisation']=$org;}if(($request->query['kind']??'')==='link'){$return['kind']='link';}$session['after_login']=['page'=>$page,'query'=>$return];}
             return new Response('',303,['Location'=>'/index.php/account/login']);
         }
+        $organisationShell=null;
+        if($surface==='app'&&$actor!==null){
+            if($page==='home'&&$request->method!=='POST'){$landing=$organisations->landing($reference);return new Response('',303,['Location'=>$landing!==null?'/index.php/account/dashboard?organisation='.$landing:'/index.php/account/organisations']);}
+            $requested=$request->method==='POST'?($request->input['organisation']??$request->input['organisation_id']??null):($request->query['organisation']??null);
+            $explicit=$requested!==null;$context=filter_var($requested??$session['organisation_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if($explicit&&$context===false){return new Response('Organisation unavailable.',403);}
+            if($context!==false){try{$organisationShell=$organisations->workspace($reference,$context);$session['organisation_id']=$context;}catch(DomainException){unset($session['organisation_id']);if($explicit){return new Response('Organisation access is no longer available.',403);}}}
+            if($page==='dashboard'&&$organisationShell===null){$landing=$organisations->landing($reference);return new Response('',303,['Location'=>$landing!==null?'/index.php/account/dashboard?organisation='.$landing:'/index.php/account/organisations']);}
+            $view=$this->view->with(['organisationShell'=>$organisationShell]);
+        }
         if($page==='logout'&&$request->method!=='POST'){return new Response('',303,['Location'=>'/index.php/account/settings']);}
-        if($page==='bookings'){return (new BookingPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}
-        if($page==='events'){return (new EventPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}
-        if($page==='diary'){return (new DiaryPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
-        if($page==='care'){return (new CarePortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
-        if($page==='records'){return (new RecordPortal($this->config,$this->view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
+        if($page==='bookings'){return (new BookingPortal($this->config,$view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}
+        if($page==='events'){return (new EventPortal($this->config,$view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}
+        if($page==='diary'){return (new DiaryPortal($this->config,$view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
+        if($page==='care'){return (new CarePortal($this->config,$view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
+        if($page==='records'){return (new RecordPortal($this->config,$view,$this->runtime))->handle($request,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
         if($request->method==='GET'&&$surface==='app'&&$page==='livery'&&$screen==='customer-edit'&&$entity!==null){
             $query=['kind'=>'contact','view'=>'edit','id'=>$entity,'organisation'=>$request->query['organisation']??$session['organisation_id']??null];
             $forward=new Request('GET',$request->host,'/account/records',$request->https,$request->peer,[],null,0,$query);
-            return (new RecordPortal($this->config,$this->view,$this->runtime))->handle($forward,$surface,$reference,$actor,$session,$csrf->token($session,time()));
+            return (new RecordPortal($this->config,$view,$this->runtime))->handle($forward,$surface,$reference,$actor,$session,$csrf->token($session,time()));
         }
         if($request->method==='GET'&&(($page==='horses'&&in_array($screen,['new','edit'],true))||($page==='livery'&&$screen==='horse-edit'))){
             $query=null;
             if($surface==='my'&&$page==='horses'){if($screen==='new'){$query=['kind'=>'horse','view'=>'new'];}else{foreach($this->runtime->horses->personal($reference)['horses'] as $h){if((int)$h['id']===$entity){$query=['kind'=>'horse','view'=>'edit','id'=>$entity];break;}}}}
             if($surface==='app'&&$page==='livery'){$org=filter_var($request->query['organisation']??$session['organisation_id']??null,FILTER_VALIDATE_INT);if($org){foreach($this->runtime->horses->organisation($reference,$org)['horses'] as $h){if((int)$h['id']===$entity){$query=['kind'=>'yard-horse','view'=>'edit','id'=>$entity,'organisation'=>$org,'location'=>$h['location_id']];break;}}}}
-            if($query!==null){$forward=new Request('GET',$request->host,'/account/records',$request->https,$request->peer,[],null,0,$query);return (new RecordPortal($this->config,$this->view,$this->runtime))->handle($forward,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
+            if($query!==null){$forward=new Request('GET',$request->host,'/account/records',$request->https,$request->peer,[],null,0,$query);return (new RecordPortal($this->config,$view,$this->runtime))->handle($forward,$surface,$reference,$actor,$session,$csrf->token($session,time()));}
         }
         if($request->method==='POST'){
             try{
@@ -147,7 +158,7 @@ final readonly class AccountPortal
                         $token=$identity->authenticate($value('email'),$value('password'),$surface,$request->peer);
                         if($token===null){throw new FormError('email','Sign-in unsuccessful. Check your details or try again later.');}
                         $session['identity_reference']=$token;unset($session['login_email']);Session::rotate($session);$destination=$surface==='app'?'organisations':'home';$message=null;
-                        $return=$session['after_login']??null;unset($session['after_login']);if(is_array($return)&&in_array($return['page']??null,['horses','livery','records','care','bookings','diary','events'],true)&&is_array($return['query']??null)){$session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$return['page'].'?'.http_build_query($return['query'],'','&',PHP_QUERY_RFC3986)]);}if($surface==='app'){$accessible=$organisations->organisations($token,$surface);if(count($accessible)===1){$session['organisation_id']=(int)$accessible[0]['id'];$destination='livery';$nextOrg=$session['organisation_id'];$nextScreen='overview';}}break;
+                        $return=$session['after_login']??null;unset($session['after_login']);if($surface!=='app'&&is_array($return)&&in_array($return['page']??null,['horses','livery','records','care','bookings','diary','events'],true)&&is_array($return['query']??null)){$session['account_notice']=$message;return new Response('',303,['Location'=>'/index.php/account/'.$return['page'].'?'.http_build_query($return['query'],'','&',PHP_QUERY_RFC3986)]);}if($surface==='app'){$landing=$organisations->landing($token);unset($session['organisation_id']);if($landing!==null){$session['organisation_id']=$landing;$destination='dashboard';$nextOrg=$landing;}} break;
                     case 'logout':
                         $identity->logout($reference,$surface,($input['everywhere']??'')==='1');$session=[];Session::rotate($session);$destination='login';$message='Signed out as requested.';break;
                     case 'recovery':$identity->requestRecovery($value('email'),$request->peer);$destination='reset';$message='If eligible, a recovery code is in the private synthetic mailbox.';break;
@@ -165,12 +176,12 @@ final readonly class AccountPortal
                         $session=[];Session::rotate($session);$destination='login';$message='Email changed. Sign in with the verified address.';break;
                     case 'organisations':
                         if($surface!=='app'){throw new DomainException('Use the organisation portal for this action.');}
-                        $session['organisation_id']=$organisations->create($reference,$value('name'),$value('timezone'),$value('type'),$value('operation'));$destination='organisation';break;
+                        $session['organisation_id']=$organisations->create($reference,$value('name'),$value('timezone'),$value('type'),$value('operation'));$organisations->workspace($reference,$session['organisation_id']);$destination='dashboard';$nextOrg=$session['organisation_id'];break;
                     case 'organisation':
                         if($surface!=='app'){throw new DomainException('Use the organisation portal for this action.');}
                         $org=$number('organisation_id');$op=$value('action');$destination='organisation';
                         switch($op){
-                            case 'select':$organisations->view($reference,$org);$destination='livery';$nextOrg=$org;$nextScreen='overview';break;
+                            case 'select':$organisations->workspace($reference,$org);$destination='dashboard';$nextOrg=$org;break;
                             case 'location':$organisations->addLocation($reference,$org,$value('name'),$value('timezone'),$value('operation'));break;
                             case 'rename':$organisations->renameLocation($reference,$org,$number('location_id'),$value('name'),$number('version'));break;
                             case 'rename-facility':$organisations->renameFacility($reference,$org,$number('facility_id'),$value('name'),$number('version'));break;
@@ -206,7 +217,7 @@ final readonly class AccountPortal
                 return new Response('',303,['Location'=>'/index.php/account/'.$destination.($query?'?'.http_build_query($query,'','&',PHP_QUERY_RFC3986):'')]);
             }catch(InvalidArgumentException $e){$error=$e->getMessage();if($e instanceof FormError){$fieldErrors[$e->field]=$error;}$status=422;}catch(DomainException $e){$error=(in_array($page,['horses','livery'],true)&&!in_array($e->getMessage(),['Record unavailable.','Access denied.','Authentication required.'],true))||in_array($e->getMessage(),['Location changed or is unavailable. Reload before retrying.','Facility changed or is unavailable. Reload before retrying.','Synthetic activity entitlement required. Draft configuration remains available.'],true)?$e->getMessage():'This action is unavailable for your current permissions or record state.';$status=403;}
         }
-        $notice=$session['account_notice']??null;unset($session['account_notice']);$data=[];
+        $notice=$session['account_notice']??null;unset($session['account_notice']);$data=[];if($page==='organisations'&&$surface==='app'&&$actor!==null){$data['creation_allowance']=$organisations->creationAllowance($reference);}if($page==='dashboard'&&$organisationShell!==null){$data['dashboard']=(new \HorseLane\Organisations\OrganisationDashboard($this->runtime))->load($reference,$organisationShell);$data['tenant']=['organisation'=>$organisationShell['organisation']];}
         if($actor!==null){
             if($surface==='app'||in_array($page,['home','organisations','organisation','livery'],true)){$data['organisations']=$organisations->organisations($reference,$surface);}
             foreach($data['organisations']??[] as $navigationOrganisation){if((int)$navigationOrganisation['id']===(int)($session['organisation_id']??0)){$data['navigation_organisation']=$navigationOrganisation;break;}}
@@ -232,6 +243,6 @@ final readonly class AccountPortal
         $values=[];foreach(['name','registered_name','email','timezone','type','quantity','location_id','activity_id','contact_id','organisation_id','role','breed','sex','birth_year','kind','party_name','starts_on','ends_on','price','capacity','frequency'] as $key){if(is_string($request->input[$key]??null)&&strlen($request->input[$key])<=512){$values[$key]=$request->input[$key];}}
         if($request->method!=='POST'){$values['email']=$page==='verify'?($session['verification_email']??''):($page==='login'?($session['login_email']??''):'');}
         $kind=$request->method==='POST'?($request->input['_kind']??'share'):($request->query['kind']??'share');$kind=$kind==='link'?'link':'share';
-        return new Response($this->view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'selectedCustomer'=>filter_var($request->query['customer']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:null,'search'=>is_string($request->query['q']??null)?mb_substr(trim($request->query['q']),0,120):'','invitationKind'=>$kind,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
+        return new Response($view->render('account',['page'=>$page,'surface'=>$surface,'environment'=>$this->config->environment,'actor'=>$actor,'data'=>$data,'screen'=>$screen,'entity'=>$entity,'siteFilter'=>$siteFilter,'packageFilter'=>$packageFilter,'selectedCustomer'=>filter_var($request->query['customer']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]])?:null,'search'=>is_string($request->query['q']??null)?mb_substr(trim($request->query['q']),0,120):'','invitationKind'=>$kind,'error'=>$error,'fieldErrors'=>$fieldErrors,'postedAction'=>$postedAction,'values'=>$values,'notice'=>$notice,'csrf'=>$csrf->token($session,time()),'operation'=>bin2hex(random_bytes(16))]),$status);
     }
 }

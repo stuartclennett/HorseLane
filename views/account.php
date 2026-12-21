@@ -1,6 +1,7 @@
 <?php
 use HorseLane\Support\Html as H;
 $titles=['register'=>'Create your HorseLane account','verify'=>'Verify your email','login'=>'Sign in','home'=>'Your HorseLane','recovery'=>'Recover your account','reset'=>'Reset your password','password'=>'Change password','email'=>'Change login email','email-confirm'=>'Verify your new email','settings'=>'Account settings','logout'=>'Sign out','organisations'=>'Your organisations','organisation'=>'Organisation workspace','invitation'=>'Accept an invitation','horses'=>'My horses','livery'=>'Horses and livery'];
+$titles['dashboard']=$organisationShell['organisation']['name']??'Organisation dashboard';
 $text=static fn(string $label,array $extra=[]):array=>['label'=>$label,...$extra];
 $email=$text('Email address',['type'=>'email','autocomplete'=>'username','help'=>'Use a fictional address ending in .example.']);
 $password=$text('Password',['type'=>'password','autocomplete'=>'new-password','help'=>'15 to 128 characters. Paste and password managers are supported.']);
@@ -28,12 +29,14 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 <?= $this->render('components/account-sidebar',compact('actor','surface','page','screen','data','invitationKind','csrf')) ?>
 <main id="main" class="hl-workspace"><div class="hl-page-width">
 <?= $this->render('components/account-heading',compact('titles','page','screen','entity','data')) ?>
-<?php $crumbs=[['label'=>$surface==='my'?'Personal portal':'Organisations','href'=>$surface==='my'?'/index.php/account/home':'/index.php/account/organisations']];$context=$data['tenant']['organisation']??null;if($context){$crumbs[]=['label'=>$context['name'],'href'=>'/index.php/account/records?kind=organisation&organisation='.(int)$context['id']];}if($page==='horses'){$crumbs[]=['label'=>'Horses','href'=>'/index.php/account/horses'];}if($page==='livery'){$crumbs[]=['label'=>'Horses and livery','href'=>'/index.php/account/livery?organisation='.(int)($context['id']??0)];}$crumbs[]=['label'=>ucfirst(str_replace('-',' ',in_array($page,['horses','livery'],true)?$screen:$page))];echo $this->render('components/breadcrumbs',['items'=>$crumbs]); ?>
+<?php $crumbs=[['label'=>$surface==='my'?'Personal portal':'Organisations','href'=>$surface==='my'?'/index.php/account/home':'/index.php/account/organisations']];$context=$data['tenant']['organisation']??null;if($context){$crumbs[]=['label'=>$context['name'],'href'=>'/index.php/account/dashboard?organisation='.(int)$context['id']];}if($page==='horses'){$crumbs[]=['label'=>'Horses','href'=>'/index.php/account/horses'];}if($page==='livery'){$crumbs[]=['label'=>'Horses and livery','href'=>'/index.php/account/livery?organisation='.(int)($context['id']??0)];}$crumbs[]=['label'=>ucfirst(str_replace('-',' ',in_array($page,['horses','livery'],true)?$screen:$page))];echo $this->render('components/breadcrumbs',['items'=>$crumbs]); ?>
 
 <?php if($error): ?><div class="alert alert-danger" role="alert" tabindex="-1" data-error-summary id="account-errors"><h2 class="h5">Please review this request</h2><p><?= H::escape($error) ?></p><?php foreach($fieldErrors as $key=>$message): ?><a class="d-block" href="#form-<?= H::escape(in_array($page,['organisation','horses','livery'],true)?$postedAction:$page) ?>-<?= H::escape($key) ?>"><?= H::escape($message) ?></a><?php endforeach; ?></div><?php endif; ?>
 <?php if(is_string($notice)): ?><div class="alert alert-success" role="status"><?= H::escape($notice) ?></div><?php endif; ?>
 <?php
 switch($page){
+case 'dashboard':
+    echo $this->render('organisation-dashboard',['dashboard'=>$data['dashboard'],'shell'=>$organisationShell]);break;
 case 'horses':
     if($surface!=='my'){ ?><p>Use the personal portal for private horse records.</p><?php break; }
     echo $this->render('horses',['providers'=>$data['horse_providers']??[],'records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'screen'=>$screen,'entity'=>$entity,'kind'=>$invitationKind,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation,'search'=>$search]);break;
@@ -67,8 +70,8 @@ case 'home': ?>
 case 'organisations':
 case 'organisation':
     if($surface!=='app'){ ?><p>Organisation management uses a separate secure session with the same account.</p><a class="btn btn-primary" href="https://app.horselane.test/index.php/account/login">Open organisation sign-in</a><?php break; }
-    if(!empty($data['organisations'])){$options=[];foreach($data['organisations'] as $org){$options[$org['id']]=$org['name'];}$form('Choose organisation','organisation',['organisation_id'=>$text('Organisation',['type'=>'select','options'=>$options])],['action'=>'select'],'Open','select');}
-    if($page==='organisations'){$form('Create a fictional organisation draft','organisations',['name'=>$text('Organisation name'),'timezone'=>$timezone,'type'=>$types],['operation'=>$operation],'Create draft');break;}
+    if(!empty($data['organisations'])){$options=[];foreach($data['organisations'] as $org){$options[$org['id']]=$org['name'].(!empty($org['activity_types'])?' — '.str_replace(['instructor','livery','venue','club'],['Instruction','Livery','Venue','Riding club'],$org['activity_types']):'');}$form('Choose organisation','organisation',['organisation_id'=>$text('Organisation',['type'=>'select','options'=>$options])],['action'=>'select'],'Open','select');}
+    if($page==='organisations'){$allowance=$data['creation_allowance']??['can_create'=>false,'used'=>0,'limit'=>null];?><section class="hl-panel p-3"><h2 class="h4">Create another organisation</h2><p>Development creation allowance: <?= (int)$allowance['used'] ?> used<?= $allowance['limit']!==null?' of '.(int)$allowance['limit']:'' ?>. Employment and membership do not use this allowance.</p><?php if($allowance['can_create']){$form('Create organisation','organisations',['name'=>$text('Organisation name'),'timezone'=>$timezone,'type'=>$types],['operation'=>$operation],'Create organisation');}else{ ?><p>No organisation creation allowance is currently available. You can still open organisations to which you have access.</p><?php }?></section><?php break;}
     $tenant=$data['tenant']??null;
     if(!$tenant){ ?><p>Choose an organisation from your authorised list first.</p><?php break; }
     $org=$tenant['organisation'];$hidden=['organisation_id'=>$org['id'],'operation'=>$operation];

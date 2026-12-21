@@ -7,7 +7,10 @@ use RuntimeException;
 
 final readonly class Renderer
 {
-    public function __construct(private string $root) {}
+    public function __construct(private string $root, private array $defaults = []) {}
+
+    /** Request-scoped shared shell data; never retained across requests/accounts. */
+    public function with(array $defaults):self { return new self($this->root,array_replace($this->defaults,$defaults)); }
 
     public function render(string $template, array $variables = []): string
     {
@@ -21,7 +24,7 @@ final readonly class Renderer
         $level = ob_get_level();
         ob_start();
         try {
-            extract($variables, EXTR_SKIP);
+            extract(array_replace($this->defaults,$variables), EXTR_SKIP);
             require $file;
             return (string) ob_get_clean();
         } catch (\Throwable $e) {

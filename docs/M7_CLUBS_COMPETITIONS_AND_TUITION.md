@@ -198,3 +198,7 @@ Deferred explicitly:
 - Advanced competition scoring, affiliation/qualification verification, federated results/entry integrations, live timing, automated rankings, waitlists, sophisticated forms, complex team competitions and automated substitutions.
 - Cross-organisation calendar/availability exchange, automatic venue contracts, travel optimisation, multi-instructor group allocations, lesson packs/subscriptions, instructor qualifications verification.
 - Extended operations, care sharing, medication/feed plans, insurance, read-only offline PWA, social/photo sharing and other agreed future items remain in the backlog. End-to-end UI refinement and launch readiness follow feature completion; do not treat outstanding security/privacy launch gates as cosmetic items.
+
+## Owner pre-acceptance refinement — F69
+
+Apply the shared organisation dashboard, remembered/revalidated context, creation allowance and activity-aware navigation requirements in UI_Design.md and ARCHITECTURE.md across all organisation portals. Verify Alex Morton's existing club, yard and tuition organisations and the existing scoped staff. This is shared shell work within the pending M7 package, not M8 billing or an exclusive organisation-type model. Preserve the grouped UAT journeys and existing data.

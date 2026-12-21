@@ -26,7 +26,9 @@ final readonly class IdentityRuntime
         $key=file_get_contents($keyFile);if(!is_string($key)||strlen($key)!==32){throw new RuntimeException('Private identity key unavailable.');}
         $transport=new FileSyntheticDelivery($delivery,$config->environment);
         $identity=new IdentityService($pdo,$transport,$key);
-        $organisations=new OrganisationService($pdo,$identity,$transport);
+        $limit=$values['organisation_creation_limit']??25;
+        if(!is_int($limit)||$limit<0||$limit>10000){throw new RuntimeException('Invalid development organisation creation allowance.');}
+        $organisations=new OrganisationService($pdo,$identity,$transport,null,in_array($config->environment,['local','test'],true)?$limit:null);
         $horses=new \HorseLane\Horses\HorseService($pdo,$identity,$organisations);
         $bookings=new \HorseLane\Booking\BookingService($pdo,$identity);
         return new self($identity,$organisations,$horses,new \HorseLane\Records\CoreRecords($pdo,$identity,$organisations,$horses),new \HorseLane\Care\CareService($pdo,$identity,$organisations),$bookings,new \HorseLane\Booking\GuestAccess($bookings,$transport,new Throttle($pdo,$key)),new \HorseLane\Diary\DiaryService($pdo,$identity,$organisations));
