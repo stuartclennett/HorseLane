@@ -104,3 +104,7 @@ Dashboard summaries and navigation combine configured non-archived activities, c
 - Canonical Alex account renders verified for existing organisation IDs **6 (Willowbrook livery), 8 (Willowbrook venue/instructor), 9 (Bracken Vale club), 10 (Alex Morton Tuition)**. Names/data are preserved. The chooser adds activity descriptions to distinguish the two existing Willowbrook records. Private grouped guide regenerated; its new opening section covers only this shell refinement before the unchanged operational journeys.
 
 Owner visual/workflow UAT remains pending. No merge, deployment or M8; all existing manual/launch/privacy gates remain outstanding.
+
+### F69 publication result
+
+Implementation d5a7ea0128a5aa89446572b2e06bf59b35bcdfcb is pushed to the existing M7 branch. [CI 50760474208](https://github.com/stuartclennett/HorseLane/actions/runs/50760474208) passed both MariaDB 11.8.9 and 11.8.10 without retries: **198 tests / 1,527 assertions each**, lint, asset checks, Composer validation/platform checks and zero audit advisories. This is the complete final automated regression result, superseding the earlier local checkpoint failure. Reviewed 35 included files against 10 protected password values: zero credential/private-key or excluded-file hits. Private configuration, protected snapshots, uploaded/runtime data, marketing and unrelated owner files are excluded. Main remains c59cdb92c85375556be4bd37066bedbd72dbd9c0; M7 is unaccepted/unmerged. Evidence-only follow-up is published on the same branch, with its final CI checked separately.
