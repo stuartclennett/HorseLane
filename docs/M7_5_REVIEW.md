@@ -76,3 +76,9 @@ Outstanding: owner M7.5 visual/usability acceptance, U19–U22 human explanation
 Private detailed outputs: runtime/dev/m7-5-regression-final.log, m7-5-https-complete.log, m7-5-layout-all.log, m7-5-layout-final.log and ux-screens/ beneath the established AppData private root. These are not repository/release assets. GitHub publication/CI evidence follows after completion; M7.5 is not owner-accepted by any automated result.
 
 Final focused refinements also passed: `node bin/verify-layout.mjs --m7-only` **1,488 checks** for the record/programme tab palette; a final `--ux-only` **1,657 checks** after bringing inherited supporting labels/feedback to at least 14px. Final asset consistency and staged whitespace checks passed. The final intended package is **266 files**, including the resume handover; only the owner's unrelated untracked Ideas/Care/Sign-in/Reference documents remain outside it. These results do not constitute owner M7.5 acceptance.
+
+### GitHub publication — 22 December 2026
+
+Implementation commit `acdf58a6d89183ccfabd538377de9bfb0daa98f7` is pushed to `codex/m7-5-ux-redesign`. [GitHub Actions 50930429986](https://github.com/stuartclennett/HorseLane/actions/runs/50930429986) passed on both MariaDB **11.8.9 and 11.8.10**: **244 linted PHP files, 221 tests / 1,757 assertions each**, platform/dependency validation, application asset consistency and zero audit advisories. No CI retry or code correction was needed. This evidence-only follow-up is published on the same branch and its head CI is checked separately.
+
+Tracked application work is clean; the owner's unrelated untracked specification/Ideas/Reference files remain preserved. Marketing is unchanged against main. M7 remains accepted on passing main e101f055; M7.5 remains pending owner visual review, with no main merge, LAN/hosting deployment or subsequent milestone. All manual/launch gates above retain their actual outstanding status.
