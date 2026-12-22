@@ -80,3 +80,5 @@ php vendor/bin/phpunit
 ```
 
 See `M7_5A_REVIEW.md` for executed commands, coverage, failures and exclusions from the initial package. Full application tests must run after routing restoration and fixture parking. Manual visual acceptance belongs to the owner. Further UX redesign/onboarding requires its own authorised workstream.
+
+For a later audit after the persisted fixture's event/availability dates have aged, use a fresh absolute `HORSELANE_AUDIT_PRIVATE` directory to seed a new namespace with today's anchor. Keep the previous private cache and accepted review package for comparison. Do not automatically reset old records or hide their legitimate ageing. The same fresh-namespace approach applies after schema changes invalidate a parked row cache; a failed prerequisite is reported explicitly until a compatible namespace is selected.
