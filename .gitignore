@@ -23,3 +23,6 @@
 /docs/ux/
 
 /HorseLane-UX-Pass-2.zip
+
+# Development-only visual audit output, never application/release assets.
+/UX-Reviews/

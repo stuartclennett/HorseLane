@@ -1,0 +1,82 @@
+# Development-only UX audit toolkit
+
+M7.5A establishes an honest visual baseline before further UX changes. It does not redesign application screens or implement onboarding. The public marketing website, hosting and system configuration are excluded. Owner visual acceptance remains required.
+
+## Run on the existing Windows development machine
+
+Requirements are the existing PHP CLI with PDO MariaDB/GD, Composer-installed application dependencies, Node with built-in WebSocket support, PowerShell and installed Chrome or Edge. No npm packages, service, framework or CDN are added. Local trusted HTTPS and the existing test database on **127.0.0.1:3307** must already work. Do not run the application regression suite concurrently with a capture.
+
+From the repository root:
+
+```powershell
+$audit = 'D:\OneDrive\Websites\HorseLane\UX-Reviews\review-2026-12-22'
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode All -Output $audit
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Capture -Output $audit -Portal my -NoZip
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Capture -Output $audit -Area diary -NoZip
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Capture -Output $audit -Screen my.diary.edit -NoZip
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Capture -Output $audit -Screen my.diary.edit -Viewport mobile -NoZip
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Capture -Output $audit -FailedOnly -NoZip
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Capture -Output $audit -ThemeOnly -NoZip
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Catalogue -Output $audit -Reviews C:\ReviewNotes\HorseLane-UX-Reviews.json
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Verify -Output $audit
+```
+
+`Inventory` emits the current source inventory without opening the application. `Catalogue` rebuilds the HTML/reports from existing captures without database access. `All` captures and verifies before ZIP creation. Other modes may be followed by `Verify`; `-NoZip` avoids repeated large archives. ZIP refreshes receive a fresh suffix instead of overwriting an existing archive. Uncatalogued PNGs from earlier failed/replaced attempts are preserved in a sibling `-prior-captures` directory before packaging; only current manifest images remain in the review ZIP. A partial run retains other captures in the same candidate directory. Its selection and per-capture timestamps remain in the manifest. Failures are explicit; failed-only includes unavailable/unsupported states and leaves their explanations visible.
+
+For a repeat run, use a **new** directory and explicitly select the previous package:
+
+```powershell
+$next = 'D:\OneDrive\Websites\HorseLane\UX-Reviews\repeat-2026-12-22'
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode All -Output $next -Screen my.diary.edit -Baseline $audit
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Compare -Output $next -Baseline $audit -NoZip
+```
+
+The previous baseline is read only. New/removed screen IDs, changed source/controller selector values and per-capture new/changed/unchanged/unavailable comparisons are recorded. The catalogue offers before/after and difference views. A selected-screen run cannot claim comparisons for uncaptured screens. PNG comparison uses maximum RGB-channel difference **greater than 16**, counts dimension differences, and reports changed pixels/percentage. No masks are currently applied. Current dates, server-selected season, reminders and real rendering remain visible; legitimate drift must be reviewed rather than automatically declared a defect. Repeatable synthetic record dates use the fixture's persisted anchor. Browser viewport/device scale, reduced-motion preference, fonts and lazy image loading are consistent. This is not a cross-browser or native-device baseline.
+
+Every output starts as a **candidate**. Only after explicit owner acceptance should a reviewer add `accepted-baseline.json` to that package to mark it immutable; the runner refuses that directory. It never promotes or overwrites an accepted baseline automatically. Keep immutable baseline archives and portable review JSON separately backed up.
+
+## Fixture and routing isolation
+
+The fixture CLI uses the existing scoped test credentials and refuses any database other than `horselane_test` on port 3307. It creates its own random namespace of fictional accounts, organisations, horses, care, memberships, shows, teaching and bookings. It does not reset canonical dev/demo/manual-UAT profiles. Synthetic delivery stays in a private local file transport. No real email, payment or external requests are made.
+
+Private credentials, sessions, delivery codes, media and exact row caches live under `%LOCALAPPDATA%\HorseLane\runtime\ux-audit`, outside the checkout and review package. `HORSELANE_AUDIT_PRIVATE` can select another absolute private directory. Seed checkpoints are repeatable; they do not recreate existing audit records on each capture. The audit owns only its namespace's account/person/organisation roots and dependent rows. Its exact PK rows are privately cached and parked between runs, then restored transactionally with foreign-reference checks; generated columns are recomputed by MariaDB. No schema migration or database privilege change is needed. Shared lookup rows are not removed. Do not run schema-changing tests concurrently. A schema/cache mismatch stops safely; preserve the cache and start a fresh private namespace rather than reset unrelated data.
+
+The PowerShell runner takes an exclusive audit lock, temporarily points the **private application configuration** at the isolated test runtime, then restores the original bytes and verifies their hash in `finally`. It does not change Apache, services, certificates, hosts or LAN settings. The local application briefly serves synthetic audit data during this operation: avoid manual UAT during capture. Headless browser network interception permits only the four existing local HTTPS application hosts and the sign-in/guest-verification/readonly preview actions needed for capture; save/confirm/delivery operations are blocked. Fixture commands use the established domain services.
+
+After an interrupted process, preserve the private backup and run:
+
+```powershell
+php -d xdebug.mode=off tools/ux-audit/fixture.php restore
+php -d xdebug.mode=off tools/ux-audit/fixture.php park
+```
+
+Routing recovery refuses to overwrite an independently changed configuration. Resolve such a conflict explicitly using the retained private original; never print that configuration or fixture context. `unpark` restores only cached audit rows for investigation. Normal runs do this automatically. Do not commit private data or generated output.
+
+## Inventory, capture and audit evidence
+
+`inventory.mjs` is the stable-ID, declarative screen/scenario catalogue. Extend it with a design ID, portal, functional area, type, route, role, source references and optional variants/interaction. IDs identify designs or significant states, not one horse per ID. Existing route/controller allowlists, views, navigation and tests informed the inventory. `source-ledger.json` fingerprints those sources and controller selector values so subsequent changes can prompt inventory review; this is not proof that arbitrary new code has automatically been classified.
+
+Desktop 1440×900 and mobile 390×844 produce full-page originals, with initial viewport captures for important screens. Tablet 768×1024 and small mobile 320×740 receive geometry/content checks throughout; significant column/height/overflow/image differences also retain PNGs. Individual `-Viewport` forces that device's image. Device scale is 1. Failed HTTP/status/authentication/content prerequisites are recorded, never silently substituted with a login or blank page. Native before-unload dialogs are handled but are not represented as page screenshots.
+
+The manifest records actual application Git HEAD **and a digest of working application sources**, so pre-existing uncommitted UX refinements are represented accurately. Tooling changes do not alter that application digest. Screenshots capture the existing application without replacing HTML, styles, artwork, data or design. Colour-vision emulation is explicitly labelled; it is not participant testing. Theme-only samples include all available account themes across Home, populated horse list, diary form and booking status list. Conservative opaque text/background contrast sampling excludes artwork, transparency and disabled opacity; confirm flagged pairs in context.
+
+Current business-screen seasonal imagery is selected server-side. The existing shared component reference has a four-season disclosure: the toolkit opens and captures it as the real development reference, with Spring/Summer/Autumn/Winter examples explicitly labelled. Existing `Experience` unit tests also verify four-season mapping. There is no controlled seasonal HTTP override for business pages; do not fake those screens or introduce a production route. Privileged administration is deliberately disabled; its denial screen is captured and absent admin tools are exclusions. Downloads are listed as nonvisual, not fabricated as screens. Coverage reports retain inaccessible states and missing fixture prerequisites explicitly.
+
+Automated geometry, labels, control counts, touch heights and sampled contrast are measurements with limitations. Recommendations and representative visual review are labelled separately. A successful browser action is not evidence of human usability, screen-reader support, colour-blind user acceptance or native touch comfort. Findings are grouped by shared cause, use stable IDs and are not automatically fixed during this milestone.
+
+## Offline review and portable decisions
+
+Extract the ZIP and open `index.html` directly. All assets, fonts, thumbnails and originals are local relative files; `data.js` embeds catalogue data without runtime fetch or a CDN. Use search and portal/area/device/type/severity/coverage/review filters. Open an entry for zoom, desktop/mobile or before/after comparison, original resolution/download and associated findings. URL fragments use stable screen IDs. Arrow keys move between entries; Escape closes the viewer.
+
+Each screen supports Not reviewed, Accepted, Minor changes, Redesign required, Functional issue or Deferred, plus free-text notes. **Export reviews** saves portable JSON; **Import reviews** merges it into a later package by stable ID, retaining unknown IDs. Local storage is convenience only. A changed appearance digest is clearly flagged against a previously reviewed screen. The generator can embed an exported file through `-Reviews`; a browser cannot silently rewrite the package. Do not mistake browser storage for a backup. Generated review decisions remain outside Git.
+
+Verification:
+
+```powershell
+node --test tools/ux-audit/toolkit.test.mjs
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode Verify -Output $audit
+$env:XDEBUG_MODE = 'off'
+php vendor/bin/phpunit
+```
+
+See `M7_5A_REVIEW.md` for executed commands, coverage, failures and exclusions from the initial package. Full application tests must run after routing restoration and fixture parking. Manual visual acceptance belongs to the owner. Further UX redesign/onboarding requires its own authorised workstream.

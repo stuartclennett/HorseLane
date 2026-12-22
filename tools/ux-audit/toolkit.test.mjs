@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {inventory,viewports} from './inventory.mjs';
+import {compare} from './compare.mjs';
+import {catalogue} from './report.mjs';
+const temp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'horselane-audit-test-'));
+const cleanup=p=>{assert.equal(path.dirname(p),os.tmpdir());assert.ok(path.basename(p).startsWith('horselane-audit-test-'));fs.rmSync(p,{recursive:true,force:true});};
+const json=(p,v)=>fs.writeFileSync(p,JSON.stringify(v));
+test('inventory has stable unique designs, real source references and explicit exclusions',()=>{
+ const rows=inventory();assert.equal(rows.length,new Set(rows.map(s=>s.id)).size);assert.ok(rows.length>250);
+ for(const s of rows){assert.match(s.id,/^[a-z0-9][a-z0-9.-]+$/);assert.ok(s.designId);assert.ok(!s.path.includes('marketing'));for(const source of s.sources)assert.ok(fs.existsSync(source),source);if(s.status!=='implemented')assert.ok(s.reason);}
+ assert.deepEqual(viewports.mobile,{width:390,height:844});assert.deepEqual(viewports.small,{width:320,height:740});
+});
+test('diff measures exact changed area and thumbnail preserves bounds',()=>{
+ const dir=temp();try{
+  const a=path.join(dir,'a.png'),b=path.join(dir,'b.png'),diff=path.join(dir,'diff.png');
+  execFileSync('php',['-d','xdebug.mode=off','-r','$a=imagecreatetruecolor(10,10);imagefill($a,0,0,0xffffff);imagepng($a,$argv[1]);imagesetpixel($a,0,0,0);imagepng($a,$argv[2]);',a,b]);
+  const result=JSON.parse(execFileSync('php',['-d','xdebug.mode=off','tools/ux-audit/media.php','diff',a,diff,b]));assert.equal(result.changedPixels,1);assert.equal(result.changedPercent,1);assert.equal(result.masking,'none');
+  const thumb=JSON.parse(execFileSync('php',['-d','xdebug.mode=off','tools/ux-audit/media.php','thumbnail',a,path.join(dir,'thumb.png')]));assert.equal(thumb.width,10);assert.equal(thumb.height,10);
+ }finally{cleanup(dir);}
+});
+test('comparison distinguishes new, removed, unavailable and unchanged without rewriting baseline',()=>{
+ const dir=temp();try{const old=path.join(dir,'old'),next=path.join(dir,'next');fs.mkdirSync(old);fs.mkdirSync(next);fs.writeFileSync(path.join(old,'image.png'),'synthetic comparison bytes');fs.writeFileSync(path.join(next,'image.png'),'synthetic comparison bytes');
+  const capture={key:'my.home|default|mobile',screenId:'my.home',variantId:'default',device:'mobile',status:'captured',files:[{kind:'full',path:'image.png',sha256:'same'}]};
+  const before={version:{head:'before'},screens:[{id:'my.home'},{id:'removed'}],captures:[capture]};json(path.join(old,'manifest.json'),before);json(path.join(next,'source-ledger.json'),{files:[],contracts:[]});const original=fs.readFileSync(path.join(old,'manifest.json'));
+  const after={screens:[{id:'my.home'},{id:'new'}],captures:[structuredClone(capture),{key:'failed',files:[]},{key:capture.key,files:[]}]};compare(next,after,old);assert.deepEqual(after.comparison.newScreens,['new']);assert.deepEqual(after.comparison.removedScreens,['removed']);assert.deepEqual(after.captures.map(c=>c.comparison.status),['unchanged','new','unavailable']);assert.deepEqual(fs.readFileSync(path.join(old,'manifest.json')),original);assert.throws(()=>compare(old,after,old),/distinct/);
+ }finally{cleanup(dir);}
+});
+test('offline generator embeds escaped data and preserves imported stable-ID decisions',async()=>{
+ const dir=temp();try{const manifest={screens:[{id:'my.home',designId:'my.home',status:'implemented',portal:'my',area:'personal',type:'page',name:'</script><script>unsafe</script>'}],captures:[],startedAt:new Date().toISOString(),version:{head:'unit-test',applicationDigest:'digest'},baselineState:'candidate',elapsedSeconds:0};const notes=path.join(dir,'review-notes.json');json(notes,{schemaVersion:1,reviews:{'my.home':{status:'Accepted',notes:'Portable',appearanceHash:'0'.repeat(64)}}});const data=await catalogue(dir,manifest);assert.equal(data.initialReviews.reviews['my.home'].notes,'Portable');assert.ok(!fs.readFileSync(path.join(dir,'data.js'),'utf8').includes('</script>'));assert.ok(fs.existsSync(path.join(dir,'assets/Lora-latin.woff2')));assert.equal(data.summary.outstanding,1);
+ }finally{cleanup(dir);}
+});
+test('accepted baseline guard refuses mutation before browser or fixture access',()=>{
+ const dir=temp();try{json(path.join(dir,'manifest.json'),{});json(path.join(dir,'accepted-baseline.json'),{accepted:true});assert.throws(()=>execFileSync('node',['tools/ux-audit/run.mjs','--output='+dir,'--inventory'],{stdio:'pipe'}),e=>e.stderr.toString().includes('Accepted baseline is immutable'));assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))),{});
+ }finally{cleanup(dir);}
+});
