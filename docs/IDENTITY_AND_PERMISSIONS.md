@@ -215,3 +215,7 @@ Server-side account creation allowances govern additional organisation creation;
 ## F70 membership, organiser entry and lookup boundaries
 
 Club edits never write persons or unrelated tenant contacts. CurrentContacts still decides whether an established authorised live personal projection is available; such details remain read-only in the club editor. Entering a participant inline creates only a tenant-local contact, not an account/claim/link; guest verification remains mandatory for guest self-service. Actual rider membership/guardian scope is revalidated rather than inferred from payer/booker, a typed name or email similarity. Competition confirmation does not approve hire/tuition eligibility. Lookup administration remains denied pending separately approved privileged MFA/provisioning, per the owner's explicit hold; ordinary organisation ownership grants nothing on admin.
+
+## Account theme privacy — M7.5
+
+An authenticated account may choose its own allowlisted appearance through the existing CSRF/Origin-protected settings POST. Resolve the target only from the locked session's immutable account ID; an input account_id or organisation ownership confers no access to anyone else's preference. Fresh personal/business sessions read the same stored setting. Revoked/expired sessions cannot write it. Theme selection never changes permissions, tenancy, entitlements or published organisation identity. Anonymous/public and unavailable preference contexts use the default. No cross-host cookie/SSO shortcut or privileged admin activation is introduced.

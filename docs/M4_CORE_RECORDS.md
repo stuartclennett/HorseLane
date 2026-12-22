@@ -374,3 +374,7 @@ Apply UI_Design.md F56: deliberate structured/legacy name completion, the exact 
 ## 16. Formal acceptance — F57
 
 The owner reports final M4 UAT passed and formally accepts this local milestone. The authorised M4 merge/main CI completed successfully; see M4_REVIEW.md §9. Earlier acceptance/merge holds describe prior checkpoints. Complete local M5 is separately authorised by M5_HORSE_CARE.md/F57; no M5 acceptance/merge, M6 or deployment is implied.
+
+## Approved M7.5 profile editor presentation
+
+Edit profile uses the comprehensive existing horse save, a shared shallow meadow header, About [stable name] fields and adjacent/stacked photograph management. Retain every current profile field and allowed unknown/optional value, including full date of birth, separate known/estimated birth year, identifiers, standing care facts, declared responsibilities, preferred providers, notes and status. Passport/microchip and other optional sections open for their own errors. Buttons for Sex are native radio controls, including Unknown; Colour remains the approved controlled list. Current 8 MiB/24-megapixel private image safeguards supersede the illustrative 20 MB mockup caption. Replacement/removal is staged until atomic Save, and Cancel/failed validation leaves saved data/image intact. No placement, ownership, linking or care-access changes are part of this editor.

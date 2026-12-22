@@ -1,0 +1,57 @@
+/* Shared second-pass editors; no record-specific presentation overrides. */
+.hl-editor-banner{min-height:138px;padding:1.2rem 1.85rem}
+.hl-editor-banner h1{font-size:clamp(1.9rem,3.1vw,3.2rem);margin-bottom:.5rem}.hl-editor-banner .hl-eyebrow{margin-bottom:.4rem}
+.hl-editor-banner .hl-scene-copy{max-width:66%}.hl-editor-banner .hl-scene-summary{font-size:.95rem}
+.hl-editor-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.hl-horse-editor.hl-record-form{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:1.25rem;max-width:none;width:100%;align-items:start}
+.hl-horse-editor .hl-panel{padding:1.5rem;min-width:0;margin:0}.hl-horse-editor h2{display:flex;align-items:center;gap:.65rem;font-size:1.35rem;margin-bottom:1.25rem}
+.hl-horse-basics{border-top:3px solid var(--hl-gold)}
+.hl-horse-editor h2 .bi,.hl-optional-section summary .bi,.hl-diary-editor h2 .bi,.hl-writing-area label .bi{color:var(--hl-editor-icon)}
+.hl-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.25rem;min-width:0;align-items:start}
+.hl-profile-fields>*{min-width:0}.hl-profile-fields .mb-3{margin-bottom:0!important}
+.hl-profile-fields label,.hl-choice-field legend{font-size:1rem;font-weight:600;color:var(--hl-primary-hover)}
+.hl-profile-fields textarea{min-height:6rem}.hl-profile-fields label+input,.hl-profile-fields label+select{margin-top:.2rem}
+.hl-optional-section{border-top:1px solid var(--hl-border);margin-top:1.2rem;padding-top:.7rem}
+.hl-optional-section summary{display:list-item;min-height:44px;padding:.5rem 0;color:var(--hl-primary-hover);font-weight:600;cursor:pointer}
+.hl-optional-section fieldset.hl-profile-fields{margin-top:.7rem}
+.hl-editor-photo{height:clamp(226px,19vw,284px);width:100%;display:grid;place-items:center;background:var(--hl-bg);border-radius:.55rem;overflow:hidden}
+.hl-editor-photo img{width:100%;height:100%;object-fit:contain;min-height:0}.hl-editor-photo .hl-photo-placeholder{height:100%;width:100%;margin:0}
+.hl-photo-tools{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1rem 0 .5rem}.hl-photo-tools .form-check{margin:0}
+.js .hl-photo-file{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;clip-path:inset(50%);overflow:hidden}
+.hl-photo-file:focus-visible+label{outline:3px solid var(--hl-action);outline-offset:3px}
+.hl-choice-field{margin:0;padding:0;border:0;min-width:0}.hl-choice-field legend{float:none;width:auto;font-size:1.1rem;margin-bottom:.6rem}
+.hl-choice-tiles{display:flex;gap:.4rem;flex-wrap:wrap}.hl-choice-tile{display:flex;position:relative;align-items:center;justify-content:center;gap:.55rem;min-width:0;min-height:46px;padding:.5rem .75rem;border:1px solid var(--hl-control);border-radius:.45rem;background:var(--hl-surface);color:var(--hl-primary-hover);cursor:pointer;font-weight:500;flex:1 1 auto;overflow-wrap:anywhere}
+.hl-choice-tile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.hl-choice-tile:has(input:checked){background:var(--hl-primary);color:#fff;border-color:var(--hl-primary);box-shadow:inset 0 -3px var(--hl-gold)}
+.hl-choice-tile:has(input:focus-visible){outline:3px solid var(--hl-action);outline-offset:3px}.hl-choice-field.is-invalid .hl-choice-tile,.hl-choice-field:has(input.is-invalid) .hl-choice-tile{border-color:var(--hl-danger)}
+.hl-choice-photo{height:40px;width:40px;flex-shrink:0;border-radius:50%;object-fit:contain;background:var(--hl-chip);border:1px solid var(--hl-border)}
+.hl-choice-horse{display:grid;place-items:center;min-width:40px;height:40px;border-radius:50%;background:var(--hl-chip);color:var(--hl-primary-hover)}
+.hl-sex-choices .hl-choice-tile{padding:.5rem .4rem;font-size:.93rem}
+.hl-diary-editor{display:grid;gap:1rem;min-width:0}.hl-diary-editor .hl-panel{margin:0;min-width:0}
+.hl-diary-editor h2{display:flex;align-items:center;gap:.65rem;font-size:1.18rem;margin:0}
+.hl-diary-when{display:grid;grid-template-columns:auto minmax(250px,1fr) minmax(290px,.92fr);align-items:center;gap:1.5rem;padding:.8rem 1.5rem}
+.hl-date-shortcuts{display:flex;gap:.4rem;flex-wrap:wrap}.js .hl-date-shortcuts{display:flex}
+.hl-date-shortcuts button{flex:1;min-height:44px;border:1px solid var(--hl-border);background:var(--hl-surface);color:var(--hl-primary-hover);border-radius:.45rem;padding:.5rem;font:inherit;font-size:.9rem}
+.hl-date-shortcuts button[aria-pressed=true]{background:var(--hl-primary);color:#fff;box-shadow:inset 0 -3px var(--hl-gold);border-color:var(--hl-primary)}
+.hl-entry-date-time{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.75rem;min-width:0}.hl-entry-date-time .mb-3{margin:0!important;min-width:0}.hl-entry-date-time input{min-width:0;max-width:100%}
+.hl-diary-writing{padding:1.25rem 1.5rem}.hl-diary-choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem 1.75rem;margin-bottom:1.1rem}
+.hl-diary-horses .hl-choice-tile{justify-content:start;min-height:55px;padding:.4rem .55rem}.hl-diary-horses .hl-choice-tile:only-child{flex:0 1 auto}
+.hl-activity-choices .hl-choice-tile{flex-direction:column;gap:.15rem;min-height:58px;font-size:.875rem;padding:.3rem .45rem;border-color:var(--hl-border)}
+.hl-activity-icon{height:27px;width:27px;flex-shrink:0}
+.hl-fixed-horse{display:flex;align-items:center;gap:.6rem;margin:0;min-height:55px}
+.hl-writing-area label{display:flex;gap:.55rem;align-items:center;font-size:1.15rem}
+.hl-writing-area textarea{min-height:151px;padding:.35em .9em;font-size:1.07rem;line-height:2em;border-color:var(--hl-border);background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--hl-border) calc(2em - 1px) 2em) 0 .35em/100% 2em local,var(--hl-surface);resize:vertical}
+.hl-diary-reflection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 2.5rem;padding:1.1rem 1.5rem}
+.hl-diary-reflection h2,.hl-diary-reflection>.form-text,.hl-score-alternatives{grid-column:1/-1}.hl-rating-line{min-width:0}
+.hl-rating-caption,.hl-rating-scale{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}.hl-rating-caption label{font-size:1rem;color:var(--hl-primary-hover);margin:0}
+.hl-rating-caption output{max-width:100%;overflow-wrap:anywhere;border-radius:.35rem;padding:.15rem .65rem;background:var(--hl-chip);color:var(--hl-primary-hover);font-size:.95rem;font-weight:600}
+.hl-rating-line:has([data-rated=true]) output{background:var(--hl-primary);color:#fff}
+.hl-rating-line .form-range{height:32px;margin:.2rem 0 0}.hl-rating-scale{font-size:.875rem;color:var(--hl-muted)}
+.hl-score-alternatives summary{min-height:44px;padding:.5rem 0;cursor:pointer;color:var(--hl-accent)}
+.hl-score-alternatives .hl-rating-actions{gap:.4rem}.hl-score-alternatives label{width:100%}
+@media(max-width:1260px){.hl-diary-choices{grid-template-columns:minmax(0,1fr)}.hl-diary-when{grid-template-columns:1fr 1fr;gap:.65rem 1.25rem}.hl-diary-when h2{grid-column:1/-1}}
+@media(max-width:1199.98px){.hl-horse-editor.hl-record-form{grid-template-columns:minmax(0,1fr) minmax(254px,34%);gap:1rem}.hl-horse-editor .hl-panel{padding:1.1rem}.hl-profile-fields{gap:.8rem}}
+@media(max-width:870px){.hl-horse-editor.hl-record-form{grid-template-columns:minmax(0,1fr)}.hl-editor-photo{height:250px}}
+@media(max-width:730px){.hl-diary-when,.hl-diary-reflection{grid-template-columns:minmax(0,1fr);padding:1rem;gap:.85rem}.hl-diary-writing{padding:1.1rem}.hl-diary-choices{gap:1.1rem}.hl-activity-choices .hl-choice-tile{min-height:66px;flex:1 1 27%}.hl-diary-horses .hl-choice-tile{padding:.4rem;flex-wrap:wrap}.hl-writing-area textarea{min-height:215px}.hl-rating-line .form-range{height:44px}}
+@media(max-width:620px){.hl-profile-fields{grid-template-columns:minmax(0,1fr)}.hl-horse-editor .hl-panel{padding:1.1rem}.hl-sex-choices .hl-choice-tile{padding:.5rem .35rem}}
+@media(max-width:575.98px){.hl-entry-date-time{grid-template-columns:minmax(0,1fr)}.hl-editor-banner{min-height:150px;padding:1.1rem}.hl-editor-banner h1{font-size:1.8rem}.hl-editor-banner .hl-scene-copy{max-width:100%}}

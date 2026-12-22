@@ -92,7 +92,8 @@ final class IdentityTest extends DatabaseTestCase
         self::assertSame($person, $this->identity->accountForSession($app, 'app'));
         self::assertNotSame($my, $app);
         self::assertNull($this->identity->accountForSession($my, 'app'));
-        self::assertSame(['account_id', 'person_id', 'display_name'], array_keys($person));
+        self::assertSame(['account_id', 'person_id', 'display_name', 'theme'], array_keys($person));
+        self::assertSame(\HorseLane\Identity\ThemePreference::DEFAULT,$person['theme']);
         self::assertSame(0, (int) self::$pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='accounts' AND COLUMN_NAME='organisation_id'")->fetchColumn());
         self::assertNotSame($my, self::$pdo->query('SELECT reference_hash FROM authentication_sessions ORDER BY id LIMIT 1')->fetchColumn());
     }

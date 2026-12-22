@@ -42,6 +42,7 @@ final readonly class AccountPortal
         }
         $reference=is_string($session['identity_reference']??null)?$session['identity_reference']:'';
         $actor=$reference===''?null:$identity->accountForSession($reference,$surface);
+        $view=$view->with(['theme'=>\HorseLane\Identity\ThemePreference::resolve($actor['theme']??null)]);
         if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.'home']);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){
@@ -71,7 +72,7 @@ final readonly class AccountPortal
         }
         if($surface==='my'&&$actor!==null&&!in_array($request->query['view']??'',['media','download','export'],true)){
             $personalRecords=$this->runtime->horses->personal($reference);$choices=array_values(array_column([...$personalRecords['horses'],...$personalRecords['shared']],null,'id'));
-            if($page==='diary'&&$this->runtime->diary){$choices=$this->runtime->diary->horses($reference);}
+            if($page==='diary'&&$this->runtime->diary){$choices=$this->runtime->diary->horses($reference);$ownedMedia=array_column($personalRecords['horses'],'media_id','id');foreach($choices as &$diaryHorse){if(!empty($ownedMedia[$diaryHorse['id']])){$diaryHorse['photo']=\HorseLane\View\Experience::photo((int)$diaryHorse['id']);}}unset($diaryHorse);}
             elseif($page==='care'&&$this->runtime->care){$choices=$this->runtime->care->access()->horses(['surface'=>'my','actor'=>$actor,'org'=>null,'site'=>null]);}
             $selection=['id'=>null,'stale'=>false];$viewMode=$request->query['view']??'list';
             if($request->method==='GET'&&in_array($page,['diary','care','events','bookings'],true)&&in_array($viewMode,['list','new'],true)){
@@ -122,6 +123,9 @@ final readonly class AccountPortal
                 $optional=static fn(string $key):string=>is_string($input[$key]??null)?$input[$key]:'';
                 $destination='home';$message='Saved.';$nextScreen=null;$nextEntity=null;$nextOrg=null;$nextKind=null;
                 switch($page){
+                    case 'settings':
+                        if($postedAction!=='theme'){throw new InvalidArgumentException('Choose a settings action.');}
+                        $identity->saveThemePreference($reference,$surface,$input['theme']??null);$destination='settings';$message='Theme saved to your account.';break;
                     case 'horses':
                         if($surface!=='my'){throw new DomainException('Use the personal portal for private horses.');}$horses=$this->runtime->horses;$op=$value('action');$destination='horses';
                         switch($op){

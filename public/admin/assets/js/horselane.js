@@ -4,13 +4,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const showFieldError=(control,message)=>{
         if(!control.id)control.id='field-'+Math.random().toString(36).slice(2);
         const id=control.id+'-error';let feedback=document.getElementById(id);
-        if(!feedback){feedback=document.createElement('div');feedback.id=id;feedback.className='invalid-feedback d-block';(control.matches('input[type=checkbox],input[type=radio]')?control.closest('.form-check')||control:control).insertAdjacentElement('afterend',feedback);}
+        if(!feedback){feedback=document.createElement('div');feedback.id=id;feedback.className='invalid-feedback d-block';const choices=control.type==='radio'?control.closest('.hl-choice-field'):null;if(choices){choices.append(feedback);choices.classList.add('is-invalid');}else{(control.matches('input[type=checkbox],input[type=radio]')?control.closest('.form-check')||control:control).insertAdjacentElement('afterend',feedback);}}
         feedback.textContent=message;control.classList.add('is-invalid');control.setAttribute('aria-invalid','true');
         control.setAttribute('aria-describedby',[...new Set((control.getAttribute('aria-describedby')||'').split(' ').filter(Boolean).concat(id))].join(' '));
         for(let parent=control.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
         return control;
     };
-    const linkError=(control,message,summary)=>{if(!summary)return;const existing=Array.from(summary.querySelectorAll('a')).find(a=>a.getAttribute('href')==='#'+control.id||a.textContent.trim()===message);if(existing){existing.addEventListener('click',()=>control.focus());return;}if(Array.from(summary.querySelectorAll('li,p')).some(e=>e.textContent.trim()===message)||summary.textContent.trim()===message)return;const link=document.createElement('a');link.className='d-block';link.href='#'+control.id;link.textContent=(document.querySelector('label[for="'+CSS.escape(control.id)+'"]')?.textContent.trim()||control.name)+': '+message;link.addEventListener('click',()=>control.focus());summary.appendChild(link);};
+    const linkError=(control,message,summary)=>{if(!summary)return;const existing=Array.from(summary.querySelectorAll('a')).find(a=>a.getAttribute('href')==='#'+control.id||a.textContent.trim()===message);if(existing){existing.addEventListener('click',()=>control.focus());return;}if(Array.from(summary.querySelectorAll('li,p')).some(e=>e.textContent.trim()===message)||summary.textContent.trim()===message)return;const link=document.createElement('a');link.className='d-block';link.href='#'+control.id;link.textContent=(control.type==='radio'?control.closest('.hl-choice-field')?.querySelector('legend')?.textContent.trim()||control.name:document.querySelector('label[for="'+CSS.escape(control.id)+'"]')?.textContent.trim()||control.name)+': '+message;link.addEventListener('click',()=>control.focus());summary.appendChild(link);};
     document.querySelectorAll('form[data-field-errors]').forEach(form=>{
         const errors=JSON.parse(form.dataset.fieldErrors||'{}');for(const [name,message] of Object.entries(errors)){if(!name)continue;
             const control=Array.from(form.elements).find(c=>(c.name===name||c.name===name+'[]')&&c.matches('input,select,textarea')&&c.type!=='hidden'&&!c.disabled);if(control){showFieldError(control,message);linkError(control,message,document.querySelector('[data-error-summary]'));}
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.querySelectorAll('form[method="post"]').forEach(form=>form.addEventListener('submit',event=>{
         if(event.submitter?.formNoValidate)return;
-        const invalid=Array.from(form.elements).filter(c=>c.willValidate&&!c.validity.valid);if(!invalid.length)return;
+        const radioNames=new Set();const invalid=Array.from(form.elements).filter(c=>{if(!c.willValidate||c.validity.valid)return false;if(c.type!=='radio')return true;if(radioNames.has(c.name))return false;radioNames.add(c.name);return true;});if(!invalid.length)return;
         event.preventDefault();let summary=form.querySelector('[data-client-errors]');if(!summary){summary=document.createElement('div');summary.className='alert alert-danger';summary.setAttribute('role','alert');summary.tabIndex=-1;summary.dataset.clientErrors='';form.prepend(summary);}summary.textContent='Please correct the highlighted fields.';
         invalid.forEach(c=>{showFieldError(c,c.validationMessage);linkError(c,c.validationMessage,summary);});summary.focus();
     }));
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Explicit diary ratings: an untouched slider never posts an observation.
-document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=slider.dataset.ratingSlider;const chosen=slider.form.querySelector('[data-rating-chosen="'+key+'"]');const output=slider.form.querySelector('[data-rating-output="'+key+'"]');const choose=()=>{chosen.value='1';output.textContent=slider.value+'/10';};slider.addEventListener('input',choose);slider.addEventListener('change',choose);slider.addEventListener('pointerup',choose);});
+document.querySelectorAll('[data-rating-slider]').forEach(slider=>{const key=slider.dataset.ratingSlider;const chosen=slider.form.querySelector('[data-rating-chosen="'+key+'"]');const output=slider.form.querySelector('[data-rating-output="'+key+'"]');const choose=()=>{chosen.value='1';slider.dataset.rated='true';slider.setAttribute('aria-valuetext',slider.value+' out of 10');output.textContent=slider.value+'/10';};slider.addEventListener('input',choose);slider.addEventListener('change',choose);slider.addEventListener('pointerup',choose);});
 
 // A changed rule needs a fresh preview before either save action is enabled.
 document.querySelectorAll('[data-rule-form]').forEach(form=>{const stale=event=>{if(!event.target.matches('input:not([type=hidden]),select,textarea'))return;form.querySelectorAll('[data-rule-save]').forEach(button=>button.disabled=true);form.querySelector('[data-rule-preview-note]').textContent='Rule details changed. Update the preview before saving.';};form.addEventListener('input',stale);form.addEventListener('change',stale);});

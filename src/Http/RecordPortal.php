@@ -53,6 +53,7 @@ final readonly class RecordPortal
                     if($surface!=='my'||$kind!=='person'){throw new \DomainException('Use your personal profile.');}$records->shareContact($reference,$number('contact')??throw new \InvalidArgumentException('Choose a linked contact.'),$action==='withdraw-contact-share');$id=(int)$actor['person_id'];
                 }else{
                     $creating=$id===null;$new=null;$remove=($input['remove_photo']??'')==='1';
+                    if($remove&&($request->files['photo']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){throw new FormError('photo','Choose a replacement photo or remove the current photo, not both.');}
                     try{$file=$request->files['photo']??[];if(($file['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){if(!\HorseLane\Records\CoreRecords::supportsMedia($kind)){throw new \DomainException('This record does not support new photographs.');}$records->assertWritable($reference,$surface,$kind,$id,$org,$site);try{$new=$images->process($file);}catch(\InvalidArgumentException $e){throw new FormError('photo',$e->getMessage());}}
                         $id=$records->save($reference,$surface,$kind,$id,$org,$site,$input,$number('revision')??0,$new,$remove);
                     }catch(\Throwable $e){if($new!==null){$images->discard($new);}throw $e;}

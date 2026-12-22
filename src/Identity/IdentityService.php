@@ -180,8 +180,18 @@ final class IdentityService
             $now = ($this->clock)();
             $this->pdo->prepare('UPDATE authentication_sessions SET last_seen_at=? WHERE id=?')
                 ->execute([$this->date($now), $session['session_id']]);
+            $preference=$this->pdo->prepare('SELECT theme_key FROM account_workspace_preferences WHERE account_id=?');
+            $preference->execute([$session['account_id']]);
             return ['account_id' => (int) $session['account_id'], 'person_id' => (int) $session['person_id'],
-                'display_name' => $session['display_name']];
+                'display_name' => $session['display_name'],'theme'=>ThemePreference::resolve($preference->fetchColumn())];
+        });
+    }
+
+    public function saveThemePreference(#[\SensitiveParameter] string $reference,string $surface,mixed $theme):void
+    {
+        $key=ThemePreference::validate($theme);
+        $this->asActor($reference,$surface,function($actor)use($key):void{
+            $this->pdo->prepare('INSERT INTO account_workspace_preferences(account_id,theme_key) VALUES (?,?) ON DUPLICATE KEY UPDATE theme_key=VALUES(theme_key)')->execute([$actor['account_id'],$key]);
         });
     }
 

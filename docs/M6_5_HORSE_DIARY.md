@@ -110,3 +110,7 @@ Social/gallery features, photos attached to diary entries, public sharing, train
 ## 9. Owner UAT refinements — 18 December 2026
 
 Owner requests concise distinct Olivia fixtures, explicit read-only activity/scores, no visible timezone field and slider-only score entry. These supersede the original numeric-select UI engineering choice, not intentional ratings, server-side validation, author privacy, historical continuity or multiple-entry support. Keep existing M6/M6.5 UAT items unchanged. Both milestones remain unaccepted; do not push these refinements, merge, deploy or begin M7.
+
+## Approved M7.5 diary writer presentation
+
+Add/edit uses the shallow seasonal bridleway header; real date/time shortcuts; authorised photo-based horse choices; illustrated native activity choices; ruled writing area; and independent continuous integer sliders with numeric values and endpoints. Keep all five existing activities, explicit All-horses selection, contextual/single-horse preselection, fixed horse on editing, and two deliberate new ratings including 5. Numeric and no-JavaScript alternatives remain available. Retain exact edited local date/time and stored zone, private author/history boundaries, server feedback, draft protection, filters, graphs and PDF. No fixed demonstration dates, sample writing, localStorage, timezone field, duplicate score dropdowns or new care authority. The photo choices do not grant image access where it did not already exist.

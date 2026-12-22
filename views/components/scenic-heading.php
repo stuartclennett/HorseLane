@@ -3,7 +3,7 @@ use HorseLane\Support\Html as H;
 use HorseLane\View\Experience as X;
 $headingTag=($headingLevel??1)===1?'h1':'h2';$scene=$scene??null;$picture=$scene!==null?X::scene($scene,$at??null):null;
 ?>
-<section class="hl-scene-heading<?= $scene!==null?' hl-scenic':'' ?><?= !empty($deep)?' hl-scene-deep':'' ?><?= !empty($portrait)?' hl-horse-banner':'' ?>"<?= $scene!==null?' data-scene="'.H::escape($scene).'" data-season="'.X::season($at??null).'"':'' ?>>
+<section class="hl-scene-heading<?= $scene!==null?' hl-scenic':'' ?><?= !empty($deep)?' hl-scene-deep':'' ?><?= !empty($compact)?' hl-editor-banner':'' ?><?= !empty($portrait)?' hl-horse-banner':'' ?>"<?= $scene!==null?' data-scene="'.H::escape($scene).'" data-season="'.X::season($at??null).'"':'' ?>>
 <?php if($picture): ?><img class="hl-scene-art" src="<?= H::escape($picture) ?>" alt="" aria-hidden="true" decoding="async" fetchpriority="high"><?php endif; ?>
 <div class="hl-scene-copy"><?php if(!empty($eyebrow)): ?><p class="hl-eyebrow"><?= H::escape($eyebrow) ?></p><?php endif; ?><div class="d-flex flex-wrap align-items-center gap-3"><<?= $headingTag ?>><?= H::escape($title) ?></<?= $headingTag ?>><?php foreach($titleActions??[] as $action): ?><a class="btn btn-outline-primary" href="<?= H::escape($action['href']) ?>"><?= H::escape($action['label']) ?></a><?php endforeach; ?></div>
 <?php if(!empty($summary)): ?><p class="hl-scene-summary"><?= H::escape($summary) ?></p><?php endif; ?>
