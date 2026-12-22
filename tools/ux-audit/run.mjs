@@ -7,7 +7,7 @@ import {browser,sleep} from './cdp.mjs';
 import {inventory,viewports} from './inventory.mjs';
 import {catalogue} from './report.mjs';
 import {compare} from './compare.mjs';
-import {contrastSample} from './metrics.mjs';
+import {contrastSample,functionalSample} from './metrics.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const args=Object.fromEntries(process.argv.slice(2).map(s=>{const i=s.indexOf('=');return i<0?[s.replace(/^--/,''),true]:[s.slice(0,i).replace(/^--/,''),s.slice(i+1)];}));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -39,6 +39,7 @@ const appFiles=execFileSync('git',['ls-files','src','views','assets','public/my/
 const appDigest=sha(appFiles.map(f=>f+' '+sha(fs.readFileSync(path.join(root,f)))).join('\n'));
 manifest={schemaVersion:1,baselineState:'candidate — owner visual review pending',startedAt:new Date().toISOString(),version:{head:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',windowsHide:true}).trim(),applicationDigest:appDigest},sourceDigest:sha(JSON.stringify(ledger)),screens:all,captures:previous?.captures||[],settings:{viewports,deviceScaleFactor:1,reducedMotion:true,fonts:'wait for document.fonts.ready',images:'native lazy loading by scrolling; decode wait',masking:'none',pixelTolerance:16,season:'Actual application-selected season; no clock/image/DOM override',data:'Isolated synthetic test fixture dataset; no manual UAT data'},selection:{portal:args.portal||null,area:args.area||null,screen:args.screen||null,viewport:args.viewport||null,failedOnly:!!args['failed-only']}};
 manifest.runs=previous?.runs||[];
+manifest.milestone=args.milestone||previous?.milestone||'M7.5A';if(!/^M\d+(?:\.\d+)?[A-Z]?$/.test(manifest.milestone))throw Error('Invalid milestone label');
 manifest.startedAt=previous?.startedAt||manifest.startedAt;
 manifest.selection.themeOnly=!!args['theme-only'];
 if(args.catalogue){if(!previous)throw Error('Existing manifest required to regenerate');if(args.baseline){compare(output,previous,args.baseline);json('manifest.json',previous);}await catalogue(output,previous,args);console.log('Catalogue regenerated from existing captures.');process.exit(0);}
@@ -121,6 +122,7 @@ try{
     // Scroll through the genuine page to load native lazy photos; no DOM/style substitution.
     await page.evaluate('(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=Math.max(400,innerHeight-100)){scrollTo(0,y);await new Promise(r=>setTimeout(r,25));}scrollTo(0,0);if(document.activeElement instanceof HTMLElement)document.activeElement.blur();await Promise.all([...document.images].map(i=>i.complete?true:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,5000)})));})()');await sleep(120);
     const metrics=await page.evaluate(`(()=>{const r=document.documentElement,visible=e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return b.width>0&&b.height>0&&s.visibility!=='hidden'&&s.display!=='none';},controls=[...document.querySelectorAll('main input,main select,main textarea,main button')].filter(e=>e.type!=='hidden'&&visible(e));return {width:innerWidth,height:innerHeight,pageWidth:r.scrollWidth,pageHeight:Math.max(r.scrollHeight,document.body.scrollHeight),overflow:r.scrollWidth>innerWidth+1,controls:controls.length,smallTargets:controls.filter(e=>e.getBoundingClientRect().height<44).length,unlabelled:controls.filter(e=>!['submit','button','range'].includes(e.type)&&!e.labels?.length&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')).length,firstInput:controls.find(e=>e.matches('input,select,textarea'))?.getBoundingClientRect().top??null,images:[...document.images].filter(i=>visible(i)&&(!i.complete||!i.naturalWidth)).length,formColumns:[...document.querySelectorAll('main form [class]')].filter(e=>visible(e)&&getComputedStyle(e).display==='grid').slice(0,5).map(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length).join(','),heading:document.querySelector('h1')?.textContent.trim().slice(0,160)||'',banners:[...document.querySelectorAll('.hl-scene-art')].map(i=>({loaded:i.complete&&i.naturalWidth>0,season:i.closest('[data-season]')?.dataset.season||''}))};})()`);
+    Object.assign(metrics,await page.evaluate('('+functionalSample.toString()+')()'));
     if(args['theme-only'])Object.assign(metrics,await page.evaluate('('+contrastSample.toString()+')()'));
     if(device==='mobile')mobileMetrics=metrics;
     const captureAdditional=['tablet','small'].includes(device)&&(metrics.overflow||metrics.images>0||mobileMetrics&&(metrics.formColumns!==mobileMetrics.formColumns||metrics.pageHeight>mobileMetrics.pageHeight*1.35));

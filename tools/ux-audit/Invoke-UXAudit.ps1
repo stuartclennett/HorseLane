@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
- [ValidateSet('All','Seed','Inventory','Capture','Catalogue','Compare','Verify')][string]$Mode='All',
+ [ValidateSet('All','Seed','Inventory','Capture','Catalogue','Compare','Verify','Functional')][string]$Mode='All',
  [string]$Output,
+ [ValidatePattern('^M\d+(?:\.\d+)?[A-Z]?$')][string]$Milestone,
  [ValidateSet('my','app','book','admin')][string]$Portal,
  [string]$Area,[string]$Screen,
  [ValidateSet('desktop','tablet','mobile','small')][string]$Viewport,
@@ -20,6 +21,7 @@ try{
  Set-Location -LiteralPath $repo
  if($Mode -eq 'Verify'){Invoke-Checked 'node' @('tools/ux-audit/verify.mjs',"--output=$Output");return}
  $arguments=@('tools/ux-audit/run.mjs',"--output=$Output")
+ if($Milestone){$arguments+="--milestone=$Milestone"}
  foreach($pair in @(@('portal',$Portal),@('area',$Area),@('screen',$Screen),@('viewport',$Viewport),@('baseline',$Baseline),@('reviews',$Reviews))){if($pair[1]){$arguments+="--$($pair[0])=$($pair[1])"}}
  if($FailedOnly){$arguments+='--failed-only'}
  if($ThemeOnly){$arguments+='--theme-only'}
@@ -33,7 +35,8 @@ try{
    Invoke-Checked 'php' @('tools/ux-audit/fixture.php','seed')
    if($Mode -eq 'Seed'){return}
    Invoke-Checked 'php' @('tools/ux-audit/fixture.php','activate')
-   Invoke-Checked 'node' $arguments
+   if($Mode -eq 'Functional'){Invoke-Checked 'node' @('tools/ux-audit/verify-functional.mjs',"--output=$Output")}
+   else{Invoke-Checked 'node' $arguments}
   }finally{
    try{
     if(Test-Path -LiteralPath (Join-Path $private 'routing-state.private.json')){Invoke-Checked 'php' @('tools/ux-audit/fixture.php','restore')}
@@ -64,6 +67,7 @@ try{
   [IO.Compression.ZipFile]::CreateFromDirectory($Output,$zip,[IO.Compression.CompressionLevel]::Fastest,$false)
   Write-Output "Review ZIP: $zip"
  }
- Write-Output "Catalogue: $(Join-Path $Output 'index.html')"
+ if($Mode -eq 'Functional'){Write-Output "Functional verification: $(Join-Path $Output 'functional-verification.json')"}
+ else{Write-Output "Catalogue: $(Join-Path $Output 'index.html')"}
  Write-Output "Elapsed: $([Math]::Round(((Get-Date)-$started).TotalMinutes,1)) minutes"
 }finally{Set-Location $previousLocation;$env:XDEBUG_MODE=$oldXdebug}

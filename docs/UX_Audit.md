@@ -82,3 +82,26 @@ php vendor/bin/phpunit
 See `M7_5A_REVIEW.md` for executed commands, coverage, failures and exclusions from the initial package. Full application tests must run after routing restoration and fixture parking. Manual visual acceptance belongs to the owner. Further UX redesign/onboarding requires its own authorised workstream.
 
 For a later audit after the persisted fixture's event/availability dates have aged, use a fresh absolute `HORSELANE_AUDIT_PRIVATE` directory to seed a new namespace with today's anchor. Keep the previous private cache and accepted review package for comparison. Do not automatically reset old records or hide their legitimate ageing. The same fresh-namespace approach applies after schema changes invalidate a parked row cache; a failed prerequisite is reported explicitly until a compatible namespace is selected.
+
+## M7.5B functional verification and finding lifecycle
+
+A later run can supply `-Milestone M7.5B`; recaptures/catalogue regeneration retain the saved milestone when none is supplied. Its generated milestone report is selected by that label. The read-only capture policy is unchanged. CDP now waits for the requested document loader and recognises named actions on multipart care forms; it does not treat a prior loaded page as a completed navigation.
+
+The separate, intentionally mutating M7.5B verifier is restricted to a dedicated synthetic namespace and exact test routing. It performs real normal guest verification and UI saves; it never injects a verified session. For example:
+
+```powershell
+$auditPreviousPrivate = $env:HORSELANE_AUDIT_PRIVATE
+try {
+    $env:HORSELANE_AUDIT_PRIVATE = Join-Path $env:LOCALAPPDATA 'HorseLane/runtime/ux-audit-m7-5b-functional'
+    & tools/ux-audit/Invoke-UXAudit.ps1 -Mode Functional -Output 'D:\OneDrive\Websites\HorseLane\UX-Reviews\M7.5B-functional' -NoZip
+} finally {
+    $env:HORSELANE_AUDIT_PRIVATE = $auditPreviousPrivate
+}
+& tools/ux-audit/Invoke-UXAudit.ps1 -Mode All -Milestone M7.5B -Output 'D:\OneDrive\Websites\HorseLane\UX-Reviews\M7.5B-2026-12-22' -Baseline 'D:\OneDrive\Websites\HorseLane\UX-Reviews\M7.5A-2026-12-22'
+```
+
+Do not run this verifier simultaneously with regression tests or a capture. Its browser actions permit only the additional save/confirm/book/note/cancel/withdraw steps used by these tests, and the script refuses the canonical audit private directory. Audit-row parking intentionally does not globally reset shared-schema throttle buckets, which have no account foreign key: protective limits and normal expiry remain intact. Bounded maintenance tests must tolerate more than one existing batch while rolling their database work back.
+
+The reusable measurements now include `UXA-RIDERS-001` (blank rider-information label) and `UXA-DATE-001` (overdue requirements appearing in an upcoming agenda). Existing fixture organisations use Europe/London; extend the measurement's timezone metadata before using a differently zoned scenario. These rules are diagnostics, not UI fixes or proof of whole-application usability.
+
+When comparing, open baseline findings remain open unless explicitly listed in the output's `resolutions.json` as verified resolved, with stable ID/title/evidence. The catalogue reports the resolution count and the findings report lists that evidence. Do not mark a finding resolved merely because its pixels changed or a screen was not selected. Recovered blocked screens are recorded separately from unavailable before-image comparisons. No accepted baseline is promoted automatically.

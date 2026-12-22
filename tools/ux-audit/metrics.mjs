@@ -12,3 +12,11 @@ export function contrastSample(){
  }
  return {contrastSampled:sampled,contrastFailures:failures,statusWords:[...document.querySelectorAll('.hl-status')].map(e=>e.textContent.trim()).filter(Boolean).slice(0,30)};
 }
+
+// Audit fixtures use Europe/London; date-only requirements are not UTC instants.
+export function functionalSample(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const day=Object.fromEntries(parts.map(p=>[p.type,p.value]));const today=day.year+'-'+day.month+'-'+day.day;
+ const overdueInUpcoming=[...document.querySelectorAll('main .hl-agenda-list a')].filter(a=>a.href.includes('kind=due')).map(a=>({date:a.querySelector('time')?.dateTime,title:a.textContent.trim().replace(/\s+/g,' ').slice(0,160)})).filter(a=>a.date&&a.date<today);
+ return {blankMaximumRiders:[...document.querySelectorAll('main p')].some(p=>/^Maximum riders:\s*$/.test(p.textContent.trim())),overdueInUpcoming,auditLocalDate:today};
+}

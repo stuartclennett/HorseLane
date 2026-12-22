@@ -15,7 +15,7 @@ final readonly class PersonalOverview
         $owned=$this->runtime->horses->personal($reference);$horses=[];
         foreach([...$owned['horses'],...$owned['shared']] as $h){$horses[(int)$h['id']]=$h;}
         if($horse!==null&&!isset($horses[$horse])){throw new \DomainException('This horse is not available.');}
-        $today=Experience::now()->format('Y-m-d');$week=Experience::now()->modify('+7 days')->format('Y-m-d');
+        $at=(new \DateTimeImmutable('@'.($this->runtime->bookings?->now()??time())))->setTimezone(new \DateTimeZone('Europe/London'));$today=$at->format('Y-m-d');$week=$at->modify('+7 days')->format('Y-m-d');
         $auth=['reference'=>$reference,'surface'=>'my'];$care=$this->runtime->care?->workspace($reference,'my',null,null)??[];
         $careHorses=array_column($care['horses']??[],null,'id');$selected=$horse!==null?($careHorses[$horse]??null):null;
         if($horse!==null){
@@ -23,7 +23,7 @@ final readonly class PersonalOverview
             // Use the service's own per-horse projection, rather than infer participants by their names.
             if($selected!==null){$care=$this->runtime->care->workspace($reference,'my',null,null,$horse);}else{$care=[];}
         }
-        $attention=[];foreach($care['dues']??[] as $due){if($due['status']!=='open'||$due['due_date']>$today){continue;}$attention[]=['title'=>($due['horse_name']!==''?$due['horse_name'].' · ':'').$due['title'],'summary'=>($due['due_date']<$today?'Overdue':'Due today').' · '.\HorseLane\Support\Format::date($due['due_date']),'href'=>'/index.php/account/care?'.http_build_query(['section'=>'due','kind'=>'due','view'=>'detail','id'=>$due['id'],'horse'=>$horse])];}
+        $attention=[];foreach($care['dues']??[] as $due){$state=\HorseLane\Care\DueStatus::classify($due,$today);if(!in_array($state,['overdue','today'],true)){continue;}$attention[]=['title'=>($due['horse_name']!==''?$due['horse_name'].' · ':'').$due['title'],'summary'=>($state==='overdue'?'Overdue':'Due today').' · '.\HorseLane\Support\Format::date($due['due_date']),'href'=>'/index.php/account/care?'.http_build_query(['section'=>'due','kind'=>'due','view'=>'detail','id'=>$due['id'],'horse'=>$horse])];}
         $queries=$this->runtime->bookings?new EventQueries(new EventService($this->runtime->bookings)):null;
         $participation=$queries?->personal($auth)??['entries'=>[]];$byEntry=array_column($participation['entries'],null,'id');
         $care['event_calendar']=$queries?->calendar($auth,null,null,$today,$week)??[];

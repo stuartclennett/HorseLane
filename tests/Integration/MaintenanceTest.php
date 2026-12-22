@@ -18,7 +18,16 @@ final class MaintenanceTest extends DatabaseTestCase
             $accounts=(int)self::$pdo->query('SELECT COUNT(*) FROM accounts')->fetchColumn();$orgs=(int)self::$pdo->query('SELECT COUNT(*) FROM organisations')->fetchColumn();
             $aged=$directory.'/'.bin2hex(random_bytes(16)).'.json';$fresh=$directory.'/'.bin2hex(random_bytes(16)).'.json';$untyped=$directory.'/diagnostic.json';
             foreach([$aged,$fresh,$untyped] as $file){file_put_contents($file,'{}');}touch($aged,$now-90000);touch($fresh,$now);touch($untyped,$now-90000);
-            Maintenance::sweep(self::$pdo,$directory,$now);
+            // The shared test schema can contain more than one 100-row batch (for example
+            // audit throttles). A particular random key need not occur in the first batch.
+            $cutoff=gmdate('Y-m-d H:i:s',$now-86400);
+            $count=self::$pdo->prepare('SELECT COUNT(*) FROM authentication_rate_buckets WHERE expires_at<?');$count->execute([$cutoff]);$remaining=(int)$count->fetchColumn();
+            $batches=(int)ceil($remaining/100);
+            for($batch=0;$batch<$batches;$batch++){
+                Maintenance::sweep(self::$pdo,$directory,$now);
+                $count->execute([$cutoff]);$after=(int)$count->fetchColumn();
+                self::assertGreaterThan(0,$remaining-$after);self::assertLessThanOrEqual(100,$remaining-$after);$remaining=$after;
+            }
             $q=self::$pdo->prepare('SELECT COUNT(*) FROM authentication_rate_buckets WHERE bucket_key=?');$q->execute([$oldKey]);self::assertSame(0,(int)$q->fetchColumn());$q->execute([$newKey]);self::assertSame(1,(int)$q->fetchColumn());
             self::assertFileDoesNotExist($aged);self::assertFileExists($fresh);self::assertFileExists($untyped);self::assertSame($accounts,(int)self::$pdo->query('SELECT COUNT(*) FROM accounts')->fetchColumn());self::assertSame($orgs,(int)self::$pdo->query('SELECT COUNT(*) FROM organisations')->fetchColumn());
         }finally{if(self::$pdo->inTransaction()){self::$pdo->rollBack();}foreach(glob($directory.'/*')?:[] as $file){unlink($file);}rmdir($directory);}

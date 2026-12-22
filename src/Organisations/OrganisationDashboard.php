@@ -28,7 +28,22 @@ final readonly class OrganisationDashboard
                 $current=array_filter($horses['residencies'],static fn($r)=>$r['ends_at']===null);$metric('Livery yard','Current residents',count($current),$l.'admissions');$metric('Livery yard','Package places',array_sum(array_column($horses['packages'],'capacity')),$l.'packages');
                 $metric('Livery yard','Arrivals in last 30 days',count(array_filter($horses['residencies'],static fn($r)=>$r['starts_at']>=gmdate('Y-m-d H:i:s',strtotime($now.' UTC')-30*86400))),$l.'admissions');$metric('Livery yard','Departures in last 30 days',count(array_filter($horses['residencies'],static fn($r)=>$r['ends_at']!==null&&$r['ends_at']>=gmdate('Y-m-d H:i:s',strtotime($now.' UTC')-30*86400))),$l.'admissions');
                 [$where,$args]=$siteWhere('horse.manage','location_id');if($caps['organisation.manage']){$where='1=1';$args=[];}$pending=(int)$rows("SELECT COUNT(*) AS n FROM horse_admission_requests WHERE organisation_id=? AND state IN ('pending','consented') AND ($where)",[$org,...$args])[0]['n'];if($pending){$actions[]=['label'=>$pending.' arrival requests','href'=>$base.'records?kind=admission&organisation='.$org];}
-                if($this->runtime->care){$care=$this->runtime->care->workspace($reference,'app',$org,null);$dues=array_values(array_filter($care['dues'],static fn($r)=>$r['status']==='open'&&$r['due_date']<=$month));usort($dues,static fn($a,$b)=>strcmp($a['due_date'],$b['due_date']));$metric('Horse care','Care due within 30 days',count($dues),$base.'care?organisation='.$org.'&section=due');foreach(array_slice($dues,0,5) as $due){$upcoming[]=['label'=>$due['title'].($due['horse_name']?' — '.$due['horse_name']:''),'when'=>Format::date($due['due_date']),'sort'=>$due['due_date'].' 00:00:00','href'=>$base.'care?'.http_build_query(['organisation'=>$org,'section'=>'due','kind'=>'due','view'=>'detail','id'=>$due['id']])];}}
+                if($this->runtime->care){
+                    $care=$this->runtime->care->workspace($reference,'app',$org,null);
+                    $dues=array_values(array_filter($care['dues'],static fn($r)=>\HorseLane\Care\DueStatus::classify($r,$today)!==null));
+                    usort($dues,static fn($a,$b)=>strcmp($a['due_date'],$b['due_date']));
+                    $overdue=array_values(array_filter($dues,static fn($r)=>\HorseLane\Care\DueStatus::classify($r,$today)==='overdue'));
+                    $futureDues=array_values(array_filter($dues,static fn($r)=>$r['due_date']>=$today&&$r['due_date']<=$month));
+                    $careHref=$base.'care?organisation='.$org.'&section=due';
+                    $metric('Horse care','Care due within 30 days',count($futureDues),$careHref);
+                    if($overdue){$metric('Horse care','Overdue care',count($overdue),$careHref.'&status=overdue');}
+                    foreach(array_slice($dues,0,5) as $due){
+                        $state=\HorseLane\Care\DueStatus::classify($due,$today);$label=$due['title'].($due['horse_name']?' — '.$due['horse_name']:'');
+                        $href=$base.'care?'.http_build_query(['organisation'=>$org,'section'=>'due','kind'=>'due','view'=>'detail','id'=>$due['id']]);
+                        if(in_array($state,['overdue','today'],true)){$actions[]=['label'=>($state==='overdue'?'Overdue':'Due today').' · '.Format::date($due['due_date']).' — '.$label,'href'=>$href];}
+                    }
+                    foreach(array_slice($futureDues,0,5) as $due){$upcoming[]=['label'=>$due['title'].($due['horse_name']?' — '.$due['horse_name']:''),'when'=>($due['due_date']===$today?'Due today · ':'').Format::date($due['due_date']),'sort'=>$due['due_date'].' 00:00:00','href'=>$base.'care?'.http_build_query(['organisation'=>$org,'section'=>'due','kind'=>'due','view'=>'detail','id'=>$due['id']])];}
+                }
             }
             $events=new EventService($booking);$q=new EventQueries($events);$auth=['reference'=>$reference,'surface'=>'app'];$workspace=[];
             if($caps['organisation.manage']||!empty($shell['sites']['location.manage'])||$shell['teams']){try{$workspace=$q->workspace($auth,$org);}catch(\DomainException){/* No applicable event/team projection in this scope. */}}

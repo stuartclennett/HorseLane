@@ -38,3 +38,11 @@ test('accepted baseline guard refuses mutation before browser or fixture access'
  const dir=temp();try{json(path.join(dir,'manifest.json'),{});json(path.join(dir,'accepted-baseline.json'),{accepted:true});assert.throws(()=>execFileSync('node',['tools/ux-audit/run.mjs','--output='+dir,'--inventory'],{stdio:'pipe'}),e=>e.stderr.toString().includes('Accepted baseline is immutable'));assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))),{});
  }finally{cleanup(dir);}
 });
+test('comparison catalogue retains open baseline findings until an explicit verified resolution',async()=>{
+ const dir=temp();try{const baseline=path.join(dir,'baseline'),output=path.join(dir,'current');fs.mkdirSync(baseline);fs.mkdirSync(output);
+  const finding=id=>({id,title:id,severity:'P2',basis:'measured',description:'Existing finding',userImpact:'Workflow',recommendation:'Investigate',workstream:'Functional',screenIds:['my.home'],evidence:[]});
+  const old={findings:[finding('UXA-GUEST-001'),finding('UXA-DATE-001')]};json(path.join(baseline,'findings.json'),old);json(path.join(output,'resolutions.json'),[{id:'UXA-GUEST-001',status:'resolved',title:'Guest verification',evidence:'Actual browser check'}]);
+  const manifest={milestone:'M7.5B',screens:[{id:'my.home',designId:'my.home',status:'implemented',portal:'my',area:'personal',type:'page',name:'Home'}],captures:[],startedAt:new Date().toISOString(),version:{head:'unit-test'},baselineState:'candidate'};
+  const data=await catalogue(output,manifest,{baseline});assert.deepEqual(data.findings.map(f=>f.id),['UXA-DATE-001']);assert.equal(data.summary.resolvedFindings,1);assert.equal(data.resolutions[0].id,'UXA-GUEST-001');assert.deepEqual(JSON.parse(fs.readFileSync(path.join(baseline,'findings.json'))),old);assert.deepEqual((await catalogue(output,manifest)).findings.map(f=>f.id),['UXA-DATE-001']);
+ }finally{cleanup(dir);}
+});
