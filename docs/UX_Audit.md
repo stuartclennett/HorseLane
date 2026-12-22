@@ -85,6 +85,8 @@ For a later audit after the persisted fixture's event/availability dates have ag
 
 ## M7.5B functional verification and finding lifecycle
 
+`tools/ux-audit/verify-baseline.ps1 -Baseline <original-folder> -Archive <original-zip> -Report <new-output>/baseline-integrity.json` checks every original archive file against its retained folder without rewriting either. Additional owner review files remain untouched. The M7.5B guest quote uses a different fictional horse from its existing confirmed entry, preserving normal duplicate-entry validation.
+
 A later run can supply `-Milestone M7.5B`; recaptures/catalogue regeneration retain the saved milestone when none is supplied. Its generated milestone report is selected by that label. The read-only capture policy is unchanged. CDP now waits for the requested document loader and recognises named actions on multipart care forms; it does not treat a prior loaded page as a completed navigation.
 
 The separate, intentionally mutating M7.5B verifier is restricted to a dedicated synthetic namespace and exact test routing. It performs real normal guest verification and UI saves; it never injects a verified session. For example:
