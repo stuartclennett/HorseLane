@@ -90,6 +90,7 @@ export function inventory(){
   if(id==='app.livery.customers')s.variants.push({id:'all-locations',path:account('app','livery','organisation={yard}&view=customers')});
   if(id==='app.bookings.list')s.variants.push({id:'awaiting-approval',path:s.path+'&status=pending'},{id:'restricted-location',role:'staff'});
   if(id.includes('.care.'))s.variants.push({id:'month',path:s.path.replace('calendar_view=week','calendar_view=month')},{id:'agenda',path:s.path.replace('calendar_view=week','calendar_view=agenda')});
+  if(id==='app.care.calendar')s.variants.push({id:'all-locations',path:account('app','care','organisation={yard}&section=calendar&calendar_view=week&horse=all&date={today}')});
   if(id==='my.care.calendar')s.variants.push({id:'all-horses',path:account('my','care','section=calendar&calendar_view=week&horse=all&date={today}')});
  }
  add('shared.collections.seasons','app','shared','Compact collection banners — four seasons','/index.php/design-system#shared-collections',{role:'anonymous',important:true,sources:['views/components/collections-reference.php','views/components/collection-banner.php'],interaction:{click:'#shared-collections details summary'}});

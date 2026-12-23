@@ -1,6 +1,6 @@
 # M7.5C — Shared UX components and terminology
 
-Status: authorised implementation on `codex/m7-5c-shared-ux`, from M7.5B `07d96d9a42fc1648e42ab9e417acfe11816c6feb`; owner visual acceptance remains pending. No main merge, deployment, infrastructure work or M7.5D is authorised. Current application checkout is D:\Mega\Websites\HorseLane; the separate marketing repository is untouched.
+Status: implemented and ready for owner visual review on `codex/m7-5c-shared-ux`, from M7.5B `07d96d9a42fc1648e42ab9e417acfe11816c6feb`; owner visual acceptance remains pending. No main merge, deployment, infrastructure work or M7.5D is authorised. Current application checkout is D:\Mega\Websites\HorseLane; the separate marketing repository is untouched.
 
 ## Scope and implementation
 
@@ -34,7 +34,7 @@ All initially dirty tracked files were copied byte-for-byte to a private tempora
 
 | Finding | Scope disposition |
 |---|---|
-| UXA-CAL-001 mobile calendar stack | Targeted by this package; resolution requires final verified first-appointment/filter/navigation evidence on both shared variants |
+| UXA-CAL-001 mobile calendar stack | Improved through shared components; remains open for owner judgement of the filtered organisation mobile example. Personal first-appointment visibility is verified; two active criteria still push the organisation example below its initial viewport. |
 | UXA-FORM-001 first control below initial viewport | Improved for the reference collections; broad editor/public-flow finding remains open |
 | UXA-FORM-002 lengthy administrative forms | Deferred to E; no blanket form redesign |
 | UXA-TOUCH-001 practical targets | New shared controls/actions meet the intended sizing; broader existing exceptions remain open for H |
@@ -59,4 +59,31 @@ M0-B, logging privacy/secret-bearing URL/real-data gates, privileged admin activ
 - `node --test tools/ux-audit/toolkit.test.mjs` passed all **6 tests**, including baseline immutability, source inventory, finding carry-forward, comparison and portable review behaviour.
 - Final expanded actual HTTPS/browser verification passed **468 checks / 15 theme-screen outcomes** at 320/390/768/992/1090/1440 CSS px. It covers duplicate-name selection, permitted horse search, combined filters, removal, Clear/Reset, date errors/input retention, Cancel/Escape/focus, native no-script GET search, normal separate portal sign-ins, first appointment visible at 390×844, day/detail/back context, all-theme cards/dialog reflow, opaque status/action contrast and 200% CSS text enlargement. One primary action per record avoids duplicate record-link focus stops; authorised horse links remain distinct related actions.
 - Trusted keyboard Enter activation required the correct native key character and intended headless target. A browser-expression colour helper was replaced with the established opaque-RGB sampling approach. Earlier failed attempts remain labelled failures. The synthetic touch gesture was not established and was not repeatedly retried; native touch/virtual-keyboard/zoom/screen-reader approval remains manual. No application security control was weakened to make a test pass.
-- Every guarded run restored original routing with hash verification and parked only its isolated owned rows. Existing canonical data/photos, historical packages and unrelated local files remain preserved. The final full candidate audit and branch CI evidence follow separately; no baseline is promoted by these results.
+- Every guarded run restored original routing with hash verification and parked only its isolated owned rows. Existing canonical data/photos, historical packages and unrelated local files remain preserved. Final audit and publication evidence are below; no baseline is promoted by these results.
+
+## Final candidate audit and publication evidence
+
+Implementation commit `280251b9b215f3fb91c005b07df75f87d6976f5c` is published on `codex/m7-5c-shared-ux`. [GitHub Actions run 51392665928](https://github.com/stuartclennett/HorseLane/actions/runs/51392665928) passed both MariaDB **11.8.9** and **11.8.10**, each **241 tests / 2,124 assertions**, with PHP lint, asset consistency, Composer validation/platform requirements and dependency audit passing. The 15-test difference from the local suite is pre-existing unpublished owner work deliberately excluded from this branch, not removed coverage. Final branch-publication CI evidence is retained with the review package in `ci-evidence.json`.
+
+The fresh private candidate is `UX-Reviews/M7.5C-2026-12-23/index.html`, with adjacent `M7.5C-2026-12-23.zip`. Compare against **M7.5B-2026-12-22** using the catalogue's before/after views and `Comparison-notes.md`.
+
+| Executed check | Actual result |
+|---|---|
+| Full inventory and capture | **298 entries / 266 designs; 289 implemented screens with desktop and mobile coverage; 921 PNGs; 1,376 viewport checks; zero failed, partial or outstanding implemented captures** |
+| Explicit nonvisual/deferred states | **3 binary/download states and 6 unsupported/gated states**; not counted as completed UI or privileged administration |
+| Measured layout/resource checks | Zero horizontal overflow, detected unlabelled controls, failed images or application script exceptions |
+| Themes and colour-vision examples | All five account themes retained; explicit oak/gold, other themes, deuteranopia and achromatopsia examples preserve B's capture coverage; zero sampled contrast failures |
+| Filter-dialog capture correction | The audit runner now honours variant interactions and asserts actual open-filter state; all **20** filter-open/device outcomes captured. Initial closed-panel checkpoints are not claimed as open panels |
+| Offline catalogue verification | **2,579 checks passed**, including every screenshot digest, local image decoding, baseline images, filters, keyboard navigation and portable review import/export |
+| Comparison completeness | No B capture key unrepresented. Full comparison followed by **184** replaced/new capture comparisons; **1,228** unchanged-key results retained only with unchanged application and recorded image digests; final screenshot hashes verified |
+| Package hygiene | Filename/runtime/key/token payload checks and exact scan for **10** isolated fixture passwords passed; no fixture secrets exported |
+| Historical B integrity | All **2,367** original files match the read-only archive; unchanged ZIP SHA-256 `9434d1807d1b7b47fe70201015814d6bffcb69a9725965d429c79dbe18b226b7` |
+| Preservation | All **24** originally modified tracked files retain their original bytes, or the exact original byte prefix before the separately staged C appendix. Unrelated tracked/untracked work remains outside C commits |
+
+ZIP extraction/offline-verification results and final archive digest are recorded in adjacent `UX-Reviews/M7.5C-package-integrity.json`. The initial full-pass ZIP and previous A/B packages remain preserved. No accepted-baseline marker is created.
+
+**Findings: zero P1/P2, six open P3.** None of the six inherited families is silently closed. The compact personal week now shows the first appointment at 390×844; an explicitly selected horse plus location adds removable criteria on the organisation example and still requires scrolling. Review that filtered example alongside the all-permitted variant. The wider form hierarchy, lengthy editors, practical touch targets, onboarding and contact-editor terminology remain for their relevant later workstreams.
+
+Review the retained canonical Olivia/Alex workflows listed above, plus the [shared component reference](https://app.horselane.test/index.php/design-system#shared-collections). Native phone/touch/virtual-keyboard testing, native 200% zoom, screen-reader announcements, image-overlay contrast judgement and owner visual acceptance remain unexecuted manual requirements. Headless geometry, CSS enlargement, simulated colour vision and sampled opaque contrast are not substitutes.
+
+M7.5C stops here. Do not merge, deploy, promote this candidate, reactivate parked infrastructure work or start M7.5D without owner authority.
