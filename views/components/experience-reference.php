@@ -8,3 +8,5 @@
 <?= $this->render('components/result-card',['entry'=>['horse_name'=>'Willow','item_name'=>'In-hand showing','event_title'=>'Example Spring Show','rider_name'=>'Fictional rider'],'result'=>['status'=>'placed','placing'=>'2=']]) ?>
 <div class="hl-panel hl-attention"><p class="hl-decision-status">Awaiting approval</p><h3>A booking to review</h3><p>Show the named customer, facility, booking interval, charge and exact hold expiry. The working portal uses the real authorised booking, not this sample.</p><button type="button" class="btn btn-outline-primary" data-demo-feedback="Component example only. No booking was changed.">Review request example</button></div>
 </section>
+
+<?= $this->render('components/collections-reference') ?>

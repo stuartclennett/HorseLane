@@ -107,3 +107,18 @@ Do not run this verifier simultaneously with regression tests or a capture. Its 
 The reusable measurements now include `UXA-RIDERS-001` (blank rider-information label) and `UXA-DATE-001` (overdue requirements appearing in an upcoming agenda). Existing fixture organisations use Europe/London; extend the measurement's timezone metadata before using a differently zoned scenario. These rules are diagnostics, not UI fixes or proof of whole-application usability.
 
 When comparing, open baseline findings remain open unless explicitly listed in the output's `resolutions.json` as verified resolved, with stable ID/title/evidence. The catalogue reports the resolution count and the findings report lists that evidence. Do not mark a finding resolved merely because its pixels changed or a screen was not selected. Recovered blocked screens are recorded separately from unavailable before-image comparisons. No accepted baseline is promoted automatically.
+
+## M7.5C shared-component verification and candidate comparison
+
+Use the existing harness and a dedicated private test namespace for C-only additive duplicate-customer, authorised-horse and fresh approval scenarios. Previous audit namespaces/packages and canonical demonstration profiles are preserved. The new Shared mode performs actual normal HTTPS sign-ins and GET/dialog/record journeys, plus one explicitly isolated approval, rather than substituting HTML or verified sessions. Native dialog, no-script, keyboard/touch, sort/count/privacy and all-theme geometry checks are distinct from human accessibility acceptance.
+
+```powershell
+$previousPrivate = $env:HORSELANE_AUDIT_PRIVATE
+try {
+    $env:HORSELANE_AUDIT_PRIVATE = Join-Path $env:LOCALAPPDATA 'HorseLane/runtime/ux-audit-m7-5c'
+    & tools/ux-audit/Invoke-UXAudit.ps1 -Mode Shared -Milestone M7.5C -Output (Join-Path (Get-Location) 'UX-Reviews/M7.5C-functional-2026-12-23') -NoZip
+    & tools/ux-audit/Invoke-UXAudit.ps1 -Mode All -Milestone M7.5C -Output (Join-Path (Get-Location) 'UX-Reviews/M7.5C-2026-12-23') -Baseline (Join-Path (Get-Location) 'UX-Reviews/M7.5B-2026-12-22')
+} finally { $env:HORSELANE_AUDIT_PRIVATE = $previousPrivate }
+```
+
+Do not run database regressions concurrently with these tools. The established guarded routing backup/hash restoration and fixture parking remain unchanged; this is test execution, not infrastructure work. Shared output is shared-verification.json with explicitly retained earlier attempts; it is not a screen catalogue. The full All run creates the new candidate catalogue/ZIP. Keep baseline comparison limitations, fixture/date/count differences and pre-existing working-source changes visible. Four-season compact banners are explicitly labelled development-reference captures, not fabricated seasonal business pages. No accepted-baseline marker is created automatically. See M7_5C_REVIEW.md for actual execution and remaining manual checks.

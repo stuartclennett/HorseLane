@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
- [ValidateSet('All','Seed','Inventory','Capture','Catalogue','Compare','Verify','Functional')][string]$Mode='All',
+ [ValidateSet('All','Seed','Inventory','Capture','Catalogue','Compare','Verify','Functional','Shared')][string]$Mode='All',
  [string]$Output,
  [ValidatePattern('^M\d+(?:\.\d+)?[A-Z]?$')][string]$Milestone,
  [ValidateSet('my','app','book','admin')][string]$Portal,
@@ -35,7 +35,8 @@ try{
    Invoke-Checked 'php' @('tools/ux-audit/fixture.php','seed')
    if($Mode -eq 'Seed'){return}
    Invoke-Checked 'php' @('tools/ux-audit/fixture.php','activate')
-   if($Mode -eq 'Functional'){Invoke-Checked 'node' @('tools/ux-audit/verify-functional.mjs',"--output=$Output")}
+   if($Mode -eq 'Shared'){Invoke-Checked 'node' @('tools/ux-audit/verify-shared.mjs',"--output=$Output")}
+   elseif($Mode -eq 'Functional'){Invoke-Checked 'node' @('tools/ux-audit/verify-functional.mjs',"--output=$Output")}
    else{Invoke-Checked 'node' $arguments}
   }finally{
    try{
@@ -45,7 +46,7 @@ try{
   }
  }
  if($Mode -eq 'All'){Invoke-Checked 'node' @('tools/ux-audit/verify.mjs',"--output=$Output")}
- if(!$NoZip){
+ if(!$NoZip -and $Mode -ne 'Shared'){
   # A failed recapture must not leave an older, now uncatalogued PNG in the review ZIP.
   # Preserve those earlier attempts beside the package rather than deleting them.
   $manifestFile=Join-Path $Output 'manifest.json'
@@ -67,7 +68,8 @@ try{
   [IO.Compression.ZipFile]::CreateFromDirectory($Output,$zip,[IO.Compression.CompressionLevel]::Fastest,$false)
   Write-Output "Review ZIP: $zip"
  }
- if($Mode -eq 'Functional'){Write-Output "Functional verification: $(Join-Path $Output 'functional-verification.json')"}
+ if($Mode -eq 'Shared'){Write-Output "Shared UX verification: $(Join-Path $Output 'shared-verification.json')"}
+ elseif($Mode -eq 'Functional'){Write-Output "Functional verification: $(Join-Path $Output 'functional-verification.json')"}
  else{Write-Output "Catalogue: $(Join-Path $Output 'index.html')"}
  Write-Output "Elapsed: $([Math]::Round(((Get-Date)-$started).TotalMinutes,1)) minutes"
 }finally{Set-Location $previousLocation;$env:XDEBUG_MODE=$oldXdebug}

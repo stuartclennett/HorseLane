@@ -9,6 +9,28 @@ class BookingTest extends \HorseLane\Tests\Support\DatabaseTestCase
     use \HorseLane\Tests\Support\CareFixture {setUp as fixtureSetUp;tearDown as fixtureTearDown;}
     protected BookingService $booking;
     protected function setUp():void{$this->fixtureSetUp();$this->booking=new BookingService(self::$pdo,$this->identity,fn()=>$this->now);}
+    public function testM75CCollectionSortsCountsAndSearchesBeforePermissionBoundedPaging():void
+    {
+        $owner=$this->actor('Alex Morton');$customer=$this->actor('Olivia Banks');$outsider=$this->actor('Robin Hayes');[$org,$site,$facilities]=$this->venue($owner);$auth=$this->auth($customer);
+        $this->booking->savePolicy($this->auth($owner,'app'),$org,['revision'=>2,'approval'=>'all','hold_hours'=>24,'published'=>'1','terms'=>'Synthetic terms','cancellation'=>'Contact the venue']);
+        self::$pdo->prepare('UPDATE facilities SET name=? WHERE organisation_id=? AND id=?')->execute(['Evening practice arena',$org,$facilities[1]]);
+        $ids=[];
+        for($i=0;$i<104;$i++){
+            $day=$this->day(8+intdiv($i,9));$facility=$i===103?$facilities[1]:$facilities[0];$slots=$this->booking->availability($auth,$org,$facility,$day)['slots'];$keys=[$slots[$i%9]['key']];$quote=$this->booking->quote($auth,$org,$facility,$day,$keys);
+            $ids[]=$this->booking->book($auth,$org,$facility,$day,$keys,$quote['hash'],bin2hex(random_bytes(16)));
+            if($i%2===0){$this->booking->change($this->auth($owner,'app'),$org,$ids[$i],1,'approve');}
+        }
+        $earliest=$this->booking->workspace($this->auth($owner,'app'),$org,null,['sort'=>'earliest']);self::assertSame(104,$earliest['booking_total']);self::assertCount(30,$earliest['bookings']);self::assertSame($ids[0],(int)$earliest['bookings'][0]['id']);self::assertTrue($earliest['booking_has_next']);
+        $next=$this->booking->workspace($this->auth($owner,'app'),$org,null,['sort'=>'earliest','page'=>2]);self::assertCount(30,$next['bookings']);self::assertTrue($next['booking_has_next']);
+        $latest=$this->booking->workspace($this->auth($owner,'app'),$org,null,['sort'=>'latest']);self::assertSame($ids[103],(int)$latest['bookings'][0]['id']);
+        $first=$this->booking->workspace($this->auth($owner,'app'),$org,null,['sort'=>'approval']);self::assertSame('pending',$first['bookings'][0]['status']);self::assertSame($ids[1],(int)$first['bookings'][0]['id']);
+        $found=$this->booking->workspace($this->auth($owner,'app'),$org,null,['q'=>'Evening practice']);self::assertSame(1,$found['booking_total']);self::assertSame($ids[103],(int)$found['bookings'][0]['id']);
+        $pending=$this->booking->workspace($auth,$org,null,['status'=>'pending','sort'=>'earliest']);self::assertSame(52,$pending['booking_total']);self::assertSame('1250',(string)$pending['bookings'][0]['total_pence']);
+        $none=$this->booking->workspace($this->auth($outsider),$org,null,['sort'=>'approval']);self::assertSame(0,$none['booking_total']);self::assertSame([],$none['bookings']);
+        self::assertSame(1,$this->booking->workspace($auth,$org,null,['page'=>99])['booking_page']);
+        $this->denied(fn()=>$this->booking->workspace($auth,$org,null,['from'=>'2026-12-31','to'=>'2026-12-01']));
+        self::assertSame(104,(int)self::$pdo->query('SELECT COUNT(*) FROM hire_bookings WHERE organisation_id='.(int)$org)->fetchColumn());
+    }
     public function testUxDashboardShowsAuthorisedBookingDecisionWithSeparateHoldAndVisit():void
     {
         $owner=$this->actor('Alex Morton');$customer=$this->actor('Maya Ellis');[$org,$site,$fac]=$this->venue($owner);$auth=$this->auth($customer);

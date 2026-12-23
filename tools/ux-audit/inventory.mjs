@@ -82,6 +82,17 @@ export function inventory(){
   if(row.id==='book.events.personal.list'){row.status='unsupported';row.reason='The personal participation collection belongs to the signed-in my portal; the public route is not a separate personal design.';}
   if(row.id.endsWith('.events.review'))row.interaction={quoteEvent:true};
  }
+ // M7.5C reference states retain stable design IDs and add significant filter/mobile cases.
+ for(const id of ['my.care.calendar','app.care.calendar','app.livery.customers','app.bookings.list','my.bookings.list']){
+  const s=rows.find(r=>r.id===id);if(!s)continue;s.sources=[...new Set([...s.sources,'assets/css/collections.css','assets/js/collections.js','views/components/collection-filters.php','views/components/responsive-records.php'])];
+  s.sources.push(...(id.includes('.care.')?['src/View/CalendarAgenda.php','views/components/care-calendar.php','views/components/calendar-filters.php']:id.includes('.livery.')?['src/View/CustomerCollection.php','views/components/customers-collection.php']:['src/Booking/BookingService.php','views/components/bookings-collection.php']));
+  s.variants=[{id:'default'},{id:'filters-open',interaction:{click:'[data-filter-open]'}},{id:'no-matches',path:s.path+'&q=NoMatchingSyntheticRecord'}];
+  if(id==='app.livery.customers')s.variants.push({id:'all-locations',path:account('app','livery','organisation={yard}&view=customers')});
+  if(id==='app.bookings.list')s.variants.push({id:'awaiting-approval',path:s.path+'&status=pending'},{id:'restricted-location',role:'staff'});
+  if(id.includes('.care.'))s.variants.push({id:'month',path:s.path.replace('calendar_view=week','calendar_view=month')},{id:'agenda',path:s.path.replace('calendar_view=week','calendar_view=agenda')});
+  if(id==='my.care.calendar')s.variants.push({id:'all-horses',path:account('my','care','section=calendar&calendar_view=week&horse=all&date={today}')});
+ }
+ add('shared.collections.seasons','app','shared','Compact collection banners — four seasons','/index.php/design-system#shared-collections',{role:'anonymous',important:true,sources:['views/components/collections-reference.php','views/components/collection-banner.php'],interaction:{click:'#shared-collections details summary'}});
  if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate screen ID');
  return rows;
 }

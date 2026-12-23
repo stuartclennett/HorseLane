@@ -26,3 +26,6 @@
 
 # Development-only visual audit output, never application/release assets.
 /UX-Reviews/
+
+# Approved M7.5C design handover is reference material, never a release asset.
+/HorseLane-M7.5C.zip

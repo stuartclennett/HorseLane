@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const update=()=>{input.closest('.mb-3').hidden=select.value!=='0';input.disabled=select.value!=='0';};select.addEventListener('change',update);update();
     });
     document.querySelectorAll('input[type="search"]').forEach(input => {
+        if(input.closest('[data-filter-panel]'))return; // Secondary searches are drafts until Apply filters.
         input.addEventListener('input', () => {if(input.value==='') input.form?.requestSubmit();});
     });
     const updateRelationship=select=>{const section=select.closest('[data-repeat-row]')?.querySelector('[data-relationship-description]');if(section)section.hidden=select.value!=='Other';};

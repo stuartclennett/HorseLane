@@ -11,6 +11,10 @@ if($page==='livery'){
     $collection=match($screen){'horse','horse-edit','admit'=>'horses','package','package-edit'=>'packages','customer','customer-edit','customer-invite'=>'contacts','residency','transfer','depart'=>'residencies','association','association-confirm'=>'links',default=>null};
     if($collection!==null){foreach($data['livery'][$collection]??[] as $record){if((int)$record['id']===$entity){$name=$record['name']??$record['horse_name'];$heading=in_array($screen,['horse','package','customer'],true)?$name:$heading.' — '.$name;break;}}}
 }
+if($page==='livery'&&$screen==='customers'){
+    $orgId=(int)($data['tenant']['organisation']['id']??0);$actions=!empty($data['livery']['can_link'])?[['label'=>'Add customer','short'=>'Add','href'=>'/index.php/account/livery?organisation='.$orgId.'&view=customer-new']]:[];
+    echo $this->render('components/collection-banner',['title'=>'Customers','scene'=>'my-horses','eyebrow'=>$data['tenant']['organisation']['name']??'Organisation','actions'=>$actions]);return;
+}
 if($page==='dashboard'&&isset($organisationShell['organisation'])){
     $actions=!empty($organisationShell['switch'])?[['label'=>'Switch Organisation','href'=>'/index.php/account/organisations']]:[];
     echo $this->render('components/scenic-heading',['title'=>$heading,'eyebrow'=>\HorseLane\View\Experience::now()->format('l, j F Y'),'summary'=>'All permitted locations · Your organisation today','titleActions'=>$actions]);return;

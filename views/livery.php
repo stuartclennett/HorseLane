@@ -1,15 +1,21 @@
 <?php
 use HorseLane\Support\{Html as H,Format as F};
-$search=$search??'';
+$search=$search??'';$collectionErrors=$collectionErrors??[];
 $org=$tenant['organisation'];$orgId=(int)$org['id'];$hidden=['organisation_id'=>$orgId,'operation'=>$operation];
-$url=static fn(string $view='overview',?int $id=null,?int $location=null):string=>'/index.php/account/livery?'.http_build_query(array_filter(['organisation'=>$orgId,'view'=>$view,'id'=>$id,'location'=>$location],static fn($v)=>$v!==null),'','&',PHP_QUERY_RFC3986);
+$customerContext=$screen==='customers'?\HorseLane\View\CollectionFilters::query($collectionInput??[],\HorseLane\View\CustomerCollection::KEYS):\HorseLane\View\CollectionFilters::restore(($collectionInput??[])['return']??null,\HorseLane\View\CustomerCollection::KEYS);
+$url=static function(string $view='overview',?int $id=null,?int $location=null)use($orgId,$customerContext):string{
+    $q=['organisation'=>$orgId,'view'=>$view,'id'=>$id,'location'=>$location];
+    if($view==='customers'){$q=array_replace($customerContext,$q);if($location===null&&isset($customerContext['location'])){$q['location']=$customerContext['location'];}}
+    elseif(in_array($view,['customer','customer-edit','customer-invite'],true)&&$customerContext){$q['return']=http_build_query($customerContext,'','&',PHP_QUERY_RFC3986);}
+    return \HorseLane\View\CollectionFilters::url('/index.php/account/livery',$q);
+};
 $sites=array_column($records['locations'],'name','id');$horses=array_column($records['horses'],null,'id');$packages=array_column($records['packages'],null,'id');$stays=array_column($records['residencies'],null,'id');$contacts=array_column($records['contacts'],null,'id');$money=static fn($p):string=>intdiv((int)$p,100).'.'.str_pad((string)((int)$p%100),2,'0');
 $horse=in_array($screen,['horse','horse-edit','admit','association-new'],true)&&$entity!==null?($horses[$entity]??null):null;$package=in_array($screen,['package','package-edit'],true)&&$entity!==null?($packages[$entity]??null):null;$stay=in_array($screen,['residency','transfer','depart'],true)&&$entity!==null?($stays[$entity]??null):null;$contact=in_array($screen,['customer','customer-edit','customer-invite'],true)&&$entity!==null?($contacts[$entity]??null):null;
 $resourceRequired=in_array($screen,['horse','horse-edit','admit','package','package-edit','residency','transfer','depart','customer','customer-edit','customer-invite','association','association-confirm'],true);
 $association=in_array($screen,['association','association-confirm'],true)&&$entity!==null?(array_column($records['links'],null,'id')[$entity]??null):null;
 $location=$horse['location_id']??$package['location_id']??$stay['location_id']??$siteFilter;
 ?>
-<section class="hl-panel p-3 mb-3" aria-label="Current working context"><div class="d-flex justify-content-between flex-wrap gap-2"><div><span class="hl-muted">Organisation</span><p class="h5 mb-1"><?= H::escape($org['name']) ?></p><p class="mb-0"><strong>Location:</strong> <?= H::escape($contact?'Organisation-wide customer':($location!==null?($sites[$location]??'Unavailable'):'All authorised locations')) ?></p></div><details><summary>Switch organisation</summary><ul><?php foreach($organisations as $o): ?><li><a href="/index.php/account/livery?<?= H::escape(http_build_query(['organisation'=>$o['id'],'view'=>'overview'])) ?>"><?= H::escape($o['name']) ?></a></li><?php endforeach; ?></ul><a href="/index.php/account/organisations">All organisations</a></details></div></section>
+<?php if($screen!=='customers'): ?><section class="hl-panel p-3 mb-3" aria-label="Current working context"><div class="d-flex justify-content-between flex-wrap gap-2"><div><span class="hl-muted">Organisation</span><p class="h5 mb-1"><?= H::escape($org['name']) ?></p><p class="mb-0"><strong>Location:</strong> <?= H::escape($contact?'Organisation-wide customer':($location!==null?($sites[$location]??'Unavailable'):'All authorised locations')) ?></p></div><details><summary>Switch organisation</summary><ul><?php foreach($organisations as $o): ?><li><a href="/index.php/account/livery?<?= H::escape(http_build_query(['organisation'=>$o['id'],'view'=>'overview'])) ?>"><?= H::escape($o['name']) ?></a></li><?php endforeach; ?></ul><a href="/index.php/account/organisations">All organisations</a></details></div></section><?php endif; ?>
 <?php
 $active=match($screen){'horse','horse-edit','admit','association-new'=>'horses','package','package-edit'=>'packages','residency','transfer','depart'=>'admissions',default=>'customers'};
 if(($resourceRequired&&!$horse&&!$package&&!$stay&&!$contact&&!$association)||($location!==null&&!isset($sites[$location])&&!$contact)){ ?><p class="alert alert-warning">You do not have access to this record or location.</p><a href="<?= H::escape($url()) ?>">Return to organisation overview</a><?php return; }
@@ -63,7 +69,7 @@ case 'transfer':
     $choices=[];foreach($packages as $p){$choices[$p['id']]=$p['name'].' — '.$sites[$p['location_id']].' — '.F::gbp((int)$p['price_pence']).' '.$p['frequency'];}
     $form('Move or change livery','livery',['package_id'=>$text('New location and livery package',['type'=>'select','options'=>$choices,'value'=>$stay['package_id']]),'consent'=>$text('I agree to end the current stay and start the selected livery terms. Other obligations remain unchanged.',['type'=>'checkbox'])],[...$hidden,'action'=>'transfer','residency_id'=>$entity,'location_id'=>$stay['location_id']],'Save move / livery change','transfer-'.$entity);break;
 case 'customers':
-    ?><div class="d-flex justify-content-between align-items-center mb-3"><?php if($records['can_link']): ?><a class="btn btn-primary" href="<?= H::escape($url('customer-new')) ?>">Create customer</a><?php endif; ?></div><?php if($contacts): ?><ul class="list-group"><?php foreach($contacts as $c): ?><li class="list-group-item"><a href="<?= H::escape($url('customer',(int)$c['id'])) ?>"><?= H::escape($c['name']) ?></a> — <?= $c['active_link_id']!==null?'Account linked':'No account required' ?></li><?php endforeach; ?></ul><?php else: ?><p>Customer details are managed by the organisation owner. Your permitted horse records show the responsible customer's name.</p><?php endif;break;
+    echo $this->render('components/customers-collection',compact('records','contacts','sites','orgId','url','collectionErrors'));break;
 case 'customer-new':
     $form('Create an unregistered customer','livery',['name'=>$text('Customer name'),'email'=>[...$email,'required'=>false],'independent'=>$text('Confirmed eligible for independent linking (16 or over)',['type'=>'checkbox','required'=>false])],[...$hidden,'action'=>'customer-add'],'Save customer');break;
 case 'customer-edit':

@@ -42,7 +42,7 @@ final readonly class AccountPortal
         }
         $reference=is_string($session['identity_reference']??null)?$session['identity_reference']:'';
         $actor=$reference===''?null:$identity->accountForSession($reference,$surface);
-        $view=$view->with(['theme'=>\HorseLane\Identity\ThemePreference::resolve($actor['theme']??null)]);
+        $view=$view->with(['collectionInput'=>$request->query,'theme'=>\HorseLane\Identity\ThemePreference::resolve($actor['theme']??null)]);
         if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.'home']);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){
@@ -257,6 +257,9 @@ final readonly class AccountPortal
                 try{$data['organisation_logo']=$this->runtime->records->detail($reference,'app','organisation',$orgId,$orgId)['media_id'];}catch(DomainException){/* A scoped operational reader has no organisation-profile authority. */}
                 if($screen==='horse'){foreach($data['livery']['horses']??[] as $horse){if((int)$horse['id']===$entity){$data['horse_providers']=$this->runtime->records->detail($reference,'app','yard-horse',$entity,$orgId,(int)$horse['location_id'])['provider_contacts'];break;}}}
             }
+        }
+        if($request->method==='GET'&&$page==='livery'&&$screen==='customers'){
+            try{\HorseLane\View\CollectionFilters::validate($request->query,\HorseLane\View\CustomerCollection::KEYS);}catch(FormError $e){$error=$e->getMessage();$fieldErrors[$e->field]=$error;$status=422;}
         }
         $values=[];foreach(['name','registered_name','email','timezone','type','quantity','location_id','activity_id','contact_id','organisation_id','role','breed','sex','birth_year','kind','party_name','starts_on','ends_on','price','capacity','frequency'] as $key){if(is_string($request->input[$key]??null)&&strlen($request->input[$key])<=512){$values[$key]=$request->input[$key];}}
         if($request->method!=='POST'){$values['email']=$page==='verify'?($session['verification_email']??''):($page==='login'?($session['login_email']??''):'');}
