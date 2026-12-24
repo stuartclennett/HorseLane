@@ -16,8 +16,9 @@ if($page==='livery'&&$screen==='customers'){
     echo $this->render('components/collection-banner',['title'=>'Customers','scene'=>'my-horses','eyebrow'=>$data['tenant']['organisation']['name']??'Organisation','actions'=>$actions]);return;
 }
 if($page==='dashboard'&&isset($organisationShell['organisation'])){
-    $actions=!empty($organisationShell['switch'])?[['label'=>'Switch Organisation','href'=>'/index.php/account/organisations']]:[];
-    echo $this->render('components/scenic-heading',['title'=>$heading,'eyebrow'=>\HorseLane\View\Experience::now()->format('l, j F Y'),'summary'=>'All permitted locations · Your organisation today','titleActions'=>$actions]);return;
+    $actions=!empty($organisationShell['switch'])?[['label'=>'Switch Organisation','short'=>'Switch','href'=>'/index.php/account/organisations']]:[];
+    $types=$organisationShell['types'];$scene=in_array('livery',$types,true)?'health-care':(in_array('club',$types,true)?'events-results':'bookings');$site=$data['business_dashboard']['site']??null;$knownLocations=$data['business_dashboard']['locations']??[];$siteLabel=count($knownLocations)===1?$knownLocations[0]['name']:(in_array('club',$types,true)?'Club overview':'');foreach($data['business_dashboard']['locations']??[] as $l){if((int)$l['id']===$site){$siteLabel=$l['name'];}}
+    echo '<div class="hl-business-heading">'.$this->render('components/scenic-heading',['title'=>$heading,'scene'=>$scene,'eyebrow'=>\HorseLane\View\Experience::now()->setTimezone(new DateTimeZone($organisationShell['organisation']['timezone']))->format('l, j F Y'),'summary'=>$siteLabel,'titleActions'=>$actions]).'</div>';return;
 }
 if(($surface??null)==='my'&&($page==='home'||$page==='settings'||($page==='horses'&&in_array($screen,['list','detail'],true)))){
     $overview=$data['personal_overview']??[];$horses=$overview['horses']??[...($data['horses']['horses']??[]),...($data['horses']['shared']??[])];$count=count($horses);$scene=$page==='home'?'home':($page==='settings'?'account':'my-horses');$portrait=null;$actions=[];$summary='';$deep=$page==='home';

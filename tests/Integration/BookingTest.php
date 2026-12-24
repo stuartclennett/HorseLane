@@ -9,6 +9,21 @@ class BookingTest extends \HorseLane\Tests\Support\DatabaseTestCase
     use \HorseLane\Tests\Support\CareFixture {setUp as fixtureSetUp;tearDown as fixtureTearDown;}
     protected BookingService $booking;
     protected function setUp():void{$this->fixtureSetUp();$this->booking=new BookingService(self::$pdo,$this->identity,fn()=>$this->now);}
+    public function testM75DPlannerReflectsHalfHourHoldsBlocksAndFreshAvailabilityWithoutChangingTerms():void
+    {
+        $owner=$this->actor('Alex Morton');$customer=$this->actor('Olivia Banks');$other=$this->actor('Sophie Bennett');[$org,$site,$fac]=$this->venue($owner);$admin=$this->auth($owner,'app');$auth=$this->auth($customer);
+        self::$pdo->prepare('UPDATE hire_rules SET duration=30 WHERE facility_id=?')->execute([$fac[0]]);
+        $keys=$this->selection($auth,$org,$fac[0],1);$confirmed=$this->reserve($auth,$org,$fac[0],$keys);$this->booking->change($admin,$org,$confirmed,1,'approve');
+        $pending=$this->reserve($this->auth($other),$org,$fac[0],$this->selection($this->auth($other),$org,$fac[0],1,1));
+        $this->booking->saveBlock($admin,$org,null,0,['facilities'=>[(string)$fac[0]],'date'=>$this->day(8),'end_date'=>$this->day(8),'start_time'=>'10:00','end_time'=>'10:30','public_title'=>'Levelling','private_reason'=>'Fictional maintenance','active'=>'1']);
+        $plan=$this->booking->planner($admin,$org,$this->day(8),$site,$fac[0]);self::assertCount(1,$plan['columns']);self::assertSame('08:00',$plan['rows'][0]['time']);self::assertSame('08:30',$plan['rows'][1]['time']);self::assertSame('confirmed',$plan['rows'][0]['cells'][0]['records'][0]['status']);self::assertSame('pending',$plan['rows'][1]['cells'][0]['records'][0]['status']);
+        $records=array_merge(...array_map(static fn($r)=>$r['cells'][0]['records'],$plan['rows']));self::assertContains('blocked',array_column($records,'status'));self::assertStringNotContainsString('Fictional maintenance',json_encode($plan));
+        $free=$this->booking->planner($admin,$org,$this->day(8),$site,$fac[0],true);self::assertGreaterThan(0,count($free['rows']));foreach($free['rows'] as $row){self::assertTrue($row['cells'][0]['free']);}
+        $slot=$free['rows'][0]['cells'][0]['slot'];$freshKeys=[$slot['key']];$quote=$this->booking->quote($auth,$org,$fac[0],$this->day(8),$freshKeys);$new=$this->booking->book($auth,$org,$fac[0],$this->day(8),$freshKeys,$quote['hash'],bin2hex(random_bytes(16)));$this->denied(fn()=>$this->booking->quote($auth,$org,$fac[0],$this->day(8),$freshKeys));
+        self::assertSame('1250',(string)$this->booking->workspace($admin,$org,$confirmed)['booking']['total_pence']);$this->booking->change($admin,$org,$new,1,'cancel');self::assertNotEmpty($this->booking->quote($auth,$org,$fac[0],$this->day(8),$freshKeys)['hash']);
+        $this->denied(fn()=>$this->booking->planner($auth,$org,$this->day(8)));$this->denied(fn()=>$this->booking->planner($this->auth($other,'app'),$org,$this->day(8)));$this->denied(fn()=>$this->booking->planner($admin,$org,$this->day(8),999999));$this->denied(fn()=>$this->booking->planner($admin,$org,$this->day(8),null,999999));
+    }
+
     public function testM75CCollectionSortsCountsAndSearchesBeforePermissionBoundedPaging():void
     {
         $owner=$this->actor('Alex Morton');$customer=$this->actor('Olivia Banks');$outsider=$this->actor('Robin Hayes');[$org,$site,$facilities]=$this->venue($owner);$auth=$this->auth($customer);

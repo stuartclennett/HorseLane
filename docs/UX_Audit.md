@@ -122,3 +122,10 @@ try {
 ```
 
 Do not run database regressions concurrently with these tools. The established guarded routing backup/hash restoration and fixture parking remain unchanged; this is test execution, not infrastructure work. Shared output is shared-verification.json with explicitly retained earlier attempts; it is not a screen catalogue. The full All run creates the new candidate catalogue/ZIP. Keep baseline comparison limitations, fixture/date/count differences and pre-existing working-source changes visible. Four-season compact banners are explicitly labelled development-reference captures, not fabricated seasonal business pages. No accepted-baseline marker is created automatically. See M7_5C_REVIEW.md for actual execution and remaining manual checks.
+
+
+## M7.5D reruns and preserved candidate comparison
+
+Use the existing guarded runner with process-only HORSELANE_AUDIT_PRIVATE set to the private HorseLane/runtime/ux-audit-m7-5d child. Mode Business runs normal HTTPS sign-ins and the nine real dashboard/show/planner scenarios, scoped denials, contextual returns and a protected synthetic approval; Mode Shared verifies the carried C patterns in the same dedicated namespace. Fixtures are additive/idempotent; canonical registry/data and older namespaces remain untouched. Every guarded run restores routing by hash and parks only owned rows.
+
+D extends stable inventory IDs with show workspace, private planner, permitted site/instructor/venue states and the development-only seasonal gallery. Full All capture compares with the preserved M7.5C-2026-12-23 package, followed by explicit theme/colour-vision states where needed. Screenshot differences include actual dates and declared synthetic scenario changes. A full-pass comparison may be retained for unchanged image/application digests while replaced/new keys are compared through the same comparator; final offline verification checks every actual screenshot hash. No automatic finding closure, owner visual acceptance or baseline promotion. Native zoom/touch/screen-reader and carried security/privacy/launch checks remain manual/gated. See M7_5D_REVIEW.md for actual results and limitations.

@@ -87,3 +87,7 @@ ZIP extraction/offline-verification results and final archive digest are recorde
 Review the retained canonical Olivia/Alex workflows listed above, plus the [shared component reference](https://app.horselane.test/index.php/design-system#shared-collections). Native phone/touch/virtual-keyboard testing, native 200% zoom, screen-reader announcements, image-overlay contrast judgement and owner visual acceptance remain unexecuted manual requirements. Headless geometry, CSS enlargement, simulated colour vision and sampled opaque contrast are not substitutes.
 
 M7.5C stops here. Do not merge, deploy, promote this candidate, reactivate parked infrastructure work or start M7.5D without owner authority.
+
+## Owner acceptance for continued development — 24 December 2026
+
+The owner accepts M7.5C as the basis for continuing UX development. Remaining minor issues and manual verification requirements carry forward. The owner authorises M7.5D and its named C refinements separately; this does not promote the C visual baseline, authorise deployment/main merge or start M7.5E. Original evidence, catalogue and ZIP remain unchanged.

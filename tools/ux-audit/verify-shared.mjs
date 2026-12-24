@@ -9,7 +9,7 @@ if(!output.startsWith(path.join(process.cwd(),'UX-Reviews')+path.sep))throw Erro
 fs.mkdirSync(output,{recursive:true});
 const php=(...args)=>execFileSync('php',['-d','xdebug.mode=off','tools/ux-audit/fixture.php',...args],{encoding:'utf8',windowsHide:true});
 const context=JSON.parse(php('context'));
-if(!context.privateRoot.replaceAll('\\','/').endsWith('/ux-audit-m7-5c'))throw Error('Dedicated M7.5C namespace required');
+if(!['/ux-audit-m7-5c','/ux-audit-m7-5d'].some(n=>context.privateRoot.replaceAll('\\','/').endsWith(n)))throw Error('Dedicated M7.5C namespace required');
 const routing=JSON.parse(fs.readFileSync(path.join(context.privateRoot,'routing-state.private.json'),'utf8'));
 const assertRouting=()=>{if(createHash('sha256').update(fs.readFileSync(path.join(process.env.LOCALAPPDATA,'HorseLane/application.php'))).digest('hex')!==routing.activeHash)throw Error('Isolated test routing changed');};
 const b=await browser({actions:['approve']});let checks=0;const outcomes=[];

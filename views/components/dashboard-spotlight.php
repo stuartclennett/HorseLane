@@ -1,0 +1,2 @@
+<?php use HorseLane\Support\Html as H;use HorseLane\Support\Format as P;?>
+<?php if($show): ?><section class="hl-dashboard-spotlight"><p class="hl-eyebrow">Next show · <?= H::escape(P::dateTime($show['starts_at'],$show['timezone'])) ?></p><h2><?= H::escape($show['title']) ?></h2><p><i class="bi bi-geo-alt" aria-hidden="true"></i> <?= H::escape($show['venue_name']) ?></p><a class="btn btn-light" href="<?= H::escape($show['href']) ?>">Manage show <i class="bi bi-arrow-right" aria-hidden="true"></i></a></section><?php endif; ?>

@@ -94,6 +94,13 @@ export function inventory(){
   if(id==='my.care.calendar')s.variants.push({id:'all-horses',path:account('my','care','section=calendar&calendar_view=week&horse=all&date={today}')});
  }
  add('shared.collections.seasons','app','shared','Compact collection banners — four seasons','/index.php/design-system#shared-collections',{role:'anonymous',important:true,sources:['views/components/collections-reference.php','views/components/collection-banner.php'],interaction:{click:'#shared-collections details summary'}});
+
+ // D preserves existing design IDs and adds genuine operational states, not demo role switches.
+ const dash=rows.find(r=>r.id==='app.dashboard');dash.sources.push('src/Organisations/BusinessDashboard.php','assets/css/business.css');dash.variants.push({id:'venue',path:account('app','dashboard','organisation={venue-org}')},{id:'instructor',path:account('app','dashboard','organisation={tuition}')},{id:'location',path:account('app','dashboard','organisation={yard}&location={site2}')});
+ add('app.events.show-workspace','app','events','Show organiser workspace',account('app','events','organisation={club}&section=events&view=workspace&id={event}'),{important:true,type:'workspace',sources:['src/View/ShowWorkspace.php','views/components/show-workspace.php'],variants:[{id:'entries'},{id:'running-order',path:account('app','events','organisation={club}&section=events&view=workspace&id={event}&entry_view=running')},{id:'duplicate-riders',path:account('app','events','organisation={club}&section=events&view=workspace&id={event}&class={class}&q=Nina')},{id:'empty-class',path:account('app','events','organisation={club}&section=events&view=workspace&id={event}&class={m75d-class}')} ]});
+ add('app.bookings.planner','app','bookings','Private venue day planner',account('app','bookings','organisation={venue-org}&view=planner&date={planner-date}'),{important:true,type:'calendar',sources:['src/Booking/BookingService.php','views/components/venue-planner.php'],variants:[{id:'all'},{id:'one-facility',path:account('app','bookings','organisation={venue-org}&view=planner&date={planner-date}&facility={venue-facility}')},{id:'free-only',path:account('app','bookings','organisation={venue-org}&view=planner&date={planner-date}&free=1')},{id:'restricted',role:'staff',expectedStatus:403}]});
+
+ add('shared.business.seasons','app','shared','Business banners — four seasons','/index.php/design-system#business-workspaces',{role:'anonymous',type:'reference',sources:['views/components/business-reference.php','assets/css/business.css'],interaction:{click:'#business-workspaces details summary'}});
  if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate screen ID');
  return rows;
 }

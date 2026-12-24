@@ -30,6 +30,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         panel.querySelectorAll('[data-filter-clear]').forEach(link=>link.addEventListener('click',()=>{const q=form.querySelector('[name=q]');if(q){const url=new URL(link.href);q.value?url.searchParams.set('q',q.value):url.searchParams.delete('q');link.href=url.href;}}));
         if(controls.some(c=>c.getAttribute('aria-invalid')==='true'))open();
     });
-    document.querySelectorAll('[data-collection-sort]').forEach(select=>{select.addEventListener('change',()=>select.form.requestSubmit());select.form.querySelector('button[type=submit]').hidden=true;});
+    document.querySelectorAll('[data-collection-sort]').forEach(select=>{if(!select.form)return;select.addEventListener('change',()=>select.form.requestSubmit());const submit=select.form.querySelector('button[type=submit],button:not([type])');if(submit)submit.hidden=true;});
     if(location.hash==='#calendar-agenda'){const target=document.getElementById('calendar-agenda');target?.focus({preventScroll:true});}
 });

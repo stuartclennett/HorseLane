@@ -29,7 +29,7 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 <?= $this->render('components/account-sidebar',compact('actor','surface','page','screen','data','invitationKind','csrf')) ?>
 <main id="main" class="hl-workspace"><div class="<?= $page==='livery'&&$screen==='customers'?'hl-collection-page ':'' ?>hl-page-width<?= in_array($page,['login','register','verify','recovery','reset','password','email','email-confirm'],true)?' hl-auth-width':'' ?>">
 <?= $this->render('components/account-heading',compact('titles','page','screen','entity','data','surface','actor')) ?>
-<?php $crumbs=[['label'=>$surface==='my'?'Personal portal':'Organisations','href'=>$surface==='my'?'/index.php/account/home':'/index.php/account/organisations']];$context=$data['tenant']['organisation']??null;if($context){$crumbs[]=['label'=>$context['name'],'href'=>'/index.php/account/dashboard?organisation='.(int)$context['id']];}if($page==='horses'){$crumbs[]=['label'=>'Horses','href'=>'/index.php/account/horses'];}if($page==='livery'){$crumbs[]=['label'=>'Horses and livery','href'=>'/index.php/account/livery?organisation='.(int)($context['id']??0)];}$crumbs[]=['label'=>ucfirst(str_replace('-',' ',in_array($page,['horses','livery'],true)?$screen:$page))];echo $this->render('components/breadcrumbs',['items'=>$crumbs]); ?>
+<?php if($page!=='dashboard'):$crumbs=[['label'=>$surface==='my'?'Personal portal':'Organisations','href'=>$surface==='my'?'/index.php/account/home':'/index.php/account/organisations']];$context=$data['tenant']['organisation']??null;if($context){$crumbs[]=['label'=>$context['name'],'href'=>'/index.php/account/dashboard?organisation='.(int)$context['id']];}if($page==='horses'){$crumbs[]=['label'=>'Horses','href'=>'/index.php/account/horses'];}if($page==='livery'){$crumbs[]=['label'=>'Horses and livery','href'=>'/index.php/account/livery?organisation='.(int)($context['id']??0)];}$crumbs[]=['label'=>ucfirst(str_replace('-',' ',in_array($page,['horses','livery'],true)?$screen:$page))];echo $this->render('components/breadcrumbs',['items'=>$crumbs]);endif; ?>
 
 <?php $feedbackTargets=[];foreach(array_keys($fieldErrors) as $key){if(in_array($key,['','revision','version','operation','action'],true)){continue;}$feedbackTargets[$key]=($page==='livery'&&$screen==='customers')?'customers-filter-'.$key:'form-'.(in_array($page,['organisation','horses','livery'],true)?$postedAction:$page).'-'.$key;} ?>
 <?= \HorseLane\View\FieldFeedback::summary($error,$fieldErrors,$feedbackTargets) ?>
@@ -37,7 +37,7 @@ $form=function(string $legend,string $target,array $fields,array $hidden=[],?str
 <?php
 switch($page){
 case 'dashboard':
-    echo $this->render('organisation-dashboard',['dashboard'=>$data['dashboard'],'shell'=>$organisationShell,'logo'=>$data['organisation_logo']??null]);break;
+    echo $this->render('organisation-dashboard',['dashboard'=>$data['dashboard'],'shell'=>$organisationShell,'logo'=>$data['organisation_logo']??null,'business'=>$data['business_dashboard']??null]);break;
 case 'horses':
     if($surface!=='my'){ ?><p>Use the personal portal for private horse records.</p><?php break; }
     echo $this->render('horses',['providers'=>$data['horse_providers']??[],'records'=>$data['horses'],'offers'=>$data['horse_offers']??[],'screen'=>$screen,'entity'=>$entity,'kind'=>$invitationKind,'form'=>$form,'text'=>$text,'email'=>$email,'operation'=>$operation,'search'=>$search,'overview'=>$data['personal_overview']??null]);break;

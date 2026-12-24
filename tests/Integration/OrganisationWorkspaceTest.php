@@ -24,6 +24,12 @@ final class OrganisationWorkspaceTest extends DatabaseTestCase
     }
     private function runtime():IdentityRuntime{return new IdentityRuntime($this->identity,$this->org,$this->horses,null,$this->care,new BookingService(self::$pdo,$this->identity,fn()=>$this->now));}
 
+    public function testM75DNewActivityDashboardsUseRealPrerequisitesAndRejectForeignLocation():void
+    {
+        $owner=$this->actor('Alex Morton');$reader=$this->actor('Robin Hayes');$builder=new \HorseLane\Organisations\BusinessDashboard($this->runtime());
+        foreach(['livery'=>'Set up your yard','club'=>'Start your riding club','venue'=>'Set up your venue'] as $type=>$title){$id=$this->create($owner,$type);$shell=$this->org->workspace($owner['app'],$id);$d=$builder->load($owner['app'],$shell);self::assertSame($title,$d['starts'][0]['title']);self::assertSame([], $d['agenda']);self::assertSame([], $d['attention']);self::assertStringNotContainsString('Handover',json_encode($d));$this->denied(fn()=>$builder->load($owner['app'],$shell,999999));}
+    }
+
     public function testLastOrganisationSurvivesSessionChangesButNeverRevokedAccess():void
     {
         $a=$this->actor();self::assertNull($this->org->landing($a['app']));$one=$this->create($a);self::assertSame($one,$this->org->landing($a['app']));$two=$this->create($a,'instructor');self::assertNull($this->org->landing($a['app']));$this->org->workspace($a['app'],$two);

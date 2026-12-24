@@ -225,3 +225,8 @@ Owner-approved second UX pass stays within M7.5 on the same branch: five persist
 ## F76 — current M7.5C shared UX delivery
 
 The approved immediate package is M7.5C Shared filters, mobile records and terminology, following the current M7.5B application work on a dedicated codex/m7-5c-shared-ux branch. Implement the three reference collections and directly shared variants, verify existing functionality/security and produce a fresh candidate audit compared with B. Preserve unrelated local diary/relocation work and previous audit packages. See M7_5C_REVIEW.md for delivery evidence. Stop before M7.5D dashboards/navigation; E editors, F public journeys, G onboarding and H final accessibility/regression remain separately gated. Infrastructure/hosting/relocation work is parked; no merge, deployment or baseline promotion follows from this authorisation.
+
+
+## F77 — current UX sequence (24 December 2026)
+
+M7.5C is accepted as a basis for continued UX development; remaining minor/manual checks carry forward, without baseline promotion. M7.5D dashboards/navigation, show-organiser workspace, venue day planner and named C refinements are now authorised on codex/m7-5d-dashboards-navigation. Deliver the package, regression/CI evidence and a new candidate audit compared with C. Stop before E. E editors, F public journeys, G comprehensive onboarding and H integrated/native/accessibility verification retain their requirements. Yard Jobs/Handover belong to M9 as independently optional, initially disabled features; do not implement their panels/settings/data in D. M8 finance/subscriptions and later launch requirements remain preserved. Infrastructure/deployment are paused. No main merge, promotion or subsequent milestone follows automatically.
