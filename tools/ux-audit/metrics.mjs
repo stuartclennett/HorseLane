@@ -20,3 +20,10 @@ export function functionalSample(){
  const overdueInUpcoming=[...document.querySelectorAll('main .hl-agenda-list a')].filter(a=>a.href.includes('kind=due')).map(a=>({date:a.querySelector('time')?.dateTime,title:a.textContent.trim().replace(/\s+/g,' ').slice(0,160)})).filter(a=>a.date&&a.date<today);
  return {blankMaximumRiders:[...document.querySelectorAll('main p')].some(p=>/^Maximum riders:\s*$/.test(p.textContent.trim())),overdueInUpcoming,auditLocalDate:today};
 }
+
+// Middleware denial responses may intentionally be plain text rather than the application shell.
+export function captureSelector(screen, variant = {}) {
+ const status = variant.expectedStatus || screen.expectedStatus || 200;
+ if (status >= 400) return "body";
+ return screen.type === "form" ? 'main form[method="post"]' : screen.type === "modal" ? '[role=dialog],.modal.show' : "main,h1";
+}

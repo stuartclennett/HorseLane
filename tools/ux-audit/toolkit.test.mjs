@@ -46,3 +46,12 @@ test('comparison catalogue retains open baseline findings until an explicit veri
   const data=await catalogue(output,manifest,{baseline});assert.deepEqual(data.findings.map(f=>f.id),['UXA-DATE-001']);assert.equal(data.summary.resolvedFindings,1);assert.equal(data.resolutions[0].id,'UXA-GUEST-001');assert.deepEqual(JSON.parse(fs.readFileSync(path.join(baseline,'findings.json'))),old);assert.deepEqual((await catalogue(output,manifest)).findings.map(f=>f.id),['UXA-DATE-001']);
  }finally{cleanup(dir);}
 });
+
+
+test("explicit denial capture accepts a plain response without weakening normal-page structure",async()=>{
+ const {captureSelector}=await import("./metrics.mjs");
+ assert.equal(captureSelector({type:"calendar"},{expectedStatus:403}),"body");
+ assert.equal(captureSelector({type:"error",expectedStatus:403}),"body");
+ assert.equal(captureSelector({type:"form"}),'main form[method="post"]');
+ assert.equal(captureSelector({type:"calendar"}),"main,h1");
+});

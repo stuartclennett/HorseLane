@@ -7,7 +7,7 @@ import {browser,sleep} from './cdp.mjs';
 import {inventory,viewports} from './inventory.mjs';
 import {catalogue} from './report.mjs';
 import {compare} from './compare.mjs';
-import {contrastSample,functionalSample} from './metrics.mjs';
+import {contrastSample,functionalSample,captureSelector} from './metrics.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const args=Object.fromEntries(process.argv.slice(2).map(s=>{const i=s.indexOf('=');return i<0?[s.replace(/^--/,''),true]:[s.slice(0,i).replace(/^--/,''),s.slice(i+1)];}));
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -58,7 +58,6 @@ let browserInstance;const started=Date.now();let processed=0;
 function save(){json('manifest.json',manifest);}
 function upsert(c){const index=manifest.captures.findIndex(x=>x.key===c.key);if(index<0)manifest.captures.push(c);else manifest.captures[index]=c;}
 function resolve(template,replace={}){const missing=[];const value=template.replace(/\{([A-Za-z0-9-]+)\}/g,(_,key)=>{const ref=replace[key]||key;const value=context.refs[ref];if(value===undefined||value===null){missing.push(ref);return ''; }return encodeURIComponent(String(value));});return {value,missing};}
-const expectedTag=(s)=>s.type==='form'?'main form[method="post"]':s.type==='modal'?'[role=dialog],.modal.show':'main,h1';
 const contexts=new Map();
 async function guestAccess(page,host,resolved,verify){
  const guest=context.guest;if(!guest)throw Error('Synthetic guest fixture unavailable');
@@ -110,7 +109,7 @@ try{
    if(inter.validation){await page.evaluate('(()=>{const f=document.querySelector("main form[method=post]");if(!f)return false;const required=[...f.elements].find(e=>e.required&&!e.disabled&&!["hidden","radio","range"].includes(e.type));if(required)required.value="";f.requestSubmit();return true;})()');if(!await page.evaluate('!!document.querySelector("[data-client-errors],.invalid-feedback")'))throw Error('Expected validation feedback unavailable');}
    if(inter.quoteBooking){const selected=await page.evaluate('(()=>{const f=[...document.querySelectorAll("main form[data-slot-picker]")].find(f=>f.querySelector("input[name=\\"slots[]\\"]"));if(!f)return false;const boxes=[...f.querySelectorAll("input[type=checkbox][name=\\"slots[]\\"]:not(:disabled)")].slice(0,2);if(!boxes.length)return false;boxes.forEach(c=>{c.checked=true;c.dispatchEvent(new Event("change",{bubbles:true}))});f.requestSubmit();return true;})()');if(!selected)throw Error('Available booking selection unavailable');for(let i=0;i<70;i++){await sleep(80);if(await page.evaluate('document.readyState==="complete"&&document.querySelector("h1")?.textContent.includes("Review")'))break;}if(!await page.evaluate('document.querySelector("h1")?.textContent.includes("Review")'))throw Error('Booking quote review not reached');}
    if(inter.quoteEvent){const eventHorse=role==='guest'?'Clover':'Hazel';const selected=await page.evaluate(`(()=>{const f=document.querySelector('main [name=action][value=quote]')?.form,group=f?.querySelector('fieldset[data-entry-rider]');if(!group)return false;for(const c of group.querySelectorAll('input')){if(c.name.endsWith('[selected]'))c.checked=true;if(c.name.endsWith('[horse_name]'))c.value=${JSON.stringify(eventHorse)};if(c.name.endsWith('[rider_name]'))c.value='Olivia Field';}const responsible=f.querySelector('[name=responsible]');if(responsible)responsible.checked=true;f.requestSubmit();return true;})()`);if(!selected)throw Error('Actual entry selection form unavailable');for(let i=0;i<70;i++){await sleep(80);if(await page.evaluate('document.readyState==="complete"&&[...document.querySelectorAll("h2")].some(e=>e.textContent==="Review entries")'))break;}if(!await page.evaluate('[...document.querySelectorAll("h2")].some(e=>e.textContent==="Review entries")'))throw Error('Populated event quote review not reached; HTTP '+page.state.status);}
-   if(!await page.evaluate('!!document.querySelector('+JSON.stringify(expectedTag(screen))+')'))throw Error('Expected screen structure unavailable');
+   if(!await page.evaluate('!!document.querySelector('+JSON.stringify(captureSelector(screen,variant))+')'))throw Error('Expected screen structure unavailable');
    const body=await page.evaluate('document.body.innerText');
    if(screen.type!=='error'&&/This (?:horse|arrangement|record|request) is unavailable in your current account/.test(body))throw Error('Requested record state unavailable; capture withheld');
    const privateValues=Object.values(context.accounts).map(a=>a.password).filter(Boolean);
