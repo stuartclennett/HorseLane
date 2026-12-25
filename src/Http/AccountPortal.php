@@ -16,7 +16,7 @@ final readonly class AccountPortal
 
     public function handle(Request $request,string $surface,string $host,array &$session): Response
     {
-        $pages=['register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','dashboard','invitation','horses','livery','records','care','bookings','diary','events'];
+        $pages=['getting-started','register','verify','login','home','recovery','reset','settings','password','email','email-confirm','logout','organisations','organisation','dashboard','invitation','horses','livery','records','care','bookings','diary','events'];
         $page=substr($request->path,strlen('/account/'));$view=$this->view->with(['developmentPages'=>$this->config->allowsDevelopment($request->peer)]);
         if(!in_array($page,$pages,true)){return new Response('Page unavailable',404);}
         if($page==='dashboard'&&$surface!=='app'){return new Response('Page unavailable',404);}
@@ -83,6 +83,7 @@ final readonly class AccountPortal
             }
             $view=$view->with(['personalShell'=>['horses'=>$choices,'selected'=>$selection['id'],'stale'=>$selection['stale']],'developmentPages'=>$this->config->allowsDevelopment($request->peer)]);
         }
+        if($page==='getting-started'){if(!in_array($surface,['my','app'],true)){return new Response('Page unavailable',404);}if($request->method==='POST'){return new Response('Method unavailable',405,['Allow'=>'GET, HEAD']);}try{$guide=(new \HorseLane\View\GettingStarted($this->runtime))->load($reference,$surface,$organisationShell?(int)$organisationShell['organisation']['id']:null);}catch(DomainException){return new Response('Getting started is unavailable in this context.',403);}return new Response($view->render('onboarding',['guide'=>$guide,'surface'=>$surface,'actor'=>$actor,'csrf'=>$csrf->token($session,time())]));}
         if($page==='logout'&&$request->method!=='POST'){return new Response('',303,['Location'=>'/index.php/account/settings']);}
         if($page==='bookings'){return (new BookingPortal($this->config,$view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}
         if($page==='events'){return (new EventPortal($this->config,$view,$this->runtime))->handle($request,$surface,$host,$session,$actor);}

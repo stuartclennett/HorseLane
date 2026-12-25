@@ -1,5 +1,5 @@
 <?php use HorseLane\Support\Html as H; ?>
-<form action="/index.php/account/<?= H::escape($target) ?>" method="post" class="hl-panel p-3 p-md-4 mb-4" id="form-<?= H::escape($formId) ?>" novalidate>
+<form action="/index.php/account/<?= H::escape($target) ?>" method="post" data-workflow-form class="hl-panel hl-workflow-form mb-4" id="form-<?= H::escape($formId) ?>" novalidate>
 <fieldset><legend class="<?= ($hideLegend??false)?'visually-hidden':'h5' ?>"><?= H::escape($legend) ?></legend>
 <input type="hidden" name="_csrf" value="<?= H::escape($csrf) ?>">
 <?php foreach($hidden as $key=>$value): ?><input type="hidden" name="<?= H::escape($key) ?>" value="<?= H::escape($value) ?>"><?php endforeach; ?>

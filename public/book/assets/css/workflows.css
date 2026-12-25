@@ -35,3 +35,12 @@
 .hl-public-shell .hl-resource-calendar{grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
 .hl-public-shell .hl-slot-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
 @media(max-width:575px){.hl-journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;font-size:.8rem}.hl-public-card .btn{align-self:stretch}}
+
+.hl-onboarding-return{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-block:1.25rem}
+.hl-start-guide{margin-block:1.5rem}
+.hl-start-steps{list-style:none;padding:0;margin:0}
+.hl-start-steps li{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:1rem;align-items:start;padding:1.25rem 0;border-top:1px solid var(--hl-border)}
+.hl-start-steps li>.bi{color:var(--hl-primary);font-size:1.25rem}
+.hl-start-steps p{margin:0;color:var(--hl-muted);max-width:65ch}
+.hl-start-steps .btn{min-width:6rem}
+@media(max-width:575px){.hl-start-steps li{grid-template-columns:1.25rem minmax(0,1fr);gap:.75rem}.hl-start-steps li>.btn{grid-column:2;justify-self:start}.hl-start-guide>.hl-panel-heading{display:block}}
