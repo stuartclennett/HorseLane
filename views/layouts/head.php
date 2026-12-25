@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="/assets/css/editors.css">
 <link rel="stylesheet" href="/assets/css/collections.css">
 <link rel="stylesheet" href="/assets/css/business.css">
+<link rel="stylesheet" href="/assets/css/workflows.css">
+<script defer src="/assets/js/workflows.js"></script>
 <noscript><link rel="stylesheet" href="/assets/css/noscript.css"></noscript>
 <script defer src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script defer src="/assets/js/horselane.js"></script>

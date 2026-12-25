@@ -1,0 +1,21 @@
+/* E–G shared workflows. Saved account themes supply every semantic colour. */
+.hl-workflow-form{width:100%;max-width:54rem;margin-inline:auto;padding:clamp(1rem,2.5vw,1.75rem)!important}
+.hl-workflow-form>.hl-editor-section:first-of-type{margin-top:0}
+.hl-editor-section{margin-block:1.25rem;padding-block:1rem;border-top:1px solid var(--hl-border,#d3dcd2)}
+.hl-editor-section>summary{font-size:1.1rem;font-weight:600;min-height:44px;padding-block:.5rem;cursor:pointer}
+.hl-editor-section>summary .hl-muted{font-size:.875rem;font-weight:400}
+.hl-editor-section h2,.hl-editor-section legend{margin-bottom:1rem}
+.hl-editor-grid{display:grid;grid-template-columns:minmax(0,1fr);column-gap:1.25rem;align-items:start}
+.hl-editor-grid>*,.hl-workflow-form fieldset{min-width:0}
+.hl-editor-grid>[data-wide-field],.hl-editor-grid>fieldset{grid-column:1/-1}
+.hl-workflow-form .form-control,.hl-workflow-form .form-select{min-height:44px}
+.hl-workflow-form .form-check{display:flex;gap:.65rem;align-items:flex-start;min-height:44px;padding-left:0}
+.hl-workflow-form .form-check-input{float:none;flex:0 0 auto;margin:.35rem 0 0}
+.hl-workflow-form .form-check-label{flex:1;padding-block:.1rem;cursor:pointer}
+.hl-workflow-form .hl-form-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;border-top:1px solid var(--hl-border,#d3dcd2);padding-top:1.25rem;margin-top:1.5rem}
+.hl-workflow-form .hl-form-actions>*{max-width:100%;white-space:normal}
+.hl-workflow-form details>fieldset{padding-top:1rem}
+.hl-workflow-form .form-text{line-height:1.55}
+.hl-workflow-intro{max-width:54rem;margin:0 auto 1rem}
+@media(min-width:680px){.hl-editor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575px){.hl-workflow-form .hl-form-actions>.btn{flex:1 1 auto}.hl-workflow-form{padding:1rem!important}.hl-editor-section{margin-block:1rem}}
