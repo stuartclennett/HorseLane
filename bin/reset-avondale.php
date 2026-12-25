@@ -8,15 +8,18 @@ require __DIR__.'/support/AvondaleStore.php';
 require __DIR__.'/support/AvondaleSource.php';
 require __DIR__.'/support/AvondaleBuild.php';
 require __DIR__.'/support/AvondaleFiles.php';
+require __DIR__.'/support/AvondaleCredentials.php';
 
 try{
-    $options=getopt('',['apply','confirm:','source:']);
+    $options=getopt('',['apply','rehearse','confirm:','source:']);$rehearse=isset($options['rehearse']);
     if(PHP_SAPI!=='cli'){throw new RuntimeException('CLI only.');}
     $config=Config::load(dirname(__DIR__));
     if($config->environment!=='local'||!$config->identityEnabled){throw new RuntimeException('Local identity runtime required.');}
     $settings=json_decode(file_get_contents($config->identityConfig),true,16,JSON_THROW_ON_ERROR);
     $credentials=Credentials::fromFile($settings['database_config']);AvondaleStore::guard($credentials);
+    AvondaleCredentials::password($settings);
     $private=$config->privateRoot.'/avondale';$sourceRoot=$options['source']??$private.'/source';
+    if(is_file($private.'/credential-update-pending.private.json')&&(json_decode(file_get_contents($private.'/credential-update-pending.private.json'),true,16,JSON_THROW_ON_ERROR)['state']??'')==='applying'){throw new RuntimeException('Inspect the incomplete credential update before a dataset reset.');}
     $realSource=realpath($sourceRoot);$privateBase=str_replace('\\','/',realpath($config->privateRoot));
     if($realSource===false||!str_starts_with(strtolower(str_replace('\\','/',$realSource)).'/',strtolower($privateBase).'/')){throw new RuntimeException('Extract the supplied source beneath the private runtime root.');}
     $source=AvondaleSource::load($realSource);
@@ -25,10 +28,9 @@ try{
     $state=is_file($journal)?json_decode(file_get_contents($journal),true,128,JSON_THROW_ON_ERROR):null;
     if($state===null){
         $state=['dataset'=>'avondale-v2','state'=>'prepared','created_at'=>gmdate('c'),'people'=>[],'row_ids'=>[],'tokens'=>[],'media'=>[],'source_hashes'=>[]];
-        $batch=bin2hex(random_bytes(5));
         $support=['Ava Reed','Oliver Marsh','Emily Turner','Noah Lane','Isobel Green','Oscar Field','Grace Webb','Leo Harper','Amelia Brook','Arthur Wood','Freya Moss','George Dale','Evie Fox','Henry Birch','Alice Stone','Jack Meadow','Ruby West','Charlie Vale','Florence Ash','Harry North','Lily Shaw','Thomas Finch','Poppy Wells','William Hart'];
         $names=AvondaleSource::CAST;foreach($support as $n=>$name){$names['s'.str_pad((string)($n+1),2,'0',STR_PAD_LEFT)]=$name;}
-        foreach($names as $key=>$name){$a=['name'=>$name,'source_role'=>$source['cast'][$key][1]??(str_starts_with($key,'s')?'Fictional supporting member':array_search($key,$source['committee'],true))];if($key!=='c08'){$a['email']=$key.'.'.$batch.'@avondale.example';$a['password']='Avondale '.bin2hex(random_bytes(16));$a['password_hash']=password_hash($a['password'],PASSWORD_DEFAULT);}$state['people'][$key]=$a;}
+        foreach($names as $key=>$name){$state['people'][$key]=['name'=>$name,'source_role'=>$source['cast'][$key][1]??(str_starts_with($key,'s')?'Fictional supporting member':array_search($key,$source['committee'],true))];}
     }
     if(($state['dataset']??'')!=='avondale-v2'||!in_array($state['state'],['prepared','complete'],true)){throw new RuntimeException('Inspect the private journal before recovery; incomplete reset is not automatically resumed.');}
     // Source files retain the author's exact text; application roles contain current arrangements only.
@@ -48,7 +50,7 @@ try{
     $plan=AvondaleStore::plan($tables,$foreign,$accounts,$people,$orgs);
     $summary=['target'=>'horselane_dev@127.0.0.1:3307','apply'=>isset($options['apply']),'synthetic_accounts'=>count($accounts),'synthetic_persons'=>count($people),'synthetic_organisations'=>count($orgs),'selected_rows'=>array_map('count',$plan),'preserved_rows'=>array_sum(array_map(fn($t)=>count($t['rows']),$tables))-array_sum(array_map('count',$plan))];
     AvondaleStore::write($private.'/reset-plan.private.json',$summary);AvondaleStore::write($journal,$state);
-    if(!isset($options['apply'])){echo json_encode($summary,JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR).PHP_EOL;exit;}
+    if(!isset($options['apply'])&&!$rehearse){echo json_encode($summary,JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR).PHP_EOL;exit;}
     if(($options['confirm']??'')!=='horselane_dev'){throw new RuntimeException('Apply requires --confirm=horselane_dev.');}
     if(!is_file($private.'/investigation.private.json')||!is_file($private.'/reviewed-plan.private.json')){throw new RuntimeException('Pre-deletion investigation and reviewed plan required.');}
     $review=json_decode(file_get_contents($private.'/reviewed-plan.private.json'),true,16,JSON_THROW_ON_ERROR);
@@ -75,7 +77,8 @@ try{
         AvondaleStore::verifyForeignKeys($pdo,$foreign);AvondaleStore::preserve($pdo,$tables,[]);
     }finally{$pdo->rollBack();$pdo->exec('SET SESSION foreign_key_checks=1');}
     $manifest['restore_rehearsal']='passed; exact original rows restored in transaction and rolled back';AvondaleStore::write($backup.'/manifest.private.json',$manifest);
-    $state['state']='applying';$state['backup']=$backup;$state['reset_date']=(new DateTimeImmutable('now',new DateTimeZone('Europe/London')))->format('Y-m-d');AvondaleStore::write($journal,$state);
+    $state=AvondaleCredentials::prepare($state,$settings);
+    $state['state']='applying';$state['backup']=$backup;$state['reset_date']=(new DateTimeImmutable('now',new DateTimeZone('Europe/London')))->format('Y-m-d');if(!$rehearse){AvondaleStore::write($journal,$state);}
     $pdo->beginTransaction();
     try{
         // Lock all current rows/gaps before comparison; abort if anything changed since backup.
@@ -86,9 +89,16 @@ try{
         $fkCount=AvondaleStore::verifyForeignKeys($pdo,$foreign);$protected=AvondaleStore::preserve($pdo,$tables,$plan);
         require __DIR__.'/support/AvondaleVerify.php';$checks=AvondaleVerify::database($pdo,$state,$ids,$mediaRoot);
         $pdo->exec('SET SESSION foreign_key_checks=1');
+        if($rehearse){
+            $password=AvondaleCredentials::password($settings);$emails=AvondaleCredentials::emails($state['people']);
+            foreach($ids['accounts'] as $key=>$id){$q=$pdo->prepare('SELECT login_email,password_hash FROM accounts WHERE id=?');$q->execute([$id]);$row=$q->fetch();if($row['login_email']!==$emails[$key]||!\HorseLane\Identity\Passwords::verify($password,$row['password_hash'])){throw new RuntimeException('Rehearsed reset changed credential convention.');}}
+            $pdo->rollBack();$restored=AvondaleStore::preserve($pdo,$tables,[]);
+            AvondaleStore::write($private.'/credential-reset-rehearsal.private.json',['success'=>true,'checks'=>$checks,'foreign_keys'=>$fkCount,'original_rows_restored'=>$restored,'accounts'=>count($ids['accounts']),'backup'=>$backup,'verified_at'=>gmdate('c')]);
+            echo json_encode(['success'=>true,'rehearsed'=>true,'accounts'=>count($ids['accounts']),'checks'=>$checks,'all_original_rows_restored'=>true,'credentials_printed'=>false]).PHP_EOL;exit;
+        }
         // Journal exact pending IDs before committing. A process interruption must be inspected, never replayed.
         $state['ids']=$ids;AvondaleStore::write($journal,$state);$pdo->commit();
-    }catch(Throwable $e){if($pdo->inTransaction()){$pdo->rollBack();}$pdo->exec('SET SESSION foreign_key_checks=1');$state['state']='prepared';AvondaleStore::write($journal,$state);throw $e;}
+    }catch(Throwable $e){if($pdo->inTransaction()){$pdo->rollBack();}$pdo->exec('SET SESSION foreign_key_checks=1');if(!$rehearse){$state['state']='prepared';AvondaleStore::write($journal,$state);}throw $e;}
     $state['state']='complete';$state['completed_at']=gmdate('c');$state['verification']=['foreign_keys'=>$fkCount,'protected_rows'=>$protected,'checks'=>$checks];AvondaleStore::write($journal,$state);
     $state['obsolete_files_removed']=AvondaleFiles::clean($pdo,$config->privateRoot,$state['obsolete_files']);
     // Remove ONLY files represented by removed synthetic metadata and now unreferenced. Uncertain orphans stay.

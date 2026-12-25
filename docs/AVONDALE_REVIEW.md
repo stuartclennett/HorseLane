@@ -92,3 +92,32 @@ No database integration suite was run against another schema, no test-web routin
 ## Publication gate
 
 `gh repo view --json isPrivate,nameWithOwner` returned **isPrivate=false** for `stuartclennett/HorseLane`. `START-HERE.md` requires “Commit and push only scoped reusable changes on a suitable private project branch.” A branch on the existing public repository would be public. Prepare the reviewed local task commit, excluding every unrelated working change and all private source/runtime material, then obtain a private origin or an explicit owner override before pushing. No repository visibility/infrastructure change, push, remote CI or main merge is inferred. The reusable fixture source includes the fictional cast/horse labels; that fact must be clear in any public-publication decision.
+
+## Credential simplification — owner follow-up, 25 December 2026
+
+The owner requests lowercase first-name logins, surname fallback only for genuinely conflicting first names, and one memorable privately configurable password for all local Avondale adults. The renewed instruction explicitly requires execution, verification and branch push after the existing public-origin visibility was disclosed. Treat that as branch publication authority for this reviewed reusable package; passwords/private source/runtime stay excluded. It does not authorise a public demonstration, repository visibility/infrastructure changes, main publication or deployment. The earlier publication hold above is historical for this follow-up.
+
+This is **credential-only maintenance**, not another dataset refresh. `bin/update-avondale-credentials.php` verifies the private journal's account/person IDs and immutable public IDs against the active local database, rejects occupied/ambiguous addresses, and changes only the 48 proven Avondale accounts. All current first names are distinct, so all 48 use `firstname@avondale.example`; the one unrelated account is excluded. Madison still has no account. A genuine future first-name clash gives both people `firstname.surname@avondale.example`; duplicate full names or missing ambiguous surnames stop the operation rather than generating numbered names.
+
+The shared password is generated once into **`C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/identity.json`**, key **`avondale_uat_password`**, using random memorable words and digits. Its value is never a CLI argument, source default, report entry or committed asset. The fixture helper calls the existing `Passwords::validate` and `Passwords::hash` (normal Argon2id options and independent account salts); no application authentication policy, rate limit or production behaviour changes. Removing/weakening this private setting fails validation before reset deletion. To rotate it, edit that private key and run the credential maintenance command; an ordinary reset also reads the same setting. The private guide and canonical registry retain the current access details, and old UAT launchers (including the older M5 follow-up link) point there.
+
+The real update changed 48 accounts and compared **all 2,447 pre-existing rows** against the exact permitted changes before commit, then passed all **240 foreign-key checks**. Only login email/key, password hash and authentication version change on accounts; their old sessions and scoped challenges are invalidated. Current personal/contact email fields are updated only when they still equal the old generated address and the verified link identifies that same person in an Avondale organisation. Independently edited contact data and historical invite/booking/entry snapshots remain unchanged. IDs, public identities, grants, relationships, prices, photographs and all other business data remain intact.
+
+Verified private recovery set: `C:/Users/Stuart/AppData/Local/HorseLane/runtime/dev/backups/avondale-credentials-20261225-174024-c14b94/`. It contains the round-trip-checked database snapshot and hash-verified pre-change private configuration/journal/guide/registry/launchers. The private pending-operation journal prevents blind replay after an interrupted commit/reference update; inspect it and the matching backup before recovery. No schema migration, foreign-key suspension or service/account-privilege change is needed for credential maintenance.
+
+Commands:
+
+```powershell
+php bin/update-avondale-credentials.php                         # preflight only
+php bin/update-avondale-credentials.php --apply --confirm=horselane_dev
+php bin/update-avondale-credentials.php --verify
+php bin/reset-avondale.php --rehearse --confirm=horselane_dev
+```
+
+The reset generator now uses these same conventions for existing and newly built accounts; unchanged approved hashes are reused. `--rehearse` exercises the actual reset builder and credential checks inside a rolled-back transaction, then compares every original row. It leaves current UAT data, photographs and the current journal in place; it does not claim that a destructive reset was committed during this credential task.
+
+Executed verification: focused credential/reset unit checks **14 tests / 42 assertions**; full working-checkout unit suite **151 tests / 1,458 assertions**; PHP lint **313 files** and JavaScript syntax passed. All **48 accounts authenticated through both existing portals (96 logins)** and their verifier sessions were closed. Target count confirms 48 Avondale accounts plus one unrelated account.
+
+The actual reset generator was rehearsed **twice** with `--rehearse --confirm=horselane_dev`: each passed **230 dataset checks / 240 FK checks**, verified all 48 new credentials, rolled back and compared **all 2,784 original rows** unchanged. The current private dataset journal hash was identical before/after both rehearsals. No current UAT data reset was committed. Private evidence is `avondale/credential-reset-rehearsals.private.json` and `credential-authentication.private.json`.
+
+Final `node bin/verify-avondale.mjs` passed **173 checks**, including the eight principal new logins, photos, guardian/entry details and the existing privacy/site/organisation denials; 13 focused desktop/mobile captures remain private. Historical numbers above remain checkpoints; these are the credential-follow-up results. Existing unrelated working changes remain excluded; outstanding manual/launch gates above are retained. Publication/CI evidence follows after execution.
