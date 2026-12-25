@@ -485,3 +485,11 @@ These rules supersede earlier page-level width limits and expanded multi-field f
 - With no explicit criteria, collections show **all permitted records**, without silently inheriting a horse from a previously visited profile. Explicit horse shortcuts remain valid. Calendar display periods and diary graph horse/reading order remain view context rather than hidden record restrictions.
 - Preserve existing search behaviour: **Clear filters** clears filter criteria while retaining the separately visible search text and the current organisation/section. Clearing search restores results subject to any remaining explicit filters; **Reset view** restores the collection defaults. Never remove server-enforced tenant, horse or staff-location restrictions. Dedicated Shows navigation retains its competition scope when cleared.
 - Implement these rules centrally through the application frame CSS and shared collection-filter component, including care, documents, calendars, diary, bookings and events; do not add page-specific width or disclosure workarounds.
+
+### Permanent record-list navigation and sizing — M7.5 owner refinement
+
+Apply the permanent tables/record-lists convention in UI_Design.md across all implemented portals and future shared components. It supersedes earlier mock-ups that show redundant Action columns or View/Edit buttons beside a meaningful record identifier.
+
+Use native identifying links, with authorised editing available on details or the existing editor as the primary destination. Keep related horse/customer/facility links independent. Genuine operations retain their safeguards and belong on details where suitable; no new deletion is authorised. Never stretch a link across a row/card containing independent links or controls.
+
+Use content-aware widths with generous identity/email/description space and compact short statuses/numbers. Mobile record cards share the same permitted data, use readable long values, and do not require an action slot. The shared desktop search input should normally be approximately 320–420px where space permits, with responsive container sizing, keyboard focus and no-script GET submission. Preserve valid filter/pagination/return context. Verification must cover duplicate and long values, multiple horse links, restricted accounts, operational controls and keyboard navigation.

@@ -13,6 +13,6 @@ final class PublicJourneyTest extends \PHPUnit\Framework\TestCase
     public function testPublicCardsUseOnlyGivenProjectionAndEscapeNames():void
     {
         $html=(new Renderer(dirname(__DIR__,2).'/views'))->render('components/public-event-list',['collection'=>[['id'=>1,'organisation_id'=>2,'title'=>'<script>secret</script>','kind'=>'competition','starts_at'=>'2026-12-24 10:00:00','timezone'=>'Europe/London','venue_name'=>'Meadow','eligibility'=>'members']],'org'=>2,'url'=>static fn($q)=>'/index.php/events?'.http_build_query($q)]);
-        self::assertStringNotContainsString('<script>',$html);self::assertStringContainsString('&lt;script&gt;secret&lt;/script&gt;',$html);self::assertStringContainsString('For current club members',$html);self::assertStringContainsString('View details, prices and places',$html);self::assertStringNotContainsString('£0.00',$html);
+        self::assertStringNotContainsString('<script>',$html);self::assertStringContainsString('&lt;script&gt;secret&lt;/script&gt;',$html);self::assertStringContainsString('For current club members',$html);self::assertSame(1,substr_count($html,'view=detail'));self::assertStringNotContainsString('View details, prices and places',$html);self::assertStringNotContainsString('£0.00',$html);
     }
 }
