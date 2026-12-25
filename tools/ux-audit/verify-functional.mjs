@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {browser,sleep} from './cdp.mjs';
+import {browser,sleep} from './cdp.mjs';import {deliveryFiles,freshGuestCode} from './delivery.mjs';
 const root=process.cwd(),arg=process.argv.find(a=>a.startsWith('--output='));if(!arg)throw Error('--output required');
 const output=path.resolve(arg.slice(9));if(!output.startsWith(path.join(root,'UX-Reviews')+path.sep))throw Error('Ignored review output required');fs.mkdirSync(output,{recursive:true});
 const php=(...args)=>execFileSync('php',['-d','xdebug.mode=off','tools/ux-audit/fixture.php',...args],{encoding:'utf8',windowsHide:true});
@@ -21,7 +21,7 @@ async function submit(p,action,values={}){
  check(submitted,'Actual '+action+' form exists');await settled(p,previous);check(p.state.errors===0,'No application JavaScript exception after '+action);
 }
 async function login(p,surface,role){const a=context.accounts[role];await navigate(p,'https://'+surface+'.horselane.test/index.php/account/login');await submit(p,'login',{email:a.email,password:a.password});check(!await p.evaluate('location.pathname.endsWith("/login")'),'Synthetic sign-in completed');}
-async function verifyGuest(p,email){await submit(p,'guest-request',{...context.guest,email,responsible:true});check(p.state.status===200&&await p.evaluate('!!document.querySelector("main [name=code]")'),'Normal verification redirect rendered');await submit(p,'guest-verify',{code:php('delivery-code',email).trim()});check(p.state.status===200&&!await p.evaluate('!!document.querySelector("main [name=code]")'),'Normal guest verification completed');}
+async function verifyGuest(p,email){const directory=path.join(context.privateRoot,'delivery'),beforeDelivery=deliveryFiles(directory);await submit(p,'guest-request',{...context.guest,email,responsible:true});check(p.state.status===200&&await p.evaluate('!!document.querySelector("main [name=code]")'),'Normal verification redirect rendered');await submit(p,'guest-verify',{code:freshGuestCode(directory,beforeDelivery,email)});check(p.state.status===200&&!await p.evaluate('!!document.querySelector("main [name=code]")'),'Normal guest verification completed');}
 const url=(surface,route,values)=>'https://'+surface+'.horselane.test/index.php/'+route+'?'+new URLSearchParams(values);
 async function saveScreenshot(p,name){const text=await p.evaluate('document.body.innerText');check(!/\b[a-f0-9]{48,}\b/i.test(text),'No visible secret in functional evidence');await p.evaluate('document.fonts.ready.then(()=>true)');const im=await p.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(output,name+'.png'),Buffer.from(im.data,'base64'));}
 try{

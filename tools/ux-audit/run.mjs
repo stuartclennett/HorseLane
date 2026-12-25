@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {browser,sleep} from './cdp.mjs';
+import {deliveryFiles,freshGuestCode} from './delivery.mjs';
 import {inventory,viewports} from './inventory.mjs';
 import {catalogue} from './report.mjs';
 import {compare} from './compare.mjs';
@@ -64,11 +65,12 @@ async function guestAccess(page,host,resolved,verify){
  const guest=context.guest;if(!guest)throw Error('Synthetic guest fixture unavailable');
  const target=new URL(host+resolved);target.searchParams.set('view',target.pathname.endsWith('/events')?'enter':'guest');if(target.pathname.endsWith('/events')){target.searchParams.set('section','events');target.searchParams.set('id',context.refs.event);target.searchParams.delete('event');}await page.navigate(target.href);
  if(page.state.environment!=='test')throw Error('Guest capture requires the isolated test environment');
+ const deliveryDirectory=path.join(context.privateRoot,'delivery'),beforeDelivery=deliveryFiles(deliveryDirectory);
  const requested=await page.evaluate('(()=>{const f=document.querySelector("main [name=action][value=guest-request]")?.form;if(!f)return false;const values='+JSON.stringify(guest)+';for(const [name,value] of Object.entries(values)){const c=f.querySelector("[name="+name+"]");if(c)c.value=value;}const responsible=f.querySelector("[name=responsible]");if(responsible)responsible.checked=true;f.requestSubmit();return true;})()');if(!requested)throw Error('Guest request form unavailable');
  for(let i=0;i<70;i++){await sleep(80);if(await page.evaluate('document.readyState==="complete"&&!!document.querySelector("main [name=code]")'))break;}
  if(!await page.evaluate('!!document.querySelector("main [name=code]")'))throw Error('Guest verification challenge not reached (HTTP '+page.state.status+'); actual request/redirect workflow retained');
  if(!verify)return;
- const code=php('delivery-code',guest.email).trim();
+ const code=freshGuestCode(deliveryDirectory,beforeDelivery,guest.email);
  await page.evaluate('(()=>{const c=document.querySelector("main [name=code]");c.value='+JSON.stringify(code)+';c.form.requestSubmit()})()');
  for(let i=0;i<70;i++){await sleep(80);if(await page.evaluate('document.readyState==="complete"&&!document.querySelector("main [name=code]")'))break;}
  if(await page.evaluate('!!document.querySelector("main [name=code]")')){const feedback=await page.evaluate('[...document.querySelectorAll("main .alert,main .invalid-feedback")].map(e=>e.textContent.trim()).join(" ").slice(0,240)');throw Error('Synthetic guest verification did not complete; HTTP '+page.state.status+' '+String(feedback).replace(/[a-f0-9]{32,}/gi,'[redacted]'));}

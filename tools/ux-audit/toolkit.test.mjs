@@ -55,3 +55,5 @@ test("explicit denial capture accepts a plain response without weakening normal-
  assert.equal(captureSelector({type:"form"}),'main form[method="post"]');
  assert.equal(captureSelector({type:"calendar"}),"main,h1");
 });
+
+test('private guest lookup requires the current delivery and never falls back to a consumed code',async()=>{const {deliveryFiles,freshGuestCode}=await import('./delivery.mjs');const dir=temp();try{json(path.join(dir,'old.json'),{purpose:'booking-guest',recipient:'guest@fixture.example',code:'old-test-only'});const before=deliveryFiles(dir);assert.throws(()=>freshGuestCode(dir,before,'guest@fixture.example'),/No unique fresh/);json(path.join(dir,'other.json'),{purpose:'booking-guest',recipient:'other@fixture.example',code:'unrelated-test-only'});assert.throws(()=>freshGuestCode(dir,before,'guest@fixture.example'),/No unique fresh/);json(path.join(dir,'new.json'),{purpose:'booking-guest',recipient:'guest@fixture.example',code:'fresh-test-only'});assert.equal(freshGuestCode(dir,before,'guest@fixture.example'),'fresh-test-only');}finally{cleanup(dir);}});
