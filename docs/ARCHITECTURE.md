@@ -291,3 +291,8 @@ Diary and horse editors still call existing services and the private image pipel
 ## M7.5D operational presentation views
 
 BusinessDashboard composes already-authorised organisation, care, member/event and booking projections and revalidates workspace access before use. It creates no business state. BookingService::planner remains inside the existing tenant/actor transaction and facility.manage boundaries, reading authoritative slot generation, active reservations/holds and blocks; informational event publications are separate. ShowWorkspace requires a manager-authorised competition projection and preserves stable entry/class IDs. No additional permission system, reservation writer, database table, service or dependency is introduced. All changes still go through existing CSRF/Origin-protected POST/revision/conflict/consent checks. Allowlisted query return context is navigation state, never authority or an arbitrary redirect URL.
+
+
+## Optional onboarding projection — M7.5G
+
+GettingStarted composes existing actor-scoped person/horse/organisation/event/booking services on demand. It stores no parallel user/profile/tenant or mandatory wizard-completion model. Only saved authorised records count as progress; reading/clicking a suggestion grants no authority, publication, consent, entitlement or booking. Revalidate the current organisation and account/session on every request; restricted staff receive guidance within their existing scope. Existing command services retain age/creation allowance, tenant/resource access and historical/concurrency rules. No new dependency/schema/system service is introduced.

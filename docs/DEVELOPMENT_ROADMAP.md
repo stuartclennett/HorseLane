@@ -230,3 +230,10 @@ The approved immediate package is M7.5C Shared filters, mobile records and termi
 ## F77 — current UX sequence (24 December 2026)
 
 M7.5C is accepted as a basis for continued UX development; remaining minor/manual checks carry forward, without baseline promotion. M7.5D dashboards/navigation, show-organiser workspace, venue day planner and named C refinements are now authorised on codex/m7-5d-dashboards-navigation. Deliver the package, regression/CI evidence and a new candidate audit compared with C. Stop before E. E editors, F public journeys, G comprehensive onboarding and H integrated/native/accessibility verification retain their requirements. Yard Jobs/Handover belong to M9 as independently optional, initially disabled features; do not implement their panels/settings/data in D. M8 finance/subscriptions and later launch requirements remain preserved. Infrastructure/deployment are paused. No main merge, promotion or subsequent milestone follows automatically.
+
+
+## Active coordinated UX delivery — F78 (25 December 2026)
+
+D is accepted as a continuing basis; its five P3 findings/manual gaps carry forward without baseline promotion. E Business data entry, F Public bookings/events and G New-account/organisation onboarding are authorised together on codex/m7-5e-g-editors-public-onboarding, with internal checkpoints and one final verification/catalogue/grouped UAT/report. Earlier separate E/F/G holds are superseded for this package. See M7_5_EFG_REVIEW.md.
+
+Keep the accepted M7/M7.5A–D behaviour and all subsequent requirements. Jobs/Handover remain M9; no Avondale replacement. Consolidated UX/manual/accessibility/end-to-end/beta/launch requirements remain outstanding where unexecuted. Stop after G: no main merge, baseline promotion, infrastructure, LAN/hosted deployment, M8 or next milestone without owner acceptance.

@@ -6,7 +6,7 @@ param(
  [ValidateSet('my','app','book','admin')][string]$Portal,
  [string]$Area,[string]$Screen,
  [ValidateSet('desktop','tablet','mobile','small')][string]$Viewport,
- [switch]$FailedOnly,[switch]$ThemeOnly,[string]$Baseline,[string]$Reviews,[switch]$NoZip
+ [switch]$FailedOnly,[switch]$ThemeOnly,[switch]$Focused,[string]$Baseline,[string]$Reviews,[switch]$NoZip
 )
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -25,6 +25,7 @@ try{
  foreach($pair in @(@('portal',$Portal),@('area',$Area),@('screen',$Screen),@('viewport',$Viewport),@('baseline',$Baseline),@('reviews',$Reviews))){if($pair[1]){$arguments+="--$($pair[0])=$($pair[1])"}}
  if($FailedOnly){$arguments+='--failed-only'}
  if($ThemeOnly){$arguments+='--theme-only'}
+ if($Focused){$arguments+='--focused'}
  if($Mode -eq 'Inventory'){$arguments+='--inventory';Invoke-Checked 'node' $arguments}
  elseif($Mode -in @('Catalogue','Compare')){$arguments+='--catalogue';Invoke-Checked 'node' $arguments}
  else{

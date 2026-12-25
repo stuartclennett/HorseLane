@@ -72,3 +72,8 @@ Full comparison uses the original C package; only final replacement/new captures
 The offline catalogue and fresh ZIP extraction are verified separately, including every screenshot digest, extracted file bytes, offline navigation/import, and private-file/credential hygiene. Actual check counts, archive size/hash and extraction result are stored in `catalogue-verification.json`, `hygiene-verification.json` and the adjacent portable integrity evidence. Guarded application routing is restored/hash-verified and isolated accounts parked after captures. All **24 pre-existing modified files** preserve their original bytes: **20 unchanged, four append-only documentation updates**; unrelated work remains outside the D commits.
 
 Owner follow-up is the four practical groups above: activity-aware dashboards, show workspace, venue planner, and responsive/theme/assistive review. Real touch/virtual keyboards, native 200% zoom, screen readers, banner contrast judgement and owner visual acceptance remain outstanding. The planner intentionally retains genuine session durations and comfortable actions rather than reproducing the mock-up's simplified compact inventory; review its density manually. No main merge, deployment, infrastructure work, baseline promotion or M7.5E has occurred.
+
+
+## Owner disposition — 25 December 2026
+
+Owner accepts D as the basis for continued development. The five remaining minor findings and outstanding manual verification carry into the consolidated UX review, without claiming unexecuted checks or promoting the baseline. E–G is separately authorised as one coordinated package; see M7_5_EFG_REVIEW.md. The original D capture/archive/CI evidence remains unchanged. No D main merge or deployment follows from this disposition.

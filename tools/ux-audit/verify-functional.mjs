@@ -8,7 +8,7 @@ const root=process.cwd(),arg=process.argv.find(a=>a.startsWith('--output='));if(
 const output=path.resolve(arg.slice(9));if(!output.startsWith(path.join(root,'UX-Reviews')+path.sep))throw Error('Ignored review output required');fs.mkdirSync(output,{recursive:true});
 const php=(...args)=>execFileSync('php',['-d','xdebug.mode=off','tools/ux-audit/fixture.php',...args],{encoding:'utf8',windowsHide:true});
 const context=JSON.parse(php('context'));
-if(!context.privateRoot.replaceAll('\\','/').endsWith('/ux-audit-m7-5b-functional'))throw Error('Use the separate ux-audit-m7-5b-functional private namespace for mutating checks');
+if(!['ux-audit-m7-5b-functional','ux-audit-m7-5efg'].some(n=>context.privateRoot.replaceAll('\\','/').endsWith('/'+n)))throw Error('Use the separate ux-audit-m7-5b-functional private namespace for mutating checks');
 const routing=JSON.parse(fs.readFileSync(path.join(context.privateRoot,'routing-state.private.json')));
 const assertRouting=()=>{if(createHash('sha256').update(fs.readFileSync(path.join(process.env.LOCALAPPDATA,'HorseLane/application.php'))).digest('hex')!==routing.activeHash)throw Error('Isolated routing changed');};
 let checks=0;const outcomes=[];const check=(value,label)=>{checks++;if(!value)throw Error(label);};

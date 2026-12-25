@@ -48,6 +48,7 @@ const context=JSON.parse(php('context')); // Credentials stay in process memory,
 const routing=JSON.parse(fs.readFileSync(path.join(context.privateRoot,'routing-state.private.json'),'utf8'));
 const appConfig=path.join(process.env.LOCALAPPDATA,'HorseLane/application.php');
 const assertRouting=()=>{if(sha(fs.readFileSync(appConfig))!==routing.activeHash)throw Error('Isolated routing changed; capture aborted to protect UAT data');};assertRouting();
+if(args.focused){if(!args.screen)throw Error('Focused review requires explicit screen IDs');const selected=new Set(args.screen.split(','));manifest.screens=all.filter(s=>selected.has(s.id));manifest.settings.coverageScope='Focused changed E–G surfaces only; unchanged designs remain in their preserved prior catalogue. Not an application-wide recapture or promoted baseline.';}
 let jobs=[];
 for(const screen of all){if(args.portal&&screen.portal!==args.portal||args.area&&screen.area!==args.area||args.screen&&!args.screen.split(',').includes(screen.id))continue;for(const variant of screen.variants||[{id:'default'}])jobs.push({screen,variant});}
 if(!args.screen&&!args['failed-only'])for(const tone of ['original','meadow','saddle','pine'])for(const id of ['my.home','my.horses.list','my.diary.new','app.bookings.list']){const screen=all.find(s=>s.id===id);if(args.portal&&screen.portal!==args.portal||args.area&&screen.area!==args.area)continue;jobs.push({screen,variant:{id:'theme-'+tone,role:'owner',theme:tone,replace:{horse:'ownerHorse'}}});}

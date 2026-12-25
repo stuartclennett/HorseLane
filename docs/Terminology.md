@@ -105,3 +105,8 @@ Use **Tuition** for the instructor business area; its stored activity code remai
 **Booked** is a visit on the calendar, not evidence of completed treatment. **Awaiting approval** is a decision state; show its hold expiry separately from the booked time. **Entry fee / booking charge** is an agreed amount, not proof of payment. **Confirmed** means the booking/entry is confirmed, not paid. A **class start** and an **individual start** are different; show Time to follow when no individual time is recorded. A neutral result card must not imply a placing.
 
 Plain English applies to human-readable notices, email payloads, printouts and PDFs as well as controls. Preserve stable stored identifiers, audit events, historical snapshots and machine-readable CSV contracts. Do not rewrite user-entered names or historical record contents as a terminology cleanup. The privileged administration interface remains deferred until its independent security prerequisites are approved.
+
+
+## E–G workflow wording
+
+Use Getting started for optional guidance, Your next steps and recorded for progress backed by saved records; avoid mandatory-sounding completion percentages. Use Choose a time, Review booking and the policy-accurate Confirm booking / Request booking; a first-time policy may use Submit booking with its explanation when the outcome depends on existing approval. Guest verification and booking approval are separate. A class is still a competition; tuition and facility hire use session. Never relabel a confirmed booking as paid.

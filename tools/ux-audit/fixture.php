@@ -85,7 +85,7 @@ $s['complete']=false;$save();
 $step=static function(string $key,Closure $work)use(&$s,$save){if(!array_key_exists($key,$s['refs'])){$s['refs'][$key]=$work();$save();}return $s['refs'][$key];};
 $key=static fn()=>bin2hex(random_bytes(16));$day=static fn(int $n=0)=>(new DateTimeImmutable($s['anchor']))->modify(($n<0?'':'+').$n.' days')->format('Y-m-d');
 $orgs=new OrganisationService($pdo,$identity,$mail,null,100);$horses=new HorseService($pdo,$identity,$orgs);$records=new CoreRecords($pdo,$identity,$orgs,$horses);$booking=new BookingService($pdo,$identity);$care=new CareService($pdo,$identity,$orgs);$diary=new DiaryService($pdo,$identity,$orgs);$events=new EventService($booking);$clubs=new ClubService($events);$teaching=new TeachingService($events);$actors=[];
-foreach(['owner'=>'Alex Meadow','personal'=>'Olivia Field','single'=>'Sophie Brook','empty'=>'Robin Vale','staff'=>'Jamie Cole','reader'=>'Morgan Reed','carer'=>'Harper Green','new-yard'=>'Taylor Moss','new-club'=>'Rowan Ash','new-venue'=>'Casey Birch'] as $role=>$name){
+foreach(['owner'=>'Alex Meadow','personal'=>'Olivia Field','single'=>'Sophie Brook','empty'=>'Robin Vale','staff'=>'Jamie Cole','reader'=>'Morgan Reed','carer'=>'Harper Green','new-yard'=>'Taylor Moss','new-club'=>'Rowan Ash','new-venue'=>'Casey Birch',...(basename($private)==='ux-audit-m7-5efg'?['starter'=>'Maya Reed']:[])] as $role=>$name){
     if(!isset($s['accounts'][$role])){
         $email='audit-'.$s['namespace'].'-'.$role.'@ux-audit.example';$password='Audit-only '.bin2hex(random_bytes(12)).' fictional passphrase.';
         $flow=$identity->requestRegistration($email,$password,$name,true,'127.0.0.1');if(!$identity->verifyRegistration($email,$mail->code,$flow,'127.0.0.1')){throw new RuntimeException('Audit registration failed.');}
@@ -179,7 +179,7 @@ $step('lessonOrder',function()use($events,$personal,$tuition,&$s){$selections=[[
 $s['refs']['lessonEntry']=(int)$pdo->query('SELECT id FROM event_entries WHERE order_id='.(int)$s['refs']['lessonOrder'].' ORDER BY id LIMIT 1')->fetchColumn();
 $step('yard-shift',fn()=>$care->saveShift($owner['app'],$yard,$site,null,0,['account_id'=>$actors['staff']['account_id'],'title'=>'Morning yard care','date'=>$day(1),'start_time'=>'07:00','end_time'=>'11:00','status'=>'scheduled']));
 // M7.5C-only additive cases. Other audit namespaces and every prior package remain unchanged.
-if(in_array(basename($private),['ux-audit-m7-5c','ux-audit-m7-5d'],true)){
+if(in_array(basename($private),['ux-audit-m7-5c','ux-audit-m7-5d','ux-audit-m7-5efg'],true)){
     foreach([1=>['Wren',$site],2=>['Basil',$s['refs']['site2']]] as $n=>[$horseName,$location]){
         $contact=$step('m75c-contact-'.$n,function()use($orgs,$records,$owner,$yard,$n,$pdo){$id=$orgs->contact($owner['app'],$yard,'Olivia Field','olivia.'.$n.'@audit-contact.example',false,bin2hex(random_bytes(16)));$revision=(int)$pdo->query('SELECT profile_revision FROM contacts WHERE id='.(int)$id)->fetchColumn();$records->save($owner['app'],'app','contact',$id,$yard,null,['name'=>'Olivia Field','first_name'=>'Olivia','surname'=>'Field','email'=>'olivia.'.$n.'@audit-contact.example','telephone'=>'07700 90051'.$n,'roles'=>'customer'],$revision);return $id;});
         $step('m75c-horse-'.$n,fn()=>$horses->createOrganisationHorse($owner['app'],$yard,$location,$contact,'',$horseName,bin2hex(random_bytes(16))));
@@ -189,7 +189,7 @@ if(in_array(basename($private),['ux-audit-m7-5c','ux-audit-m7-5d'],true)){
 }
 
 // D-only additive scenarios; no canonical accounts or earlier audit namespaces are altered.
-if(basename($private)==='ux-audit-m7-5d'){$s['refs']['planner-date']=$day(3);$save();
+if(in_array(basename($private),['ux-audit-m7-5d','ux-audit-m7-5efg'],true)){$s['refs']['planner-date']=$day(3);$save();
     $step('m75d-mixed-activities',function()use($orgs,$owner,$yard,$key){foreach(['club'=>'Riding club','venue'=>'Facility hire','instructor'=>'Tuition'] as $type=>$name){$orgs->addActivity($owner['app'],$yard,$type,$name,$key());}return true;});
     $venueOrg=$step('venue-org',fn()=>$orgs->create($owner['app'],'Willowbrook Facilities','Europe/London','venue',$key()));
     $venueSite=$step('venue-site',fn()=>$orgs->addLocation($owner['app'],$venueOrg,'Oak Meadow','Europe/London',$key()));
