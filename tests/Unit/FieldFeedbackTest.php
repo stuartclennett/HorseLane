@@ -24,7 +24,7 @@ final class FieldFeedbackTest extends TestCase
         set_error_handler(static function(int $severity,string $message,string $file,int $line):never{throw new \ErrorException($message,0,$severity,$file,$line);});
         try{$html=$renderer->render('records',['surface'=>'app','actor'=>['display_name'=>'Alex Morton'],'csrf'=>'synthetic','kind'=>'location','org'=>1,'site'=>null,'id'=>null,'mode'=>'list','row'=>null,'rows'=>[],'providers'=>[],'base'=>'/index.php/account/records?kind=location&organisation=1','data'=>['can_edit'=>true,'navigation_organisation'=>['id'=>1,'name'=>'Willowbrook Equestrian'],'record_locations'=>[['id'=>3,'name'=>'Willowbrook Yard']]],'error'=>null,'notice'=>null,'input'=>[],'values'=>null,'fieldErrors'=>[]]);}
         finally{restore_error_handler();}
-        self::assertStringContainsString('All permitted locations',$html);self::assertStringContainsString('id="record-location-filter"',$html);
+        self::assertStringContainsString('All permitted locations',$html);self::assertStringContainsString('id="records-filter-location"',$html);self::assertStringContainsString('for="records-filter-location"',$html);
     }
     public function testFeedbackIsEscapedAndProgrammaticallyAssociated():void
     {
