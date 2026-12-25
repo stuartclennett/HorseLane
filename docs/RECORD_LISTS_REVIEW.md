@@ -60,4 +60,8 @@ Local screenshot review: `UX-Reviews/record-lists/index.html`; paired before/aft
 
 Native-device touch, browser-native zoom, screen-reader semantics and owner visual acceptance remain unexecuted. This focused work does not claim complete milestone acceptance or close carried accessibility/security/privacy/admin/M0-B gates. Complete MariaDB regression is covered by branch CI; local verification for this presentation-only change used unit/template checks and read-only application journeys rather than resetting test or UAT data.
 
-Branch publication and CI evidence are recorded after the reviewed commit is pushed. No main publication or deployment is authorised by this refinement.
+## Branch publication
+
+Implementation `5eb6e47af0089343f4aaa1a480c5ebf78e49e86d` is pushed to `codex/m7-5-record-lists`. [GitHub Actions 51836343119](https://github.com/stuartclennett/HorseLane/actions/runs/51836343119) passed on both MariaDB **11.8.9 and 11.8.10**: **274 tests / 3,001 assertions** per job, **313 linted PHP files**, strict Composer/platform validation, matching application asset copies and zero dependency vulnerability advisories. CI tests the committed package; the higher local lint count includes two unrelated owner files deliberately excluded from this commit.
+
+This evidence-only follow-up stays on the same feature branch. Original working guidance was verified byte-for-byte beneath the appended conventions; unrelated tracked/untracked files remain preserved and unstaged. No main merge, deployment, dataset modification or milestone acceptance has occurred.
