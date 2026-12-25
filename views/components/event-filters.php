@@ -1,0 +1,7 @@
+<?php
+use HorseLane\View\CollectionFilters as Q;use HorseLane\Events\EventFields as E;
+$state=Q::query($input,['q','kind','location','discipline','from','to']);$fixed=['organisation'=>$org,'section'=>'events','programme'=>($input['programme']??'')==='other'?'other':null];$fields=[];
+if($surface==='app'&&($input['kind']??'')==='competition'){$fixed['kind']='competition';unset($state['kind']);}else{$fields[]=['name'=>'kind','label'=>'Event type','options'=>[''=>'All types','competition'=>'Show','clinic'=>'Clinic','lesson'=>'Private lessons','group'=>'Group lesson','activity'=>'Club activity']];}
+$primary=[['name'=>'q','label'=>'Find an event or venue','type'=>'search']];if($surface==='app'){$primary[]=['name'=>'location','label'=>'Location','options'=>[''=>'All permitted locations / external venues']+array_column($data['locations']??[],'name','id')];}if($surface==='book'){$fields[]=['name'=>'discipline','label'=>'Discipline','options'=>[''=>'All disciplines']+($data['lookup_choices']['discipline']??E::DISCIPLINES)];}
+$fields[]=['name'=>'from','label'=>'From date','type'=>'date'];$fields[]=['name'=>'to','label'=>'To date','type'=>'date'];
+echo $this->render('components/collection-filters',['id'=>'event-filter','path'=>$surface==='book'?'/index.php/events':'/index.php/account/events','fixed'=>$fixed,'state'=>$state,'primary'=>$primary,'fields'=>$fields,'fieldErrors'=>$fieldErrors]);

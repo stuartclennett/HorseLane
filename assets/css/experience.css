@@ -2,7 +2,7 @@
 body{min-height:100dvh;display:flex;flex-direction:column;font-size:1rem;line-height:1.65}
 .hl-shell{flex:1}.hl-account-sidebar{width:240px!important}
 .hl-workspace{padding:2rem clamp(1rem,3.2vw,3rem) 2.5rem}
-.hl-page-width{max-width:1440px;width:100%;min-width:0}.hl-page-width-wide{max-width:1680px}
+.hl-page-width{width:100%;min-width:0}
 h1{font-size:clamp(1.5rem,2.2vw,2rem)}h1,h2,h3{color:var(--hl-primary)}
 .small,small,.form-text{font-size:.875rem}.btn,.form-control,.form-select{font-size:1rem}.btn{min-height:44px}
 .form-label,.invalid-feedback,.hl-guidance-list,.hl-table,.hl-table thead th,.hl-table-footer,.dropdown-menu,.modal-body,.toast,.hl-specimen-label{font-size:.875rem}.alert{font-size:1rem}
@@ -124,11 +124,11 @@ h1{font-size:clamp(1.5rem,2.2vw,2rem)}h1,h2,h3{color:var(--hl-primary)}
  .hl-topbar,.hl-account-sidebar{display:none!important}
 }
 
-.hl-page-wide{max-width:1680px}
+
 
 main form.hl-panel{max-width:52rem!important}.hl-slot-grid{display:flex;flex-wrap:wrap;gap:.4rem}.hl-slot-choice.form-check{padding-left:.75rem}.hl-slot-choice .form-check-input{float:none;margin:0}.hl-slot-choice .form-check-label{margin:0}.hl-slot-choice .form-check-input:checked{background-color:var(--hl-primary);border-color:#fff}.hl-slot-choice .form-check-input:checked[type=checkbox]{filter:none}.hl-short-form{width:100%}
 
-.hl-auth-width{max-width:34rem}.hl-account-nav-group summary.hl-nav-group-title{font-size:.875rem;letter-spacing:.04em}
+.hl-account-nav-group summary.hl-nav-group-title{font-size:.875rem;letter-spacing:.04em}
 
 .hl-scene-heading h2{margin:0 0 .7rem;font-size:clamp(2rem,4vw,3.3rem);font-weight:500;line-height:1.12;overflow-wrap:anywhere}.hl-scenic h2{color:#fff}
 

@@ -56,4 +56,16 @@ final class SharedCollectionsTest extends TestCase
         self::assertStringContainsString('<details',$h);self::assertStringContainsString('data-filter-open hidden',$h);self::assertStringContainsString('aria-invalid="true"',$h);self::assertStringContainsString('Remove status filter, Awaiting approval',$h);self::assertStringContainsString('q=Willow',$h);
         $h=$v->render('components/responsive-records',['caption'=>'Customers','columns'=>[['key'=>'customer','label'=>'Customer'],['key'=>'action','label'=>'Action']],'rows'=>[['customer'=>'Olivia Banks','action'=>'<a id="only-action" href="/record">View</a>']]]);self::assertSame(1,substr_count($h,'id="only-action"'));self::assertStringContainsString('scope="col"',$h);self::assertStringContainsString('role="table"',$h);
     }
+    public function testCompactFiltersPreserveScopeAndSearchWithoutCountingSearch():void
+    {
+        $v=new Renderer(dirname(__DIR__,2).'/views');
+        $data=['id'=>'scope-filter','path'=>'/index.php/account/care','fixed'=>['organisation'=>7,'section'=>'history'],'state'=>['horse'=>'all','q'=>'Willow','status'=>'open'],'primary'=>[['name'=>'horse','label'=>'Horse','default'=>'all','options'=>['all'=>'All horses',12=>'Willow']],['name'=>'q','label'=>'Search','type'=>'search']],'fields'=>[['name'=>'status','label'=>'Status','options'=>[''=>'All','open'=>'Open']]]];
+        $html=$v->render('components/collection-filters',$data);
+        self::assertStringContainsString('Filters (1)',$html);
+        self::assertStringNotContainsString('<details class="hl-filter-fallback" open',$html);
+        self::assertSame(2,substr_count($html,'data-filter-clear'));
+        self::assertStringContainsString('organisation=7&amp;section=history&amp;horse=all&amp;q=Willow',$html);
+        $single=$v->render('components/collection-filters',['id'=>'one','path'=>'/index.php/account/events','fields'=>[['name'=>'horse','label'=>'Horse','options'=>[''=>'All horses',12=>'Willow']]]]);
+        self::assertStringContainsString('name="horse"',$single);self::assertStringNotContainsString('<details',$single);self::assertStringNotContainsString('data-filter-open',$single);
+    }
 }

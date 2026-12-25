@@ -76,7 +76,7 @@ final readonly class AccountPortal
             elseif($page==='care'&&$this->runtime->care){$choices=$this->runtime->care->access()->horses(['surface'=>'my','actor'=>$actor,'org'=>null,'site'=>null]);}
             $selection=['id'=>null,'stale'=>false];$viewMode=$request->query['view']??'list';
             if($request->method==='GET'&&in_array($page,['diary','care','events','bookings'],true)&&in_array($viewMode,['list','new'],true)){
-                try{$selection=\HorseLane\View\Experience::selection($session,$request->query,$choices);}catch(DomainException){return new Response('This horse is not available for this page.',403);}
+                try{$selection=\HorseLane\View\Experience::selection($session,$viewMode==='list'&&!array_key_exists('horse',$request->query)?['horse'=>'all']+$request->query:$request->query,$choices);}catch(DomainException){return new Response('This horse is not available for this page.',403);}
                 $query=$request->query;if(($query['horse']??null)==='all'){unset($query['horse']);}elseif($selection['id']!==null){$query['horse']=$selection['id'];}
                 if($page==='diary'&&$viewMode==='new'&&!isset($query['horse'])){$writable=array_values(array_filter($choices,static fn($h)=>$h['can_write']??false));if(count($writable)===1){$query['horse']=$writable[0]['id'];}}
                 $request=new Request($request->method,$request->host,$request->path,$request->https,$request->peer,$request->input,$request->origin,$request->contentLength,$query,$request->files);

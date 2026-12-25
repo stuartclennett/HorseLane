@@ -1,0 +1,4 @@
+<?php use HorseLane\View\CollectionFilters as Q;
+$state=Q::query($input,['q','role','inactive','location']);$primary=[['name'=>'q','label'=>'Search records','type'=>'search']];if($org!==null&&in_array($kind,['location','facility','yard-horse','contact'],true)){$primary[]=['name'=>'location','label'=>'Location','options'=>[''=>'All permitted locations']+array_column($data['record_locations']??[],'name','id')];}
+$fields=[['name'=>'inactive','label'=>'Records','options'=>[''=>'Active records','1'=>'Include inactive']]];if($kind==='contact'){$fields[]=['name'=>'role','label'=>'Role','options'=>[''=>'All roles','customer'=>'Customers','staff'=>'Staff','rider'=>'Riders','member'=>'Members','guardian'=>'Guardians']];}
+echo $this->render('components/collection-filters',['id'=>'records-filter','path'=>'/index.php/account/records','state'=>$state,'fixed'=>['organisation'=>$org,'kind'=>$kind],'primary'=>$primary,'fields'=>$fields,'fieldErrors'=>$fieldErrors]);

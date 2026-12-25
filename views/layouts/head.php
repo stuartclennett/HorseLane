@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/assets/css/business.css">
 <link rel="stylesheet" href="/assets/css/workflows.css">
 <script defer src="/assets/js/workflows.js"></script>
+<link rel="stylesheet" href="/assets/css/application.css">
 <noscript><link rel="stylesheet" href="/assets/css/noscript.css"></noscript>
 <script defer src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script defer src="/assets/js/horselane.js"></script>

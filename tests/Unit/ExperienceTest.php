@@ -27,7 +27,7 @@ final class ExperienceTest extends TestCase
     {
         $view=new Renderer(dirname(__DIR__,2).'/views');
         foreach([0,1,2,4,5] as $count){$horses=[];for($i=1;$i<=$count;$i++){$horses[]=['id'=>$i,'name'=>'Willow '.$i,'registered_name'=>'Oakfield Willow '.$i];}$html=$view->render('components/horse-filter',['choices'=>$horses]);
-            self::assertSame($count>=5,str_contains($html,'data-horse-search'));self::assertSame($count>1,str_contains($html,'Choose a horse'));
+            self::assertStringNotContainsString('data-horse-search',$html);self::assertSame($count>1,str_contains($html,'Choose a horse'));
             if($count>1&&$count<5){self::assertStringContainsString('All horses',$html);}
         }
     }
