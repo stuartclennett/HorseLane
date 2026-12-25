@@ -5,7 +5,7 @@ Owner accepts D as a continuing basis and authorises E business editors, F publi
 ## Implementation checkpoints
 
 - **E:** existing business editors use shared constrained forms, two-column field groups, optional disclosures and common actions. Show/class/member/instructor field metadata is retained exactly; read-only live customer information stays protected. Availability keeps Preview → Save. Existing currencies, scheduling, historical commitments and reservation writers are unchanged.
-- **F:** in progress.
+- **F:** public discovery and programme cards, semantic booking/entry progress, clearer prices/places and policy-specific facility confirmation labels. Existing guest verification, approval, reservation, entry and cancellation services remain unchanged.
 - **G:** in progress.
 
 No schema migration or new dependency is currently required. All pre-existing local edits were privately backed up; unrelated files are excluded from milestone commits. Saved themes, records, canonical users, photos and history are preserved.
@@ -19,3 +19,5 @@ No schema migration or new dependency is currently required. All pre-existing lo
 ## Carried requirements
 
 D findings: UXA-FORM-001 form hierarchy, UXA-FORM-002 lengthy forms, UXA-TOUCH-001 older small controls, UXA-ONB-001 onboarding, UXA-TERM-001 editor wording. Reassess the changed surfaces without claiming application-wide closure from isolated examples. Native 200% zoom, real touch/virtual keyboards, screen readers, image-overlay contrast judgement and owner visual acceptance remain manual until performed. Preserve security/privacy/admin/M0-B and launch gates.
+
+F targeted presenter checks: **2 tests / 15 assertions** passed. This is not a claim that the separate HTTPS test directory ran; those guarded complete-journey checks are included in final integrated verification.
