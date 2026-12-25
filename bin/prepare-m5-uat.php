@@ -10,6 +10,8 @@ use HorseLane\Records\CoreRecords;
 use HorseLane\Care\{CareService,PrivateDocuments,ReminderService};
 use HorseLane\Support\Html as H;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'){throw new RuntimeException();}$config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException('Local synthetic demonstration only.');}
     $path=$config->privateRoot.'/m5-uat.private.json';$fixture=is_file($path)?json_decode(file_get_contents($path),true,32,JSON_THROW_ON_ERROR):null;

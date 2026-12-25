@@ -3,6 +3,8 @@ declare(strict_types=1);
 use HorseLane\Core\Config;
 use HorseLane\Database\Credentials;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 require __DIR__.'/support/UatConsolidation.php';
 try{
     if(PHP_SAPI!=='cli'){throw new RuntimeException();}$config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException('Local fixture maintenance only');}$registryPath=$config->privateRoot.'/uat-profiles.private.json';$resume=in_array('--resume',$argv,true);if(is_file($registryPath)&&!$resume){throw new RuntimeException('Canonical registry already exists; do not repeat consolidation');}

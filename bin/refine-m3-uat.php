@@ -4,6 +4,8 @@ declare(strict_types=1);
 use HorseLane\Core\Config;
 use HorseLane\Database\Credentials;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'){throw new RuntimeException();}$config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException();}
     $settings=json_decode(file_get_contents($config->identityConfig),true,16,JSON_THROW_ON_ERROR);$credentials=Credentials::fromFile($settings['database_config']);

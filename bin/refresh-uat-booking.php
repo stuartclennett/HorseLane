@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'){throw new RuntimeException();}$c=\HorseLane\Core\Config::load(dirname(__DIR__));if($c->environment!=='local'){throw new RuntimeException();}$path=$c->privateRoot.'/m6-uat.private.json';$f=json_decode(file_get_contents($path),true,64,JSON_THROW_ON_ERROR);if(($f['state']??'')!=='complete'){throw new RuntimeException();}$firstTime=in_array('--first-time',$argv,true);$name=$firstTime?'Nina Ward':'Maya Ellis';$email=$firstTime?'nina@m6-uat.example':'maya@m6-uat.example';$phone=$firstTime?'07700 900567':'07700 900456';$runtime=\HorseLane\Identity\IdentityRuntime::load($c);$booking=$runtime->bookings;$guest=$runtime->guests;$org=(int)$f['records']['organisation'];$old=$booking->rows('SELECT * FROM hire_bookings WHERE organisation_id=? AND id=?',[$org,$f['records']['pending']])[0]??throw new RuntimeException();
     if($old['status']==='pending'&&$old['expires_at']>$booking->stamp()&&(!$firstTime||($f['records']['pending_guest']??'')==='Nina Ward')){echo "Prepared request is still current; no refresh needed.\n";exit;}

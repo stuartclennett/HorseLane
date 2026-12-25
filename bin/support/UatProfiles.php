@@ -5,7 +5,7 @@ final readonly class UatProfiles
 {
     public array $profiles;
     public function __construct(\HorseLane\Core\Config $config)
-    {if(PHP_SAPI!=='cli'||$config->environment!=='local'){throw new RuntimeException('Private local UAT only');}$r=json_decode(file_get_contents($config->privateRoot.'/uat-profiles.private.json'),true,64,JSON_THROW_ON_ERROR);if($r['state']!=='complete'){throw new RuntimeException('Complete canonical UAT registry required');}$this->profiles=$r['profiles'];}
+    {require_once __DIR__.'/LegacyUatGuard.php';LegacyUatGuard::check($config->privateRoot);if(PHP_SAPI!=='cli'||$config->environment!=='local'){throw new RuntimeException('Private local UAT only');}$r=json_decode(file_get_contents($config->privateRoot.'/uat-profiles.private.json'),true,64,JSON_THROW_ON_ERROR);if($r['state']!=='complete'){throw new RuntimeException('Complete canonical UAT registry required');}$this->profiles=$r['profiles'];}
     public function account(string $role):array
     {$role=match($role){'yard'=>'owner','customer'=>'personal','manager'=>'staff',default=>$role};return $this->profiles[$role]??throw new RuntimeException('No canonical profile for this role');}
     public function header():string

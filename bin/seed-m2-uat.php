@@ -7,6 +7,8 @@ use HorseLane\Database\Credentials;
 use HorseLane\Identity\{FileSyntheticDelivery,IdentityRuntime,IdentityService,SyntheticDelivery};
 use HorseLane\Organisations\OrganisationService;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'||!in_array('--create',$argv,true)){throw new RuntimeException();}
     $config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException();}

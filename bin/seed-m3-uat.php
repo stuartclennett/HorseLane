@@ -6,6 +6,8 @@ use HorseLane\Identity\{FileSyntheticDelivery,IdentityService,SyntheticDelivery}
 use HorseLane\Organisations\OrganisationService;
 use HorseLane\Horses\HorseService;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'||!in_array('--create',$argv,true)){throw new RuntimeException();}$config=Config::load(dirname(__DIR__));if($config->environment!=='local'||!$config->identityEnabled){throw new RuntimeException();}
     $settings=json_decode(file_get_contents($config->identityConfig),true,16,JSON_THROW_ON_ERROR);$credentials=Credentials::fromFile($settings['database_config']);if($credentials->environment!=='dev'||$credentials->host!=='127.0.0.1'||$credentials->port!==3307){throw new RuntimeException();}$pdo=$credentials->connect('runtime');

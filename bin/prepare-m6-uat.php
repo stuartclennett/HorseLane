@@ -9,6 +9,8 @@ use HorseLane\Care\CareService;
 use HorseLane\Booking\{BookingService,GuestAccess};
 use HorseLane\Support\{Html as H,Format as F};
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 require_once __DIR__.'/support/UatProfiles.php';
 try{
     if(PHP_SAPI!=='cli'){throw new RuntimeException();}$config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException('Local fiction only.');}$path=$config->privateRoot.'/m6-uat.private.json';$fixture=is_file($path)?json_decode(file_get_contents($path),true,32,JSON_THROW_ON_ERROR):null;

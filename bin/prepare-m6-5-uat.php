@@ -4,6 +4,8 @@ use HorseLane\Core\Config;
 use HorseLane\Identity\IdentityRuntime;
 use HorseLane\Support\Html as H;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'){throw new RuntimeException();}$config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException();}$path=$config->privateRoot.'/m6-uat.private.json';$fixture=json_decode(file_get_contents($path),true,32,JSON_THROW_ON_ERROR);if(($fixture['state']??'')!=='complete'){throw new RuntimeException('Existing M6 fiction required.');}
     $write=static function(string $path,string $body):void{$mask=umask(0077);try{file_put_contents($path,$body,LOCK_EX);}finally{umask($mask);}};

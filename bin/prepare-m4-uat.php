@@ -9,6 +9,8 @@ use HorseLane\Horses\HorseService;
 use HorseLane\Records\CoreRecords;
 use HorseLane\Support\Html as H;
 require dirname(__DIR__).'/vendor/autoload.php';
+require_once __DIR__.'/support/LegacyUatGuard.php';
+LegacyUatGuard::check(\HorseLane\Core\Config::load(dirname(__DIR__))->privateRoot);
 try{
     if(PHP_SAPI!=='cli'||!in_array('--create',$argv,true)){throw new RuntimeException('Use --create for additive local fixtures.');}
     $config=Config::load(dirname(__DIR__));if($config->environment!=='local'){throw new RuntimeException('Local development only.');}
