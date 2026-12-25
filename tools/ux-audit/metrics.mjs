@@ -25,5 +25,6 @@ export function functionalSample(){
 export function captureSelector(screen, variant = {}) {
  const status = variant.expectedStatus || screen.expectedStatus || 200;
  if (status >= 400) return "body";
+ if (screen.type === "navigation") return "#account-menu";
  return screen.type === "form" ? 'main form[method="post"]' : screen.type === "modal" ? '[role=dialog],.modal.show' : "main,h1";
 }

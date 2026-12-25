@@ -54,6 +54,12 @@ test("explicit denial capture accepts a plain response without weakening normal-
  assert.equal(captureSelector({type:"error",expectedStatus:403}),"body");
  assert.equal(captureSelector({type:"form"}),'main form[method="post"]');
  assert.equal(captureSelector({type:"calendar"}),"main,h1");
+  assert.equal(captureSelector({type:"navigation"}),"#account-menu");
+  assert.equal(captureSelector({type:"navigation"},{expectedStatus:403}),"body");
+});
+
+test('permanent sidebar audit keeps default, nested, denied and expanded scenarios',()=>{
+ const s=inventory().find(s=>s.id==='shared.sidebar.navigation');assert.equal(s.type,'navigation');assert.ok(s.variants.some(v=>v.id==='horse-records'&&v.path.includes('view=horses')));assert.ok(s.variants.some(v=>v.id==='restricted'&&v.expectedStatus===403));assert.ok(s.variants.some(v=>v.interaction?.expandNavigation));for(const id of ['yard-default','club-default','venue-default'])assert.ok(s.variants.some(v=>v.id===id));
 });
 
 test('private guest lookup requires the current delivery and never falls back to a consumed code',async()=>{const {deliveryFiles,freshGuestCode}=await import('./delivery.mjs');const dir=temp();try{json(path.join(dir,'old.json'),{purpose:'booking-guest',recipient:'guest@fixture.example',code:'old-test-only'});const before=deliveryFiles(dir);assert.throws(()=>freshGuestCode(dir,before,'guest@fixture.example'),/No unique fresh/);json(path.join(dir,'other.json'),{purpose:'booking-guest',recipient:'other@fixture.example',code:'unrelated-test-only'});assert.throws(()=>freshGuestCode(dir,before,'guest@fixture.example'),/No unique fresh/);json(path.join(dir,'new.json'),{purpose:'booking-guest',recipient:'guest@fixture.example',code:'fresh-test-only'});assert.equal(freshGuestCode(dir,before,'guest@fixture.example'),'fresh-test-only');}finally{cleanup(dir);}});

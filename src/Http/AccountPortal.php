@@ -42,7 +42,7 @@ final readonly class AccountPortal
         }
         $reference=is_string($session['identity_reference']??null)?$session['identity_reference']:'';
         $actor=$reference===''?null:$identity->accountForSession($reference,$surface);
-        $view=$view->with(['collectionInput'=>$request->query,'theme'=>\HorseLane\Identity\ThemePreference::resolve($actor['theme']??null)]);
+        $view=$view->with(['collectionInput'=>$request->query,'theme'=>\HorseLane\Identity\ThemePreference::resolve($actor['theme']??null),'sidebarSessionScope'=>\HorseLane\View\SidebarNavigation::sessionScope($session,$actor)]);
         if($actor!==null&&in_array($page,['register','verify','login'],true)){return new Response('',303,['Location'=>'/index.php/account/'.'home']);}
         $public=in_array($page,['register','verify','login','recovery','reset'],true);
         if(!$public&&$actor===null){

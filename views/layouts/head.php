@@ -17,6 +17,7 @@
 <noscript><link rel="stylesheet" href="/assets/css/noscript.css"></noscript>
 <script defer src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script defer src="/assets/js/horselane.js"></script>
+<script defer src="/assets/js/sidebar.js"></script>
 <script defer src="/assets/js/experience.js"></script>
 <script defer src="/assets/js/editors.js"></script>
 <script defer src="/assets/js/collections.js"></script>

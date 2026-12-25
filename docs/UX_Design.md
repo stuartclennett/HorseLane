@@ -493,3 +493,8 @@ Apply the permanent tables/record-lists convention in UI_Design.md across all im
 Use native identifying links, with authorised editing available on details or the existing editor as the primary destination. Keep related horse/customer/facility links independent. Genuine operations retain their safeguards and belong on details where suitable; no new deletion is authorised. Never stretch a link across a row/card containing independent links or controls.
 
 Use content-aware widths with generous identity/email/description space and compact short statuses/numbers. Mobile record cards share the same permitted data, use readable long values, and do not require an action slot. The shared desktop search input should normally be approximately 320–420px where space permits, with responsive container sizing, keyboard focus and no-script GET submission. Preserve valid filter/pagination/return context. Verification must cover duplicate and long values, multiple horse links, restricted accounts, operational controls and keyboard navigation.
+
+
+### Permanent sidebar navigation — owner correction
+
+Follow [SIDEBAR_NAVIGATION.md](SIDEBAR_NAVIGATION.md) across shared navigation and future milestones. Its independent disclosures, activity-aware fresh-login defaults, scoped session choices, stable current-route identities, non-directional leaf ornaments and natural desktop/mobile scrolling supersede conflicting earlier sidebar mock-ups. Keep existing permissions/destinations/personal navigation/context/width/themes, no-script access and drawer/keyboard/focus/forced-colour behaviour. Enumerate all headings in regression checks so future and single-link sections automatically inherit the convention; retain default, expanded, nested-active and mobile audit scenarios.

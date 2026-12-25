@@ -4,6 +4,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {browser,sleep} from './cdp.mjs';
+import {sidebarChecks} from './sidebar-checks.mjs';
 const output=path.resolve(process.argv.find(a=>a.startsWith('--output='))?.slice(9)||'');
 if(!output.startsWith(path.join(process.cwd(),'UX-Reviews')+path.sep))throw Error('Ignored review output required');
 fs.mkdirSync(output,{recursive:true});
@@ -38,6 +39,7 @@ try{
  await nav(owner,customers);await click(owner,'.hl-record-customer .hl-record-primary');check(await owner.evaluate('!!document.querySelector("h1")&&!document.querySelector(".hl-collection-empty")'),'Customer opens by stable record link');
  const bookingList=url('app','bookings',{organisation:refs.yard,status:'pending',sort:'approval'});
  await nav(owner,bookingList);check(await owner.evaluate('!document.querySelector("main section h2")?.textContent.includes("Awaiting approval")&&[...document.querySelectorAll(".hl-record-status")].every(e=>e.textContent.includes("Awaiting approval"))'),'One filtered pending list, no duplicated pending panel');
+ await viewport(owner,1440,900);await sidebarChecks(owner,check);
  const beforeCount=await owner.evaluate('document.querySelectorAll(".hl-responsive-records tbody tr").length');
  await nav(staff,url('app','bookings',{organisation:refs.yard,view:'detail',id:refs['m75c-approval-booking']}),403);check(!await staff.evaluate('!!document.querySelector("input[name=action][value=approve]")'),'Restricted location cannot approve the request');
  await nav(owner,url('app','bookings',{organisation:refs.yard,view:'detail',id:refs['m75c-approval-booking'],return:new URLSearchParams({status:'pending',sort:'approval'}).toString()}));

@@ -1,6 +1,7 @@
 /* One application frame. Forms may constrain themselves; pages and banners share the workspace. */
 :root{--hl-application-width:1600px;--hl-workspace-gap:24px;--hl-header-min:76px;--hl-header-height:76px;--hl-footer-height:64px;--hl-outer-bg:color-mix(in srgb,var(--hl-bg) 92%,var(--hl-primary) 8%)}
 html{scroll-padding-top:calc(var(--hl-header-height) + 1rem)}
+.hl-skip{max-width:calc(100% - 2rem);overflow-wrap:anywhere}
 body{background:var(--hl-outer-bg)}
 body>.hl-topbar,body>.hl-shell,body>.hl-app-footer{width:100%;max-width:var(--hl-application-width);margin-inline:auto;box-sizing:border-box}
 body>.hl-shell{background:var(--hl-bg);min-height:calc(100dvh - var(--hl-header-height))}
@@ -9,7 +10,7 @@ body>.hl-topbar{height:auto;min-height:var(--hl-header-min);padding-inline:var(-
 .hl-shell .hl-page-width,.hl-shell .hl-page-width-wide,.hl-shell .hl-page-wide,.hl-shell .hl-auth-width{width:100%;max-width:none;margin:0;min-width:0}
 .hl-shell .hl-page-width>.hl-scene-heading,.hl-shell .hl-page-width>.hl-business-heading,.hl-shell .hl-page-width>.hl-collection-banner{width:100%;max-width:none}
 .hl-app-footer{background:var(--hl-bg);padding:1rem var(--hl-workspace-gap)}
-@media(min-width:992px){.hl-shell>.hl-sidebar{position:relative;top:auto;height:auto;min-height:calc(100dvh - var(--hl-header-height));align-self:stretch;padding-block:1rem}.hl-sidebar .offcanvas-body{position:sticky;top:calc(var(--hl-header-height) + 1rem);max-height:calc(100dvh - var(--hl-header-height) - var(--hl-footer-height) - 2rem);min-height:0;overflow-y:auto}}
+@media(min-width:992px){.hl-shell>.hl-sidebar{position:relative;top:auto;height:auto;min-height:calc(100dvh - var(--hl-header-height));align-self:stretch;padding-block:1rem}.hl-sidebar .offcanvas-body{position:static;max-height:none;min-height:0;overflow:visible}}
 @media(max-width:991.98px){:root{--hl-workspace-gap:20px;--hl-header-min:68px;--hl-header-height:68px}}
 @media(max-width:575.98px){:root{--hl-workspace-gap:16px}}
 /* Primary selectors stay compact; additional criteria use the shared disclosure/dialog. */
@@ -23,3 +24,18 @@ body>.hl-topbar{height:auto;min-height:var(--hl-header-min);padding-inline:var(-
 .hl-horse-filter .hl-horse-picker{display:flex;flex-wrap:wrap;gap:.5rem;width:auto;max-width:100%}
 @media(max-width:575.98px){.hl-filter-toolbar{flex-wrap:wrap}.hl-primary-filters{flex:1 1 100%;flex-wrap:wrap}.hl-primary-filters .hl-filter-control:has(input[type=search]){flex:1 1 100%;max-width:none}.hl-primary-filters .form-select{max-width:100%}.hl-horse-filter .hl-horse-picker{width:100%}}
 @media print{body{background:white}body>.hl-shell{max-width:none}.hl-shell .hl-workspace{padding:0}}
+/* Permanent shared navigation: independent native disclosures, ordinary identifying links. */
+.hl-account-sidebar .hl-account-nav-group{margin:0;border-top:1px solid var(--hl-nav-border)}
+.hl-account-sidebar .hl-account-nav-group:first-child{border-top:0}
+.hl-account-sidebar details>summary.hl-nav-group-title{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:44px;width:100%;margin:0;padding:.65rem .55rem;list-style:none;font-size:.75rem;line-height:1.4;letter-spacing:.09em;border-radius:.35rem;overflow-wrap:anywhere;cursor:pointer}
+.hl-account-sidebar summary.hl-nav-group-title::-webkit-details-marker{display:none}
+.hl-account-sidebar summary.hl-nav-group-title:after{content:"";width:7px;height:7px;flex:0 0 7px;margin-right:4px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(-45deg)}
+.hl-account-sidebar details[open]>summary.hl-nav-group-title:after{transform:rotate(45deg);margin-bottom:4px}
+.hl-account-sidebar details[data-current]:not([open])>summary{background:var(--hl-nav-hover);box-shadow:inset 3px 0 var(--hl-nav-caption)}
+.hl-account-sidebar summary:hover{background:var(--hl-nav-hover)}
+.hl-account-sidebar .hl-nav-group-links{padding-bottom:.35rem}
+.hl-account-sidebar .nav-link{gap:.8rem;min-height:44px;padding:.65rem .7rem .65rem 1rem;line-height:1.4;white-space:normal}
+.hl-nav-ornament{display:inline-block;flex:0 0 7px;width:7px;height:7px;border:1.5px solid var(--hl-nav-icon);transform:rotate(45deg);margin-inline:2px}
+.hl-account-sidebar .nav-link[aria-current] .hl-nav-ornament{background:currentColor;border-color:currentColor}
+@media(max-width:991.98px){.hl-account-sidebar .offcanvas-body{min-height:0;overflow-y:auto}.hl-account-sidebar .offcanvas-header{flex-shrink:0;gap:.5rem;padding:.25rem 0 .75rem}.hl-account-sidebar .offcanvas-header h2{min-width:0;overflow-wrap:anywhere}.hl-account-sidebar .offcanvas-header .btn-close{flex-shrink:0;margin:0;min-width:44px;min-height:44px}}
+@media(forced-colors:active){.hl-account-sidebar .nav-link[aria-current],.hl-account-sidebar details[data-current]:not([open])>summary{outline:2px solid Highlight;outline-offset:-2px}.hl-nav-ornament{border-color:LinkText}}
