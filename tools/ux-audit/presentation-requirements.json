@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "authority": "docs/UX_Design.md#permanent-ux-preservation--owner-instruction",
+  "approvedChanges": [
+    {
+      "date": "2026-12-26",
+      "reason": "Owner-directed Horse corrections and permanent preservation; existing sidebar/table conventions retained."
+    }
+  ],
+  "families": {
+    "application": {
+      "shell": true,
+      "responsive": true,
+      "themes": [
+        "oak-gold",
+        "original",
+        "meadow",
+        "saddle",
+        "pine"
+      ]
+    },
+    "seasonal": {
+      "seasonal": true
+    },
+    "collection": {
+      "filters": true,
+      "recordLinks": true
+    },
+    "horse-list": {
+      "inherits": [
+        "application",
+        "seasonal",
+        "collection"
+      ],
+      "scene": "my-horses",
+      "horseCards": true,
+      "active": "horses",
+      "primaryAction": "Add horse"
+    },
+    "horse-detail": {
+      "inherits": [
+        "application",
+        "seasonal"
+      ],
+      "scene": "horse-profile",
+      "portrait": true,
+      "active": "horses",
+      "recordAction": true,
+      "recordLinks": true
+    },
+    "business-horse-detail": {
+      "inherits": [
+        "horse-detail"
+      ],
+      "groups": [
+        "Health & care",
+        "Livery management"
+      ],
+      "groupActions": {
+        "Health & care": [
+          "Care history",
+          "Record care",
+          "Arrange appointment",
+          "Documents"
+        ],
+        "Livery management": [
+          "Horse information & contacts"
+        ]
+      }
+    },
+    "public": {
+      "responsive": true,
+      "themes": [
+        "oak-gold",
+        "original",
+        "meadow",
+        "saddle",
+        "pine"
+      ]
+    }
+  },
+  "screens": {
+    "my.horses.list": [
+      "horse-list"
+    ],
+    "app.livery.horses": [
+      "horse-list"
+    ],
+    "my.horses.detail": [
+      "horse-detail"
+    ],
+    "app.livery.horse": [
+      "business-horse-detail"
+    ],
+    "my.records.horse.list": [
+      "horse-list"
+    ],
+    "app.records.yard-horse.list": [
+      "horse-list"
+    ],
+    "my.records.horse.detail": [
+      "horse-detail"
+    ],
+    "app.records.yard-horse.detail": [
+      "horse-detail"
+    ],
+    "my.home": [
+      "application",
+      "seasonal"
+    ],
+    "app.dashboard": [
+      "application",
+      "seasonal"
+    ],
+    "my.account.settings": [
+      "application",
+      "seasonal"
+    ],
+    "app.livery.customers": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.care.history": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.care.documents": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.care.appointments": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.care.calendar": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "app.care.calendar": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.bookings.list": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "app.bookings.list": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.diary.list": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.diary.filtered-empty": [
+      "application",
+      "seasonal",
+      "collection"
+    ],
+    "my.diary.new": [
+      "application",
+      "seasonal"
+    ],
+    "my.diary.edit": [
+      "application",
+      "seasonal"
+    ],
+    "my.diary.new.date-expanded": [
+      "application",
+      "seasonal"
+    ],
+    "my.diary.new.validation": [
+      "application",
+      "seasonal"
+    ],
+    "my.events.events.list": [
+      "application",
+      "seasonal"
+    ],
+    "app.bookings.planner": [
+      "application",
+      "seasonal"
+    ],
+    "book.events.events.list": [
+      "public",
+      "seasonal"
+    ]
+  },
+  "patterns": [
+    {
+      "match": "^(my|app)\\.(care|diary|bookings|events)\\.",
+      "families": [
+        "application"
+      ]
+    },
+    {
+      "match": "^(my|app)\\.records\\.",
+      "families": [
+        "application"
+      ]
+    }
+  ],
+  "exceptions": {
+    "denied": "Expected HTTP >=400: no application component requirement.",
+    "empty": "Horse collections may show their existing empty state instead of cards; no photograph is required without a record.",
+    "permissions": "Record edit action is required only when the server declares data-record-action; Add horse is required only where server declares it. No new authority.",
+    "nonseasonal": "Other existing screens inherit application checks only; add seasonal requirements only from approved documentation/reference/history, not inference."
+  }
+}

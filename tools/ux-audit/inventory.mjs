@@ -1,3 +1,4 @@
+import {requirementsFor} from './presentation.mjs';
 // Declarative screen catalogue. IDs name designs, not database records.
 // The engine emits this as inventory.json; extend definitions without changing the engine.
 export function inventory(){
@@ -110,6 +111,6 @@ export function inventory(){
  add('shared.business.seasons','app','shared','Business banners — four seasons','/index.php/design-system#business-workspaces',{role:'anonymous',type:'reference',sources:['views/components/business-reference.php','assets/css/business.css'],interaction:{click:'#business-workspaces details summary'}});
  add('shared.sidebar.navigation','app','shared','Permanent sidebar navigation',account('app','dashboard','organisation={yard}'),{important:true,type:'navigation',sources:['src/View/SidebarNavigation.php','views/components/sidebar-groups.php','assets/js/sidebar.js','tools/ux-audit/sidebar-checks.mjs'],variants:[{id:'yard-default'},{id:'club-default',path:account('app','dashboard','organisation={club}')},{id:'venue-default',path:account('app','dashboard','organisation={venue-org}')},{id:'horse-records',path:account('app','livery','organisation={yard}&view=horses')},{id:'restricted',role:'staff',expectedStatus:403},{id:'all-expanded',interaction:{expandNavigation:true}}]});
  if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('Duplicate screen ID');
- return rows;
+ return rows.map(row=>({...row,presentation:requirementsFor(row.id,row.expectedStatus||200)}));
 }
 export const viewports={desktop:{width:1440,height:900},tablet:{width:768,height:1024},mobile:{width:390,height:844},small:{width:320,height:740}};

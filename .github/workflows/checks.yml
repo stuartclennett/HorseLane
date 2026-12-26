@@ -46,6 +46,8 @@ jobs:
       - run: composer check-platform-reqs
       - run: composer lint
       - run: php bin/publish-assets.php --check
+      - name: Verify reusable UX preservation contracts
+        run: node --test tools/ux-audit/toolkit.test.mjs
       - name: Provision isolated synthetic database
         run: php bin/ci-database.php
         env:

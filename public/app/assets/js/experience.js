@@ -58,5 +58,5 @@ document.addEventListener('DOMContentLoaded',()=>{
 document.addEventListener('error',event=>{
     const image=event.target;if(!(image instanceof HTMLImageElement))return;
     if(image.classList.contains('hl-scene-art')){image.hidden=true;return;}
-    if(image.closest('.hl-horse-card-image,.hl-horse-portrait')){const fallback=document.createElement('span');fallback.className='hl-photo-placeholder';fallback.textContent='No photo available';image.replaceWith(fallback);}
+    if(image.closest('.hl-horse-card-image,.hl-horse-portrait')){const fallback=document.createElement('span');fallback.className='hl-photo-placeholder';fallback.textContent='Photograph unavailable';fallback.dataset.photoFailed='true';fallback.setAttribute('role','img');fallback.setAttribute('aria-label','Horse photograph failed to load');image.replaceWith(fallback);}
 },true);

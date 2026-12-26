@@ -1,7 +1,7 @@
 import fs from 'node:fs';import path from 'node:path';import {tmpdir} from 'node:os';import {createHash} from 'node:crypto';import {browser,sleep} from './cdp.mjs';
 const outArg=process.argv.find(x=>x.startsWith('--output='));if(!outArg)throw Error('--output required');const output=path.resolve(outArg.slice(9));
 const manifest=JSON.parse(fs.readFileSync(path.join(output,'manifest.json'),'utf8'));let checks=0;const check=(v,label)=>{checks++;if(!v)throw Error('Catalogue verification: '+label);};
-for(const c of manifest.captures){for(const f of c.files||[]){const actual=path.resolve(output,f.path);check(actual.startsWith(output+path.sep)&&fs.existsSync(actual),'screenshot path');check(createHash('sha256').update(fs.readFileSync(actual)).digest('hex')===f.sha256,'original screenshot digest');}if(c.thumbnail)check(fs.existsSync(path.join(output,c.thumbnail)),'thumbnail path');}
+for(const c of manifest.captures){check(!(c.metrics?.presentation?.failures?.length),'mandatory presentation: '+c.screenId+' '+(c.metrics?.presentation?.failures||[]).join('; '));for(const f of c.files||[]){const actual=path.resolve(output,f.path);check(actual.startsWith(output+path.sep)&&fs.existsSync(actual),'screenshot path');check(createHash('sha256').update(fs.readFileSync(actual)).digest('hex')===f.sha256,'original screenshot digest');}if(c.thumbnail)check(fs.existsSync(path.join(output,c.thumbnail)),'thumbnail path');}
 const b=await browser();let temp;
 try{
  const p=await b.page();await p.send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await p.navigate(new URL('file:///'+output.replaceAll('\\','/')+'/index.html').href);

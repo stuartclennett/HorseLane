@@ -7,9 +7,23 @@ import {execFileSync} from 'node:child_process';
 import {inventory,viewports} from './inventory.mjs';
 import {compare} from './compare.mjs';
 import {catalogue} from './report.mjs';
+import {requirementsFor,presentationRequirements,presentationSample} from './presentation.mjs';
 const temp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'horselane-audit-test-'));
 const cleanup=p=>{assert.equal(path.dirname(p),os.tmpdir());assert.ok(path.basename(p).startsWith('horselane-audit-test-'));fs.rmSync(p,{recursive:true,force:true});};
 const json=(p,v)=>fs.writeFileSync(p,JSON.stringify(v));
+test('mandatory presentation families inherit approved requirements and explicit denials',()=>{
+ const detail=requirementsFor('app.livery.horse');assert.equal(detail.scene,'horse-profile');assert.equal(detail.portrait,true);assert.deepEqual(detail.groups,['Health & care','Livery management']);
+ for(const id of ['my.horses.list','app.livery.horses','my.records.horse.list','app.records.yard-horse.list']){const r=requirementsFor(id);assert.equal(r.filters,true);assert.equal(r.horseCards,true);assert.equal(r.active,'horses');assert.equal(r.scene,'my-horses');}
+ assert.deepEqual(requirementsFor('app.livery.horse',403),{});assert.equal(requirementsFor('app.care.history').shell,true);assert.equal(presentationRequirements.approvedChanges.length>0,true);
+ assert.ok(fs.statSync('AGENTS.md').size<32768,'Root instructions fit default Codex instruction budget');
+});
+test('a missing hero, filters, portrait, action groups or active destination is a failing contract',()=>{
+ const previous={document:globalThis.document,innerWidth:globalThis.innerWidth,getComputedStyle:globalThis.getComputedStyle};
+ try{globalThis.innerWidth=1440;globalThis.document={querySelector:()=>null,querySelectorAll:()=>[],documentElement:{scrollWidth:1440,dataset:{theme:'oak-gold'}}};globalThis.getComputedStyle=()=>({visibility:'visible'});
+  const list=presentationSample(requirementsFor('app.livery.horses'));assert.ok(list.failures.includes('seasonal hero'));assert.ok(list.failures.includes('shared collection filters'));assert.ok(list.failures.includes('Horses current; Dashboard inactive'));
+  const detail=presentationSample(requirementsFor('app.livery.horse'));assert.ok(detail.failures.includes('individual photograph or placeholder'));assert.ok(detail.failures.includes('action group Livery management'));
+ }finally{for(const [k,v] of Object.entries(previous))v===undefined?delete globalThis[k]:globalThis[k]=v;}
+});
 test('inventory has stable unique designs, real source references and explicit exclusions',()=>{
  const rows=inventory();assert.equal(rows.length,new Set(rows.map(s=>s.id)).size);assert.ok(rows.length>250);
  for(const s of rows){assert.match(s.id,/^[a-z0-9][a-z0-9.-]+$/);assert.ok(s.designId);assert.ok(!s.path.includes('marketing'));for(const source of s.sources)assert.ok(fs.existsSync(source),source);if(s.status!=='implemented')assert.ok(s.reason);}
