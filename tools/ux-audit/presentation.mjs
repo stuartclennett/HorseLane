@@ -20,7 +20,7 @@ export function presentationSample(r){
  if(r.recordLinks)require(cards.every(c=>!!c.querySelector('h2 a,h3 a')),'primary record hyperlinks');
  if(r.horseCards)require(cards.length>0||!!document.querySelector('[data-collection-empty],.hl-empty-state'),'horse cards or explicit empty state');
  if(r.portrait)require(visible(hero?.querySelector('.hl-horse-portrait')),'individual photograph or placeholder');
- const photos=[...document.querySelectorAll('.hl-horse-card-image,.hl-horse-portrait')].map(box=>{const i=box.querySelector('img'),fallback=box.querySelector('.hl-photo-placeholder');return {loaded:!!i&&i.complete&&i.naturalWidth>0,placeholder:visible(fallback),failed:!!box.querySelector('[data-photo-failed]')};});
+ const photos=[...document.querySelectorAll('.hl-horse-card-image,.hl-horse-portrait')].map(box=>{const i=box.querySelector('img'),fallback=box.querySelector('.hl-photo-placeholder');return {loaded:visible(i)&&i.complete&&i.naturalWidth>0,placeholder:visible(fallback),failed:!!box.querySelector('[data-photo-failed]')};});
  if(r.portrait||r.horseCards)require(photos.every(p=>(p.loaded||p.placeholder)&&!p.failed),'horse photos load or intentional missing-photo placeholder');
  const action=hero?.dataset.recordAction;
  if(action){const links=[...document.querySelectorAll('main a')].filter(a=>a.textContent.trim()===action);require(links.length===1&&hero.contains(links[0])&&visible(links[0]),'authorised primary action once within hero');}

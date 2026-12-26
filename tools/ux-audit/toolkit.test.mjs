@@ -22,6 +22,9 @@ test('a missing hero, filters, portrait, action groups or active destination is 
  try{globalThis.innerWidth=1440;globalThis.document={querySelector:()=>null,querySelectorAll:()=>[],documentElement:{scrollWidth:1440,dataset:{theme:'oak-gold'}}};globalThis.getComputedStyle=()=>({visibility:'visible'});
   const list=presentationSample(requirementsFor('app.livery.horses'));assert.ok(list.failures.includes('seasonal hero'));assert.ok(list.failures.includes('shared collection filters'));assert.ok(list.failures.includes('Horses current; Dashboard inactive'));
   const detail=presentationSample(requirementsFor('app.livery.horse'));assert.ok(detail.failures.includes('individual photograph or placeholder'));assert.ok(detail.failures.includes('action group Livery management'));
+  const hiddenPhoto={complete:true,naturalWidth:400,getBoundingClientRect:()=>({width:0,height:0})};
+  globalThis.document.querySelectorAll=selector=>selector==='.hl-horse-card-image,.hl-horse-portrait'?[{querySelector:s=>s==='img'?hiddenPhoto:null}]:[];
+  assert.ok(presentationSample({portrait:true}).failures.includes('horse photos load or intentional missing-photo placeholder'),'a decoded but hidden photograph is still a regression');
  }finally{for(const [k,v] of Object.entries(previous))v===undefined?delete globalThis[k]:globalThis[k]=v;}
 });
 test('inventory has stable unique designs, real source references and explicit exclusions',()=>{
