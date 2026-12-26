@@ -34,6 +34,8 @@ final class UxPreservationTest extends TestCase
         self::assertStringNotContainsString('view=edit',$html);self::assertStringNotContainsString('view=media',$html);
         $data['horses']['shared'][0]['editable']=true;$html=$this->heading('horses','detail',$data,11);
         self::assertStringContainsString('data-record-action="Edit horse"',$html);self::assertStringNotContainsString('view=media',$html);
+        $html=$this->heading('horses','detail',$data,999);
+        self::assertStringNotContainsString('data-record-action=',$html);self::assertStringNotContainsString('view=edit',$html);
     }
     public function testCareGroupRetainsReadOnlyAndWriteCapabilitiesWithoutGenericPermissionCopy():void
     {
